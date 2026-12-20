@@ -180,7 +180,12 @@ class Telegram extends Component
             ]);
         }
 
-        $this->requestInstance = \Yii::$app->get('tgRequest');
+        $request = \Yii::$app->get('tgRequest');
+        if (!$request instanceof Request) {
+            throw new InvalidConfigException('The "tgRequest" component must be an instance of ' . Request::class . '.');
+        }
+
+        $this->requestInstance = $request;
         $this->requestInstance->telegram = $this;
     }
 
