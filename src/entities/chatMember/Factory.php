@@ -6,6 +6,9 @@ use onix\telegram\entities\Entity;
 
 class Factory extends \onix\telegram\entities\Factory
 {
+    /**
+     * @param array<string, mixed> $data
+     */
     public static function make(array $data, string $bot_username): Entity
     {
         $type = [
@@ -18,10 +21,10 @@ class Factory extends \onix\telegram\entities\Factory
         ];
 
         if (!isset($type[$data['status'] ?? ''])) {
-            return new ChatMemberNotImplemented($data, $bot_username);
+            return new ChatMemberNotImplemented($data);
         }
 
         $class = $type[$data['status']];
-        return new $class($data, $bot_username);
+        return new $class($data);
     }
 }

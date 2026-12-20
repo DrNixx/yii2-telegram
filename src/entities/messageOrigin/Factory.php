@@ -6,6 +6,9 @@ use onix\telegram\entities\Entity;
 
 class Factory extends \onix\telegram\entities\Factory
 {
+    /**
+     * @param array<string, mixed> $data
+     */
     public static function make(array $data, string $bot_username): Entity
     {
         $type = [
@@ -16,12 +19,11 @@ class Factory extends \onix\telegram\entities\Factory
         ];
 
         if (!isset($type[$data['type'] ?? ''])) {
-            $class = (new class extends MessageOrigin {
-            })::class;
-        } else {
-            $class = $type[$data['type']];
+            return new class ($data) extends MessageOrigin {
+            };
         }
 
-        return new $class($data, $bot_username);
+        $class = $type[$data['type']];
+        return new $class($data);
     }
 }
