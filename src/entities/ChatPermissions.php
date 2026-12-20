@@ -7,10 +7,10 @@ namespace onix\telegram\entities;
  *
  * @link https://core.telegram.org/bots/api#chatpermissions
  *
- * @property-read bool canSendMessages Optional. True, if the user is allowed to send text messages, contacts,
+ * @property-read bool $canSendMessages Optional. True, if the user is allowed to send text messages, contacts,
  * locations and venues
  *
- * @property-read bool canSendMediaMessages Optional. True, if the user is allowed to send audios, documents,
+ * @property-read bool $canSendMediaMessages Optional. True, if the user is allowed to send audios, documents,
  * photos, videos, video notes and voice notes, implies can_send_messages
  *
  * @property-read bool $canSendPolls Optional. True, if the user is allowed to send polls, implies can_send_messages

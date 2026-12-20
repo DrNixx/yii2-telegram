@@ -18,7 +18,7 @@ use yii\helpers\ArrayHelper;
  * ];
  * </code>
  *
- * @property string stickerFileId A valid file identifier of the sticker
+ * @property string $stickerFileId A valid file identifier of the sticker
  */
 class InlineQueryResultCachedSticker extends InlineEntity
 {

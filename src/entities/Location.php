@@ -7,8 +7,8 @@ namespace onix\telegram\entities;
  *
  * @link https://core.telegram.org/bots/api#location
  *
- * @property-read float longitude Longitude as defined by sender
- * @property-read float latitude Latitude as defined by sender
+ * @property-read float $longitude Longitude as defined by sender
+ * @property-read float $latitude Latitude as defined by sender
  */
 class Location extends Entity
 {

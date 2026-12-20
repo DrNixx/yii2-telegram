@@ -16,10 +16,10 @@ use yii\helpers\ArrayHelper;
  * ];
  * </code>
  *
- * @property string chatId Unique identifier for the target chat or username of the target supergroup
+ * @property string $chatId Unique identifier for the target chat or username of the target supergroup
  * (in the format @supergroupusername)
  *
- * @property int userId Unique identifier of the target user
+ * @property int $userId Unique identifier of the target user
  */
 class BotCommandScopeChatMember extends BotCommandScope
 {

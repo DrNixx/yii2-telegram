@@ -7,7 +7,7 @@ namespace onix\telegram\entities;
  *
  * @link https://core.telegram.org/bots/api#webhookinfo
  *
- * @property-read string url Webhook URL, may be empty if webhook is not set up
+ * @property-read string $url Webhook URL, may be empty if webhook is not set up
  * @property-read bool $hasCustomCertificate True, if a custom certificate was provided for webhook certificate checks
  * @property-read int $pendingUpdateCount Number of updates awaiting delivery
  * @property-read string $ipAddress

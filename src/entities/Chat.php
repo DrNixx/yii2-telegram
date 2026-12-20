@@ -11,7 +11,7 @@ namespace onix\telegram\entities;
  * languages may have difficulty/silent defects in interpreting it. But it smaller than 52 bits, so a signed 64 bit
  * integer or double-precision float type are safe for storing this identifier.
  *
- * @property-read string $type Type of chat, can be either "private ", "group", "supergroup" or "channel"
+ * @property string $type Type of chat, can be either "private ", "group", "supergroup" or "channel"
  * @property-read string $title Optional. Title, for channels and group chats
  * @property-read string $username Optional. Username, for private chats, supergroups and channels if available
  * @property-read string $firstName Optional. First name of the other party in a private chat
@@ -44,7 +44,7 @@ namespace onix\telegram\entities;
  * @property-read bool $canSetStickerSet Optional. True, if the bot can change the group sticker set.
  * Returned only in getChat.
  *
- * @property bool allMembersAreAdministrators Optional. True if a group has 'All Members Are Admins' enabled.
+ * @property bool $allMembersAreAdministrators Optional. True if a group has 'All Members Are Admins' enabled.
  */
 class Chat extends Entity
 {
