@@ -15,22 +15,4 @@ class TelegramUpdateQuery extends ActiveQuery
     {
         return $this->andWhere('[[status]]=1');
     }*/
-
-    /**
-     * {@inheritdoc}
-     * @return TelegramUpdate[]|array
-     */
-    public function all($db = null): array
-    {
-        return parent::all($db);
-    }
-
-    /**
-     * {@inheritdoc}
-     * @return TelegramUpdate|array|null
-     */
-    public function one($db = null): TelegramUpdate|array|null
-    {
-        return parent::one($db);
-    }
 }

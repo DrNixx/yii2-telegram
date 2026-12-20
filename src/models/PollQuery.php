@@ -11,21 +11,4 @@ use yii\mongodb\ActiveQuery;
  */
 class PollQuery extends ActiveQuery
 {
-    /**
-     * {@inheritdoc}
-     * @return Poll[]|array
-     */
-    public function all($db = null): array
-    {
-        return parent::all($db);
-    }
-
-    /**
-     * {@inheritdoc}
-     * @return Poll|array|null
-     */
-    public function one($db = null): ?Poll
-    {
-        return parent::one($db);
-    }
 }

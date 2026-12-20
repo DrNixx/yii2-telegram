@@ -11,21 +11,4 @@ use yii\mongodb\ActiveQuery;
  */
 class RequestLimiterQuery extends ActiveQuery
 {
-    /**
-     * {@inheritdoc}
-     * @return RequestLimiter[]|array
-     */
-    public function all($db = null): array
-    {
-        return parent::all($db);
-    }
-
-    /**
-     * {@inheritdoc}
-     * @return RequestLimiter|array|null
-     */
-    public function one($db = null): ?RequestLimiter
-    {
-        return parent::one($db);
-    }
 }

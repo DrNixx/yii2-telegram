@@ -73,7 +73,14 @@ class Storage
             $query->limit($limit);
         }
 
-        return $query->all();
+        $result = [];
+        foreach ($query->all() as $model) {
+            if ($model instanceof MessageRepo) {
+                $result[] = $model;
+            }
+        }
+
+        return $result;
     }
 
     protected static function getRepoError(string $msg, BaseActiveRecord $repo): string
@@ -195,7 +202,9 @@ class Storage
             $query->orderBy(['_id' => SORT_DESC]);
         }
 
-        return $query->one();
+        $model = $query->one();
+
+        return $model instanceof TelegramUpdateRepo ? $model : null;
     }
 
     /**
@@ -532,7 +541,14 @@ class Storage
             }
         }
 
-        return $query->all();
+        $result = [];
+        foreach ($query->all() as $model) {
+            if ($model instanceof ChatRepo) {
+                $result[] = $model;
+            }
+        }
+
+        return $result;
     }
 
     /**

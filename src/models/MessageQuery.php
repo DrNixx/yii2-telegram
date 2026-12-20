@@ -15,22 +15,4 @@ class MessageQuery extends ActiveQuery
     {
         return $this->andWhere('[[status]]=1');
     }*/
-
-    /**
-     * {@inheritdoc}
-     * @return Message[]|array
-     */
-    public function all($db = null): array
-    {
-        return parent::all($db);
-    }
-
-    /**
-     * {@inheritdoc}
-     * @return Message|array|null
-     */
-    public function one($db = null): array|Message|null
-    {
-        return parent::one($db);
-    }
 }

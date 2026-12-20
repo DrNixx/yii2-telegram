@@ -11,21 +11,4 @@ use yii\mongodb\ActiveQuery;
  */
 class InlineQueryQuery extends ActiveQuery
 {
-    /**
-     * {@inheritdoc}
-     * @return InlineQuery[]|array
-     */
-    public function all($db = null): array
-    {
-        return parent::all($db);
-    }
-
-    /**
-     * {@inheritdoc}
-     * @return InlineQuery|array|null
-     */
-    public function one($db = null): ?InlineQuery
-    {
-        return parent::one($db);
-    }
 }

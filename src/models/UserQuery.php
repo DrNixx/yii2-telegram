@@ -11,21 +11,4 @@ use yii\mongodb\ActiveQuery;
  */
 class UserQuery extends ActiveQuery
 {
-    /**
-     * {@inheritdoc}
-     * @return User[]|array
-     */
-    public function all($db = null): array
-    {
-        return parent::all($db);
-    }
-
-    /**
-     * {@inheritdoc}
-     * @return User|array|null
-     */
-    public function one($db = null): User|array|null
-    {
-        return parent::one($db);
-    }
 }
