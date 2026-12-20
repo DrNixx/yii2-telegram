@@ -1,0 +1,4 @@
+worktrees/
+setup-script.ps1
+jetbrains.json
+!.gitignore
