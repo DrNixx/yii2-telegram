@@ -1,6 +1,7 @@
 <?php
 namespace onix\telegram;
 
+use onix\telegram\commands\AdminCommand;
 use onix\telegram\commands\CallbackQueryHandler;
 use onix\telegram\commands\Command;
 use onix\telegram\commands\system\CallbackqueryCommand;
@@ -127,7 +128,7 @@ class Telegram extends Component
      * Update filter
      * Filter updates
      *
-     * @var callback
+     * @var callable|null
      */
     protected $update_filter;
 
@@ -207,8 +208,8 @@ class Telegram extends Component
                 return false;
             }
 
-            if (!$class->isAbstract() && $class->isSubclassOf('onix\telegram\commands\Command')) {
-                if ($class->isSubclassOf('onix\telegram\commands\AdminCommand')) {
+            if (!$class->isAbstract() && $class->isSubclassOf(Command::class)) {
+                if ($class->isSubclassOf(AdminCommand::class)) {
                     return $this->isAdmin();
                 } else {
                     return true;
@@ -312,7 +313,7 @@ class Telegram extends Component
      * @throws BaseException
      * @throws TelegramException
      */
-    public function handleGetUpdates(mixed $input = null, int $limit = null, int $timeout = null): ServerResponse
+    public function handleGetUpdates(mixed $input = null, ?int $limit = null, ?int $timeout = null): ServerResponse
     {
         if (empty($this->bot_username)) {
             throw new TelegramException('Bot Username is not defined!');
@@ -566,7 +567,7 @@ class Telegram extends Component
      *
      * @return bool
      */
-    public function isAdmin(int $user_id = null): bool
+    public function isAdmin(?int $user_id = null): bool
     {
         if ($user_id === null && $this->update !== null) {
             //Try to figure out if the user is an admin

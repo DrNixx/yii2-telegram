@@ -185,7 +185,7 @@ class Storage
      *
      * @return TelegramUpdateRepo|null Fetched data or false if not connected
      */
-    public static function telegramUpdateSelect(int $id = null): ?TelegramUpdateRepo
+    public static function telegramUpdateSelect(?int $id = null): ?TelegramUpdateRepo
     {
         $query = TelegramUpdateRepo::find();
         if ($id !== null) {
@@ -412,7 +412,7 @@ class Storage
      *
      * @throws TelegramException
      */
-    public static function userUpsert(User $user, Chat $chat = null): bool
+    public static function userUpsert(User $user, ?Chat $chat = null): bool
     {
         $repo = TelegramUserRepo::findOne(['_id' => $user->id]);
         if ($repo === null) {
@@ -1073,7 +1073,7 @@ class Storage
      * @return array Array containing TOTAL and CURRENT fields or false on invalid arguments
      * @throws MongoDbException
      */
-    public static function getTelegramRequestCount(int $chat_id = null, string $inline_message_id = null): array
+    public static function getTelegramRequestCount(?int $chat_id = null, ?string $inline_message_id = null): array
     {
         $date = new UTCDateTime();
         $date_minute = new UTCDateTime($date->toDateTime()->modify('-1 minute'));

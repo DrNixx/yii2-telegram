@@ -192,7 +192,7 @@ abstract class Command extends BaseObject
      *
      * @return Command
      */
-    public function setUpdate(Update $update = null)
+    public function setUpdate(?Update $update = null)
     {
         if ($update !== null) {
             $this->update = $update;
