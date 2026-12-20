@@ -14,8 +14,10 @@ abstract class TelegramActiveRecord extends ActiveRecord
 {
     protected ?string $entityClass = null;
 
+    /** @var string[] */
     protected array $ownAttributes = [];
 
+    /** @var array<string, string|string[]> */
     protected array $attributeMap = ['id' => '_id'];
 
     /**
@@ -30,6 +32,10 @@ abstract class TelegramActiveRecord extends ActiveRecord
         ];
     }
 
+    /**
+     * @param string[]|null $names
+     * @return array<string, mixed>
+     */
     public function getDirtyAttributes($names = null): array
     {
         $attributes = parent::getDirtyAttributes($names);
@@ -45,6 +51,9 @@ abstract class TelegramActiveRecord extends ActiveRecord
         return $result;
     }
 
+    /**
+     * @return string[]
+     */
     public function fields(): array
     {
         $return = ['_id'];
@@ -57,9 +66,15 @@ abstract class TelegramActiveRecord extends ActiveRecord
         return $return;
     }
 
+    /**
+     * @return string[]
+     */
     public function attributes(): array
     {
         $className = $this->entityClass;
+        if ($className === null) {
+            return [];
+        }
         /** @noinspection PhpUndefinedMethodInspection */
         $attributes = $className::getScalarAttributes(ArrayHelper::merge($this->ownAttributes, ['_id']));
         $result = [];
