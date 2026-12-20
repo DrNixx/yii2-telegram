@@ -42,7 +42,7 @@ class ConversationTest extends Unit
         verify($conversation->chatId)->same(456);
         verify($conversation->commandText)->null();
 
-        $this->tester->dontSeeRecord(ConversationRepo::class, ['userId' => 123, 'chatId' => 456]);
+        verify(ConversationRepo::findOne(['userId' => 123, 'chatId' => 456]))->null();
     }
 
     public function testConversationThatExistsPropertiesSetCorrectly()
@@ -52,7 +52,7 @@ class ConversationTest extends Unit
         verify($conversation->chatId)->same(200);
         verify($conversation->command)->same('command');
 
-        $this->tester->seeRecord(ConversationRepo::class, ['userId' => 2, 'chatId' => 200]);
+        verify(ConversationRepo::findOne(['userId' => 2, 'chatId' => 200]))->notNull();
     }
 
     public function testConversationThatDoesntExistWithoutCommand()

@@ -5,6 +5,15 @@ Yii::setAlias('@tests', dirname(__DIR__) . '/tests');
 Yii::setAlias('@onix/telegram/tests', dirname(__DIR__) . '/tests');
 Yii::setAlias('@onix/telegram', dirname(__DIR__) . '/src');
 
+$mongoDsn = (string) (getenv('MONGO_DSN') ?: '');
+if ($mongoDsn === '') {
+    $mongoHost = (string) (getenv('MONGO_HOST') ?: 'MongoDB-7.0');
+    $mongoPort = (string) (getenv('MONGO_PORT') ?: '27017');
+    $mongoDatabase = (string) (getenv('MONGO_TEST_DATABASE') ?: (getenv('MONGO_DATABASE') ?: 'telegram_test'));
+    $mongoParams = (string) (getenv('MONGO_PARAMS') ?: '');
+    $mongoDsn = sprintf('mongodb://%s:%s/%s%s', $mongoHost, $mongoPort, $mongoDatabase, $mongoParams);
+}
+
 /**
  * Application configuration shared by all test types
  */
@@ -19,7 +28,7 @@ return [
     'components' => [
         'db' => [
             'class' => 'yii\db\Connection',
-            'dsn' => 'pgsql:host=localhost;port=5432;dbname=yii2_telegram_tests',
+            'dsn' => 'sqlite::memory:',
             'username' => 'test',
             'password' => 'test',
             'charset' => 'utf8',
@@ -27,15 +36,12 @@ return [
 
         'mongodb' => [
             'class' => '\yii\mongodb\Connection',
-            'dsn' => 'mongodb://127.0.0.1:27017/telegram_test',
+            'dsn' => $mongoDsn,
+            'enableLogging' => false,
         ],
 
         'cache' => [
             'class' => 'yii\caching\FileCache',
-        ],
-
-        'curl' => [
-            'class' => 'onix\http\Curl',
         ],
 
         'i18n' => [

@@ -1,0 +1,13 @@
+parameters:
+    level: 8
+    paths:
+        - src
+    tmpDir: %currentWorkingDirectory%/runtime
+    bootstrapFiles:
+        - vendor/autoload.php
+        - vendor/yiisoft/yii2/Yii.php
+    yii2:
+        config_path: config/phpstan-config.php
+        component_generics:
+            user: identityClass      # Built-in (already configured)
+            repository: modelClass   # Custom generic component

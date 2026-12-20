@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="Yii2">
+    <rule ref="vendor/yiisoft/yii2-coding-standards/Yii2"></rule>
+
+    <!-- generate relative paths -->
+    <arg name="basepath" value="."/>
+
+    <!-- directories and entrypoints to check -->
+    <file>src</file>
+    <file>config</file>
+    <file>tests</file>
+
+    <exclude-pattern>*/runtime/*</exclude-pattern>
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>*/tests/_support/_generated/*</exclude-pattern>
+    <exclude-pattern>*/tests/_output/*</exclude-pattern>
+    <exclude-pattern>config/__autocomplete.php</exclude-pattern>
+</ruleset>

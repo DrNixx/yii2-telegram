@@ -92,6 +92,6 @@ class UserTest extends Unit
         verify($user)->instanceOf(User::class);
 
         Storage::userUpsert($user);
-        $this->tester->seeRecord(UserRepo::class, ['_id' => 3]);
+        verify(UserRepo::findOne(['_id' => 3]))->notNull();
     }
 }

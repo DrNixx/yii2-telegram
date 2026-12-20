@@ -1,13 +1,8 @@
 <?php
 namespace onix\telegram\models;
 
-use onix\data\ActiveRecordEx;
 use onix\telegram\entities\payments\ShippingAddress;
 use onix\telegram\entities\payments\ShippingQuery as ShippingQueryEntity;
-use yii\behaviors\TimestampBehavior;
-use yii\db\ActiveQuery;
-use yii\db\ActiveRecord;
-use yii\db\Expression;
 
 /**
  * This is the model class for table "telegram.shipping_query".

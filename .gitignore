@@ -33,3 +33,7 @@ node_modules
 
 .php_cs.cache
 .phpunit.result.cache
+.php-cs-fixer.cache
+
+# AI
+.kilo/

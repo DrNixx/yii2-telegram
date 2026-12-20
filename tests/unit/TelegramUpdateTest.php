@@ -49,7 +49,7 @@ class TelegramUpdateTest extends Unit
         if ($result) {
             $updateId = $tg->getLastUpdateId();
             verify($updateId)->notNull();
-            return $this->tester->grabRecord(TelegramUpdate::class, ['_id' => $updateId]);
+            return TelegramUpdate::findOne(['_id' => $updateId]);
         }
 
         return null;
@@ -57,10 +57,7 @@ class TelegramUpdateTest extends Unit
 
     private function getMessage(TelegramUpdate $update): Message
     {
-        $message = $this->tester->grabRecord(
-            Message::class,
-            ['chatId' => $update->chatId, 'id' => $update->messageId]
-        );
+        $message = Message::findOne(['chatId' => $update->chatId, 'id' => $update->messageId]);
 
         verify($message)->notNull();
 
@@ -114,7 +111,7 @@ class TelegramUpdateTest extends Unit
     {
         $update = $this->runHandler('message_reaction');
         verify($update)->instanceOf(TelegramUpdate::class);
-        $reaction = $this->tester->grabRecord(MessageReactionUpdated::class, ['_id' => $update->messageReactionId]);
+        $reaction = MessageReactionUpdated::findOne(['_id' => $update->messageReactionId]);
         verify($reaction)->notNull();
     }
 
