@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\passport\errors;
 
 use yii\helpers\ArrayHelper;
@@ -25,7 +26,7 @@ class PassportElementErrorFiles extends ErrorEntity
             ['fileHashes']
         );
     }
-    
+
     /**
      * @inheritDoc
      */

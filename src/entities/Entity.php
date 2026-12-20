@@ -24,7 +24,7 @@ abstract class Entity extends Model implements \JsonSerializable
     /**
      * @var array attribute values indexed by attribute names
      */
-    private $attributes = [];
+    private $_attributes = [];
 
     /**
      * Entity constructor.
@@ -62,7 +62,7 @@ abstract class Entity extends Model implements \JsonSerializable
      */
     public function hasAttribute(string $name): bool
     {
-        return isset($this->attributes[$name]) || in_array($name, $this->attributes(), true);
+        return isset($this->_attributes[$name]) || in_array($name, $this->attributes(), true);
     }
 
     /**
@@ -76,7 +76,7 @@ abstract class Entity extends Model implements \JsonSerializable
     {
         $str[0] = strtolower($str[0]);
         return preg_replace_callback('/([A-Z])/', function ($c) {
-            return "_" . strtolower($c[1]);
+            return '_' . strtolower($c[1]);
         }, $str);
     }
 
@@ -125,9 +125,9 @@ abstract class Entity extends Model implements \JsonSerializable
     public function __get($name)
     {
         $propName = $this->toCamelCase($name);
-        if (isset($this->attributes[$propName]) || array_key_exists($propName, $this->attributes)) {
+        if (isset($this->_attributes[$propName]) || array_key_exists($propName, $this->_attributes)) {
             $name = $propName;
-            $value = $this->attributes[$name];
+            $value = $this->_attributes[$name];
         } else {
             if ($this->hasAttribute($propName)) {
                 return null;
@@ -174,7 +174,7 @@ abstract class Entity extends Model implements \JsonSerializable
     {
         $propName = $this->toCamelCase($name);
         if ($this->hasAttribute($propName)) {
-            $this->attributes[$propName] = $value;
+            $this->_attributes[$propName] = $value;
         } else {
             try {
                 parent::__set($name, $value);
@@ -184,7 +184,6 @@ abstract class Entity extends Model implements \JsonSerializable
                 } else {
                     \Yii::warning($e->getMessage());
                 }
-
             }
         }
     }
@@ -200,7 +199,7 @@ abstract class Entity extends Model implements \JsonSerializable
     {
         try {
             return $this->__get($name) !== null;
-        } catch (\Throwable|\Exception) {
+        } catch (\Throwable | \Exception) {
             return false;
         }
     }
@@ -214,7 +213,7 @@ abstract class Entity extends Model implements \JsonSerializable
     public function __unset($name)
     {
         if ($this->hasAttribute($name)) {
-            unset($this->attributes[$name]);
+            unset($this->_attributes[$name]);
         } else {
             parent::__unset($name);
         }
@@ -231,7 +230,7 @@ abstract class Entity extends Model implements \JsonSerializable
      */
     public function getAttribute(string $name): mixed
     {
-        return $this->attributes[$name] ?? null;
+        return $this->_attributes[$name] ?? null;
     }
 
     /**
@@ -247,7 +246,7 @@ abstract class Entity extends Model implements \JsonSerializable
     public function setAttribute(string $name, mixed $value): void
     {
         if ($this->hasAttribute($name)) {
-            $this->attributes[$name] = $value;
+            $this->_attributes[$name] = $value;
         } else {
             throw new InvalidArgumentException(get_class($this) . ' has no attribute named "' . $name . '".');
         }
@@ -273,7 +272,7 @@ abstract class Entity extends Model implements \JsonSerializable
     public function jsonSerialize()
     {
         $data = [];
-        foreach ($this->attributes as $key => $value) {
+        foreach ($this->_attributes as $key => $value) {
             $data[$this->fromCamelCase($key)] = self::serializeValue($value);
         }
 
@@ -396,7 +395,8 @@ abstract class Entity extends Model implements \JsonSerializable
         );
     }
 
-    public static function emoji($utf8emoji) {
+    public static function emoji($utf8emoji)
+    {
         /** @noinspection RegExpRedundantEscape */
         preg_replace_callback(
             '@\\\x([0-9a-fA-F]{2})@x',

@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\inlineQuery;
 
 use yii\helpers\ArrayHelper;
@@ -57,7 +58,7 @@ class InlineQueryResultVideo extends InlineEntity
             ]
         );
     }
-    
+
     /**
      * InlineQueryResultVideo constructor
      *

@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities;
 
 use onix\telegram\entities\inlineQuery\InlineQueryResult;
@@ -27,7 +28,7 @@ class InlineQuery extends Entity
     {
         return ['id', 'from', 'location', 'query', 'offset', 'chatType'];
     }
-    
+
     /**
      * @inheritDoc
      */

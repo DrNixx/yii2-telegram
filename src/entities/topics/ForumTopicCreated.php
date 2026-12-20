@@ -2,7 +2,6 @@
 
 namespace onix\telegram\entities\topics;
 
-
 use onix\telegram\entities\Entity;
 
 /**

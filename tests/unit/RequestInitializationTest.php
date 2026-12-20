@@ -1,4 +1,6 @@
-<?php /** @noinspection PhpIllegalPsrClassPathInspection */
+<?php
+
+/** @noinspection PhpIllegalPsrClassPathInspection */
 
 namespace onix\telegram\tests\unit;
 
@@ -10,27 +12,27 @@ use yii\base\InvalidConfigException;
 class RequestInitializationTest extends Unit
 {
     /** @var bool */
-    private bool $hadRequest = false;
+    private bool $_hadRequest = false;
 
     /** @var mixed */
-    private $originalRequest = null;
+    private $_originalRequest = null;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->hadRequest = \Yii::$app->has('tgRequest');
-        $this->originalRequest = $this->hadRequest ? \Yii::$app->get('tgRequest') : null;
+        $this->_hadRequest = \Yii::$app->has('tgRequest');
+        $this->_originalRequest = $this->_hadRequest ? \Yii::$app->get('tgRequest') : null;
     }
 
     protected function tearDown(): void
     {
-        if ($this->hadRequest) {
-            \Yii::$app->set('tgRequest', $this->originalRequest);
+        if ($this->_hadRequest) {
+            \Yii::$app->set('tgRequest', $this->_originalRequest);
         } else {
             \Yii::$app->clear('tgRequest');
         }
-        $this->hadRequest = false;
-        $this->originalRequest = null;
+        $this->_hadRequest = false;
+        $this->_originalRequest = null;
         parent::tearDown();
     }
 

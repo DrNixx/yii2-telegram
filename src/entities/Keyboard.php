@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities;
 
 use onix\telegram\exceptions\TelegramException;
@@ -43,7 +44,7 @@ class Keyboard extends Entity
     {
         return ['resizeKeyboard', 'oneTimeKeyboard', 'selective', 'removeKeyboard', 'forceReply', 'keyboard'];
     }
-    
+
     /**
      * @inheritDoc
      */

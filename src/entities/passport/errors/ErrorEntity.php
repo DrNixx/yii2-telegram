@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\passport\errors;
 
 use onix\telegram\entities\Entity;

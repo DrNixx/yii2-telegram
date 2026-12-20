@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\commands\admin;
 
 use onix\telegram\commands\AdminCommand;
@@ -152,7 +153,7 @@ class WhoisCommand extends AdminCommand
                         }
                     }
                 } elseif ($chat->isGroupChat()) {
-                    $text = 'Chat ID: '.$user_id . (!empty($old_id) ? ' (previously: ' . $old_id . ')' : '') . PHP_EOL;
+                    $text = 'Chat ID: ' . $user_id . (!empty($old_id) ? ' (previously: ' . $old_id . ')' : '') . PHP_EOL;
                     $text .= 'Type: ' . ucfirst($chat->type) . PHP_EOL;
                     $text .= 'Title: ' . $chat->title . PHP_EOL;
                     $text .= 'First time added to group: ' . $created_at . PHP_EOL;

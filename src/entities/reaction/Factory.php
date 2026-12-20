@@ -14,7 +14,8 @@ class Factory extends \onix\telegram\entities\Factory
         ];
 
         if (!isset($type[$data['type'] ?? ''])) {
-            $class = (new class extends ReactionType {})::class;
+            $class = (new class extends ReactionType {
+            })::class;
         } else {
             $class = $type[$data['type']];
         }

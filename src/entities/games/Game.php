@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\games;
 
 use onix\telegram\entities\Animation;

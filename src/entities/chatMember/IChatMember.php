@@ -12,5 +12,4 @@ use onix\telegram\entities\User;
  */
 interface IChatMember
 {
-
 }

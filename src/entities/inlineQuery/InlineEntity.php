@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\inlineQuery;
 
 use onix\telegram\entities\Entity;

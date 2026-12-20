@@ -1,4 +1,6 @@
-<?php /** @noinspection PhpIllegalPsrClassPathInspection */
+<?php
+
+/** @noinspection PhpIllegalPsrClassPathInspection */
 
 namespace onix\telegram\tests\Helper;
 
@@ -9,5 +11,4 @@ use Codeception\Module;
 
 class Functional extends Module
 {
-
 }

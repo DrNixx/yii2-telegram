@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\inlineQuery;
 
 use yii\helpers\ArrayHelper;
@@ -35,7 +36,7 @@ class InlineQueryResultCachedMpeg4Gif extends InlineEntity
             ['mpeg4FileId', 'title', 'caption']
         );
     }
-    
+
     /**
      * InlineQueryResultCachedMpeg4Gif constructor
      *

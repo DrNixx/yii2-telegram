@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\inlineQuery;
 
 use yii\helpers\ArrayHelper;
@@ -45,7 +46,7 @@ class InlineQueryResultDocument extends InlineEntity
             ['title', 'caption', 'documentUrl', 'mimeType', 'description', 'thumbUrl', 'thumbWidth', 'thumbHeight']
         );
     }
-    
+
     /**
      * InlineQueryResultDocument constructor
      *

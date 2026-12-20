@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities;
 
 /**
@@ -29,7 +30,7 @@ class MessageEntity extends Entity
     {
         return ['type', 'offset', 'length', 'url', 'user', 'language'];
     }
-    
+
     /**
      * @inheritDoc
      */

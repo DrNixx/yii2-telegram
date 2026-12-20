@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram;
 
 use MongoDB\BSON\UTCDateTime;
@@ -79,7 +80,7 @@ class Storage
     {
         $result = $msg;
         if (YII_DEBUG) {
-            $result .= ": " . print_r($repo->errors, true);
+            $result .= ': ' . print_r($repo->errors, true);
         }
 
         return $result;
@@ -598,14 +599,16 @@ class Storage
         } elseif (($channel_post = $update->channelPost) && self::messageRequestInsert($channel_post)) {
             $repo->chatId         = $channel_post->chat->id;
             $repo->channelPostId = $channel_post->messageId;
-        } elseif (($edited_channel_post = $update->editedChannelPost)
+        } elseif (
+            ($edited_channel_post = $update->editedChannelPost)
             && self::editedMessageRequestInsert($edited_channel_post)
         ) {
             $repo->chatId = $edited_channel_post->chat->id;
             $repo->editedChannelPostId = $edited_channel_post->editedMessageId;
         } elseif (($inline_query = $update->inlineQuery) && self::inlineQueryRequestInsert($inline_query)) {
             $repo->inlineQueryId = $inline_query->id;
-        } elseif (($chosen_inline_result = $update->chosenInlineResult) &&
+        } elseif (
+            ($chosen_inline_result = $update->chosenInlineResult) &&
             self::chosenInlineResultRequestInsert($chosen_inline_result)
         ) {
             $repo->chosenInlineResultId = $chosen_inline_result->resultId;
@@ -613,7 +616,8 @@ class Storage
             $repo->callbackQueryId = self::callbackQueryRequestInsert($callback_query);
         } elseif (($shipping_query = $update->shippingQuery) && self::shippingQueryRequestInsert($shipping_query)) {
             $repo->shippingQueryId = $shipping_query->id;
-        } elseif (($pre_checkout_query = $update->preCheckoutQuery) &&
+        } elseif (
+            ($pre_checkout_query = $update->preCheckoutQuery) &&
             self::preCheckoutQueryRequestInsert($pre_checkout_query)
         ) {
             $repo->preCheckoutQueryId = $pre_checkout_query->id;

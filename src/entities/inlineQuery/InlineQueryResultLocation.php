@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\inlineQuery;
 
 use yii\helpers\ArrayHelper;
@@ -45,7 +46,7 @@ class InlineQueryResultLocation extends InlineEntity
             ['latitude', 'longitude', 'title', 'livePeriod', 'thumbUrl', 'thumbWidth', 'thumbHeight']
         );
     }
-    
+
     /**
      * InlineQueryResultLocation constructor
      *

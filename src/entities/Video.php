@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities;
 
 /**
@@ -27,7 +28,7 @@ class Video extends Entity
     {
         return ['fileId', 'fileUniqueId', 'width', 'height', 'duration', 'thumb', 'fileName', 'mimeType', 'fileSize'];
     }
-    
+
     /**
      * @inheritDoc
      */

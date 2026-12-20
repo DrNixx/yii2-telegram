@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\inlineQuery;
 
 use yii\helpers\ArrayHelper;
@@ -42,7 +43,7 @@ class InlineQueryResultContact extends InlineEntity
             ['phoneNumber', 'firstName', 'lastName', 'vcard', 'thumbUrl', 'thumbWidth', 'thumbHeight']
         );
     }
-    
+
     /**
      * InlineQueryResultContact constructor
      *

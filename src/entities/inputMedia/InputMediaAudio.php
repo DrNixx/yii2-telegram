@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\inputMedia;
 
 use yii\helpers\ArrayHelper;
@@ -36,7 +37,7 @@ class InputMediaAudio extends InputEntity
             ['duration', 'performer', 'title']
         );
     }
-    
+
     /**
      * InputMediaAudio constructor
      *

@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\payments;
 
 use onix\telegram\entities\Entity;
@@ -24,7 +25,7 @@ class OrderInfo extends Entity
     {
         return ['name', 'phoneNumber', 'email', 'shippingAddress'];
     }
-    
+
     /**
      * @inheritDoc
      */

@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\games;
 
 use onix\telegram\entities\Entity;
@@ -24,7 +25,7 @@ class GameHighScore extends Entity
     {
         return ['position', 'user', 'score'];
     }
-    
+
     /**
      * @inheritDoc
      */

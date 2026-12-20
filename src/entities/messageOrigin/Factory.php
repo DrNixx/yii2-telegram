@@ -16,7 +16,8 @@ class Factory extends \onix\telegram\entities\Factory
         ];
 
         if (!isset($type[$data['type'] ?? ''])) {
-            $class = (new class extends MessageOrigin {})::class;
+            $class = (new class extends MessageOrigin {
+            })::class;
         } else {
             $class = $type[$data['type']];
         }

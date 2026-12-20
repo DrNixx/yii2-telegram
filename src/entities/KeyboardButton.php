@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities;
 
 use Yii;
@@ -69,7 +70,7 @@ class KeyboardButton extends Entity
         return is_array($data) && array_key_exists('text', $data);
     }
 
-    private static $uniqueParams = [
+    private static $_uniqueParams = [
         'requestContact',
         'requestLocation',
         'requestPoll',
@@ -79,7 +80,7 @@ class KeyboardButton extends Entity
     {
         return [
             [['text'], 'required'],
-            [self::$uniqueParams, 'validateRequest']
+            [self::$_uniqueParams, 'validateRequest']
         ];
     }
 
@@ -109,7 +110,7 @@ class KeyboardButton extends Entity
     {
         $paramName = $this->toCamelCase($name);
         // Only 1 of these can be set, so clear the others when setting a new one.
-        if (in_array($paramName, self::$uniqueParams, true)) {
+        if (in_array($paramName, self::$_uniqueParams, true)) {
             unset($this->requestContact, $this->requestLocation, $this->requestPoll);
         }
 

@@ -1,4 +1,5 @@
 <?php
+
 namespace Helper;
 
 // here you can define custom actions
@@ -8,5 +9,4 @@ use Codeception\Module;
 
 class Unit extends Module
 {
-
 }

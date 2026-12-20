@@ -45,7 +45,7 @@ abstract class TelegramActiveRecord extends ActiveRecord
         return $result;
     }
 
-    function fields(): array
+    public function fields(): array
     {
         $return = ['_id'];
         foreach ($this->attributes as $key => $value) {

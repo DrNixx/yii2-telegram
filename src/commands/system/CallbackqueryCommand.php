@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\commands\system;
 
 use onix\telegram\commands\CallbackQueryHandler;

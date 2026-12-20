@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\payments;
 
 use onix\telegram\entities\Entity;
@@ -26,7 +27,7 @@ class ShippingQuery extends Entity
     {
         return ['id', 'from', 'invoicePayload', 'shippingAddress'];
     }
-    
+
     /**
      * @inheritDoc
      */

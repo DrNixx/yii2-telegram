@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\payments;
 
 use onix\telegram\entities\Entity;
@@ -29,7 +30,7 @@ class PreCheckoutQuery extends Entity
     {
         return ['id', 'from', 'currency', 'totalAmount', 'invoicePayload', 'shippingOptionId', 'orderInfo'];
     }
-    
+
     /**
      * @inheritDoc
      */

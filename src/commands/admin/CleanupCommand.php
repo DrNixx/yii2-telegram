@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\commands\admin;
 
 use onix\telegram\commands\AdminCommand;

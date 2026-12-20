@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\passport\errors;
 
 use yii\helpers\ArrayHelper;
@@ -26,7 +27,7 @@ class PassportElementErrorDataField extends ErrorEntity
             ['fieldName', 'dataHash']
         );
     }
-    
+
     /**
      * PassportElementErrorDataField constructor
      *

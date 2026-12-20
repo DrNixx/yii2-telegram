@@ -1,4 +1,6 @@
-<?php /** @noinspection PhpIllegalPsrClassPathInspection */
+<?php
+
+/** @noinspection PhpIllegalPsrClassPathInspection */
 
 namespace onix\telegram\tests\unit;
 
@@ -38,7 +40,7 @@ class TelegramUpdateTest extends Unit
     private function loadData(string $name): string
     {
         $dir = codecept_data_dir();
-        return file_get_contents( "{$dir}updates/{$name}");
+        return file_get_contents("{$dir}updates/{$name}");
     }
 
     private function runHandler(string $name): ?TelegramUpdate
@@ -263,7 +265,7 @@ class TelegramUpdateTest extends Unit
             $this->tester->comment("Test \"{$name}\"");
             $update = $this->runHandler($name);
             verify($update)->instanceOf(TelegramUpdate::class);
-            echo $file . "<br>";
+            echo $file . '<br>';
         }
     }
 

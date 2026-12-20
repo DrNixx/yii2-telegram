@@ -1,4 +1,6 @@
-<?php /** @noinspection PhpIllegalPsrClassPathInspection */
+<?php
+
+/** @noinspection PhpIllegalPsrClassPathInspection */
 
 namespace onix\telegram\tests\unit\entities;
 
@@ -12,7 +14,7 @@ class MessageTest extends Unit
      *
      * @var array
      */
-    private static $user_template = [
+    private static $_user_template = [
         'id'         => 1,
         'first_name' => 'first',
         'last_name'  => 'last',
@@ -24,7 +26,7 @@ class MessageTest extends Unit
      *
      * @var array
      */
-    private static $chat_template = [
+    private static $_chat_template = [
         'id'                             => 1,
         'first_name'                     => 'first',
         'last_name'                      => 'last',
@@ -41,8 +43,8 @@ class MessageTest extends Unit
 
         return new Message($message_data + [
                 'message_id' => mt_rand(),
-                'from'       => $user_data + self::$user_template,
-                'chat'       => $chat_data + self::$chat_template,
+                'from'       => $user_data + self::$_user_template,
+                'chat'       => $chat_data + self::$_chat_template,
                 'date'       => time(),
                 'text'       => 'dummy',
             ]);

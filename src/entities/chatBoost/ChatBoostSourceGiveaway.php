@@ -10,7 +10,7 @@ use yii\helpers\ArrayHelper;
  *
  * @link https://core.telegram.org/bots/api#chatboostsourcegiveaway
  *
- * @property-read int $giveawayMessageId	Identifier of a message in the chat with the giveaway; the message could
+ * @property-read int $giveawayMessageId    Identifier of a message in the chat with the giveaway; the message could
  * have been deleted already. May be 0 if the message isn't sent yet.
  *
  * @property-read bool $isUnclaimed Optional. True, if the giveaway was completed, but there was no user to win the prize

@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram;
 
 use CURLFile;
@@ -327,7 +328,7 @@ class Request extends BaseObject
     /**
      * @var Client
      */
-    private Client $client;
+    private Client $_client;
 
     /**
      * Request limiter
@@ -355,7 +356,7 @@ class Request extends BaseObject
      *
      * @var string|null
      */
-    private ?string $current_action = null;
+    private ?string $_current_action = null;
 
     /**
      * Available actions to send
@@ -366,7 +367,7 @@ class Request extends BaseObject
      *
      * @var array
      */
-    private array $actions = [
+    private array $_actions = [
         'getUpdates',
         'setWebhook',
         'deleteWebhook',
@@ -454,7 +455,7 @@ class Request extends BaseObject
      *
      * @var array
      */
-    private array $actions_need_dummy_param = [
+    private array $_actions_need_dummy_param = [
         'deleteWebhook',
         'getWebhookInfo',
         'getMe',
@@ -469,7 +470,7 @@ class Request extends BaseObject
      *
      * @var array
      */
-    private array $input_file_fields = [
+    private array $_input_file_fields = [
         'setWebhook' => ['certificate'],
         'sendPhoto' => ['photo'],
         'sendAudio' => ['audio', 'thumb'],
@@ -489,7 +490,7 @@ class Request extends BaseObject
     public function init(): void
     {
         parent::init();
-        $this->client = new Client([
+        $this->_client = new Client([
             'transport' => 'yii\httpclient\CurlTransport'
         ]);
     }
@@ -584,8 +585,9 @@ class Request extends BaseObject
             if ($key === 'media') {
                 // Magical media input helper.
                 $item = $this->mediaInputHelper($item, $has_resource, $multipart);
-            } elseif (array_key_exists($this->current_action, $this->input_file_fields) &&
-                in_array($key, $this->input_file_fields[$this->current_action], true)
+            } elseif (
+                array_key_exists($this->_current_action, $this->_input_file_fields) &&
+                in_array($key, $this->_input_file_fields[$this->_current_action], true)
             ) {
                 // Allow absolute paths to local files.
                 if (is_string($item) && file_exists($item)) {
@@ -688,7 +690,7 @@ class Request extends BaseObject
      */
     public function getCurrentAction(): ?string
     {
-        return $this->current_action;
+        return $this->_current_action;
     }
 
     /**
@@ -705,7 +707,7 @@ class Request extends BaseObject
         $request_params = $this->setUpRequestParams($data);
 
         try {
-            $response = $this->client->createRequest()
+            $response = $this->_client->createRequest()
                 ->setFormat(Client::FORMAT_CURL)
                 ->setMethod('post')
                 ->setUrl("{$this->api_base_uri}/bot{$this->telegram->apiKey}/{$action}")
@@ -758,7 +760,7 @@ class Request extends BaseObject
 
         try {
             $fp = fopen($file_path, 'w+');
-            $response = $this->client->createRequest()
+            $response = $this->_client->createRequest()
                 ->setMethod('GET')
                 ->setUrl("{$this->api_base_uri}/file/bot{$this->telegram->apiKey}/{$tg_file_path}")
                 ->setOutputFile($fp)
@@ -800,7 +802,7 @@ class Request extends BaseObject
         $this->limitTelegramRequests($action, $data);
 
         // Remember which action is currently being executed.
-        $this->current_action = $action;
+        $this->_current_action = $action;
 
         $raw_response = $this->execute($action, $data);
 
@@ -817,7 +819,8 @@ class Request extends BaseObject
 
         // Special case for sent polls, which need to be saved specially.
         // @todo Take into account if DB gets extracted into separate module.
-        if ($response->isOk() &&
+        if (
+            $response->isOk() &&
             ($message = $response->result) &&
             ($message instanceof Message) &&
             ($poll = $message->poll)
@@ -826,7 +829,7 @@ class Request extends BaseObject
         }
 
         // Reset current action after completion.
-        $this->current_action = null;
+        $this->_current_action = null;
 
         return $response;
     }
@@ -844,7 +847,7 @@ class Request extends BaseObject
      */
     protected function addDummyParamIfNecessary(string $action, array &$data): void
     {
-        if (in_array($action, $this->actions_need_dummy_param, true)) {
+        if (in_array($action, $this->_actions_need_dummy_param, true)) {
             // Can be anything, using a single letter to minimise request size.
             $data = ['d'];
         }
@@ -873,7 +876,7 @@ class Request extends BaseObject
      */
     private function ensureValidAction(string $action): void
     {
-        if (!in_array($action, $this->actions, true)) {
+        if (!in_array($action, $this->_actions, true)) {
             throw new TelegramException('The action "' . $action . '" doesn\'t exist!');
         }
     }

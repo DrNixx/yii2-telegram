@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\inputMedia;
 
 use yii\helpers\ArrayHelper;
@@ -36,7 +37,7 @@ class InputMediaAnimation extends InputEntity
             ['width', 'height', 'duration']
         );
     }
-    
+
     /**
      * InputMediaAnimation constructor
      *

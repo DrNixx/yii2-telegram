@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\inlineQuery;
 
 use yii\helpers\ArrayHelper;
@@ -35,7 +36,7 @@ class InlineQueryResultCachedVoice extends InlineEntity
             ['voiceFileId', 'title', 'caption']
         );
     }
-    
+
     /**
      * InlineQueryResultCachedVoice constructor
      *

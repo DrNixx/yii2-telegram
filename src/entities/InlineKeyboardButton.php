@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities;
 
 use onix\telegram\entities\games\CallbackGame;
@@ -97,7 +98,7 @@ class InlineKeyboardButton extends KeyboardButton
                );
     }
 
-    private static $uniqueParams = [
+    private static $_uniqueParams = [
         'url' => false,
         'loginUrl' => false,
         'callbackData' => false,
@@ -111,7 +112,7 @@ class InlineKeyboardButton extends KeyboardButton
     {
         return [
             [['text'], 'required'],
-            [array_keys(self::$uniqueParams), 'validateParams', 'skipOnEmpty' => false]
+            [array_keys(self::$_uniqueParams), 'validateParams', 'skipOnEmpty' => false]
         ];
     }
 
@@ -122,7 +123,7 @@ class InlineKeyboardButton extends KeyboardButton
     {
         $num_params = 0;
 
-        foreach (self::$uniqueParams as $param => $allowEmpty) {
+        foreach (self::$_uniqueParams as $param => $allowEmpty) {
             $allow = $allowEmpty ? isset($this->$param) : !empty($this->$param);
             if ($allow) {
                 $num_params++;
@@ -144,8 +145,8 @@ class InlineKeyboardButton extends KeyboardButton
     {
         $paramName = $this->toCamelCase($name);
         // Only 1 of these can be set, so clear the others when setting a new one.
-        if (in_array($paramName, array_keys(self::$uniqueParams), true)) {
-            foreach (self::$uniqueParams as $param => $allowEmpty) {
+        if (in_array($paramName, array_keys(self::$_uniqueParams), true)) {
+            foreach (self::$_uniqueParams as $param => $allowEmpty) {
                 unset($this->$param);
             }
         }

@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram;
 
 use onix\telegram\commands\AdminCommand;
@@ -117,12 +118,12 @@ class Telegram extends Component
     /**
      * The command to be executed when there's a new message update and nothing more suitable is found
      */
-    const GENERIC_MESSAGE_COMMAND = 'genericmessage';
+    public const GENERIC_MESSAGE_COMMAND = 'genericmessage';
 
     /**
      * The command to be executed by default (when no other relevant commands are applicable)
      */
-    const GENERIC_COMMAND = 'generic';
+    public const GENERIC_COMMAND = 'generic';
 
     /**
      * Update filter
@@ -135,7 +136,7 @@ class Telegram extends Component
     /**
      * @var Request
      */
-    private Request $requestInstance;
+    private Request $_requestInstance;
 
     /**
      * Telegram constructor
@@ -185,8 +186,8 @@ class Telegram extends Component
             throw new InvalidConfigException('The "tgRequest" component must be an instance of ' . Request::class . '.');
         }
 
-        $this->requestInstance = $request;
-        $this->requestInstance->telegram = $this;
+        $this->_requestInstance = $request;
+        $this->_requestInstance->telegram = $this;
     }
 
     /**
@@ -194,7 +195,7 @@ class Telegram extends Component
      */
     public function getRequest(): Request
     {
-        return $this->requestInstance;
+        return $this->_requestInstance;
     }
 
     private function getCommandPath($namespace): string
@@ -339,7 +340,7 @@ class Telegram extends Component
                 $offset = $this->last_update_id + 1;
             }
 
-            $response = $this->requestInstance->getUpdates([
+            $response = $this->_requestInstance->getUpdates([
                 'offset' => $offset,
                 'limit' => $limit,
                 'timeout' => $timeout,
@@ -450,7 +451,8 @@ class Telegram extends Component
             $command_obj = $this->getCommandObject($command_tmp);
 
             // Empty usage string denotes a non-executable command.
-            if (($command_obj === null && $type === 'command') ||
+            if (
+                ($command_obj === null && $type === 'command') ||
                 ($command_obj !== null && $command_obj->getUsage() !== '')
             ) {
                 $command = $command_tmp;
@@ -463,7 +465,7 @@ class Telegram extends Component
         $last_update = Storage::telegramUpdateSelect($this->update->updateId);
         if ($last_update !== null) {
             \Yii::debug('Duplicate update received, processing aborted!', 'telegram');
-            return $this->requestInstance->emptyResponse();
+            return $this->_requestInstance->emptyResponse();
         }
 
         Storage::insertUpdateRequest($this->update);
@@ -747,7 +749,7 @@ class Telegram extends Component
             $data['certificate'] = new \CURLFile($data['certificate']);
         }
 
-        $result = $this->requestInstance->setWebhook($data);
+        $result = $this->_requestInstance->setWebhook($data);
 
         if (!$result->isOk()) {
             throw new TelegramException(
@@ -767,7 +769,7 @@ class Telegram extends Component
      */
     public function deleteWebhook(): ServerResponse
     {
-        $result = $this->requestInstance->deleteWebhook();
+        $result = $this->_requestInstance->deleteWebhook();
 
         if (!$result->isOk()) {
             throw new TelegramException(
@@ -815,7 +817,7 @@ class Telegram extends Component
      */
     public function enableLimiter(array $options = []): static
     {
-        $this->requestInstance->setLimiter(true, $options);
+        $this->_requestInstance->setLimiter(true, $options);
 
         return $this;
     }
@@ -836,7 +838,7 @@ class Telegram extends Component
 
         $this->run_commands = true;
 
-        $result = $this->requestInstance->getMe();
+        $result = $this->_requestInstance->getMe();
 
         if ($result->isOk()) {
             $result = $result->result;
@@ -931,7 +933,8 @@ class Telegram extends Component
 
     public function getVersion(): string
     {
-        if (class_exists(\Composer\InstalledVersions::class)
+        if (
+            class_exists(\Composer\InstalledVersions::class)
             && \Composer\InstalledVersions::isInstalled('drnixx/yii2-telegram')
         ) {
             $version = \Composer\InstalledVersions::getPrettyVersion('drnixx/yii2-telegram');

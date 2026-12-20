@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities;
 
 /**
@@ -24,7 +25,7 @@ class ChosenInlineResult extends Entity
     {
         return ['resultId', 'from', 'location', 'inlineMessageId', 'query'];
     }
-    
+
     /**
      * @inheritDoc
      */

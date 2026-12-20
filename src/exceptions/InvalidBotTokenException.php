@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\exceptions;
 
 use Yii;

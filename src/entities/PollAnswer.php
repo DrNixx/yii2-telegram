@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities;
 
 /**
@@ -22,7 +23,7 @@ class PollAnswer extends Entity
     {
         return ['pollId', 'user', 'optionIds'];
     }
-    
+
     /**
      * @inheritDoc
      */

@@ -13,5 +13,4 @@ use onix\telegram\entities\Entity;
  */
 class GeneralForumTopicUnhidden extends Entity
 {
-
 }

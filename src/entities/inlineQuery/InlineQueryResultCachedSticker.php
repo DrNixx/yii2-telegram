@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\inlineQuery;
 
 use yii\helpers\ArrayHelper;
@@ -31,7 +32,7 @@ class InlineQueryResultCachedSticker extends InlineEntity
             ['stickerFileId']
         );
     }
-    
+
     /**
      * InlineQueryResultCachedSticker constructor
      *

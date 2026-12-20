@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities;
 
 /**
@@ -24,7 +25,7 @@ class VideoNote extends Entity
     {
         return ['fileId', 'fileUniqueId', 'length', 'duration', 'thumb', 'fileSize'];
     }
-    
+
     /**
      * @inheritDoc
      */

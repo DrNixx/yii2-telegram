@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\console;
 
 use onix\telegram\entities\ServerResponse;
@@ -38,7 +39,7 @@ class TelegramController extends Controller
      */
     private function printError($response)
     {
-        $this->stderr("Error occured: ".Json::encode($response->printError(true), JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
+        $this->stderr('Error occured: ' . Json::encode($response->printError(true), JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
     }
 
     /**

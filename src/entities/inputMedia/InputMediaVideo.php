@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\inputMedia;
 
 use onix\telegram\entities\Entity;
@@ -39,7 +40,7 @@ class InputMediaVideo extends InputEntity implements InputMedia
             ['width', 'height', 'duration', 'supportsStreaming']
         );
     }
-    
+
     /**
      * InputMediaVideo constructor
      *

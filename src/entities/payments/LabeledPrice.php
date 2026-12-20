@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\payments;
 
 use onix\telegram\entities\Entity;

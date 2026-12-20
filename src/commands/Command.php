@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\commands;
 
 use onix\telegram\entities\CallbackQuery;
@@ -65,7 +66,7 @@ abstract class Command extends BaseObject
      *
      * @var Telegram
      */
-    private $telegram;
+    private $_telegram;
 
     /**
      * Update object
@@ -160,11 +161,11 @@ abstract class Command extends BaseObject
      */
     public function getTelegram()
     {
-        if (empty($this->telegram)) {
-            $this->telegram = Yii::$app->get('telegram');
+        if (empty($this->_telegram)) {
+            $this->_telegram = Yii::$app->get('telegram');
         }
 
-        return $this->telegram;
+        return $this->_telegram;
     }
 
     /**
@@ -172,7 +173,7 @@ abstract class Command extends BaseObject
      */
     public function setTelegram(Telegram $value)
     {
-        $this->telegram = $value;
+        $this->_telegram = $value;
     }
 
     /**
@@ -463,7 +464,8 @@ abstract class Command extends BaseObject
      */
     public function replyToChat(string $text, array $data = []): ServerResponse
     {
-        if ($message = $this->message ?:
+        if (
+            $message = $this->message ?:
             $this->editedMessage ?:
             $this->channelPost ?:
             $this->editedChannelPost ?:

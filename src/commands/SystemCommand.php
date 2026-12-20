@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\commands;
 
 use onix\telegram\Conversation;

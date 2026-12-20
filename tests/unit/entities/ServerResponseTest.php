@@ -1,4 +1,6 @@
-<?php /** @noinspection PhpIllegalPsrClassPathInspection */
+<?php
+
+/** @noinspection PhpIllegalPsrClassPathInspection */
 
 namespace onix\telegram\tests\unit\entities;
 
@@ -26,7 +28,7 @@ class ServerResponseTest extends Unit
         $request = $telegram->request;
         $changePropertyClosure = function () use ($action) {
             /** @noinspection PhpUndefinedFieldInspection */
-            $this->current_action = $action;
+            $this->_current_action = $action;
         };
 
         $doChangePropertyClosure = $changePropertyClosure->bindTo($request, get_class($request));

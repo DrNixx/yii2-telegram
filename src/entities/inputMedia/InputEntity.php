@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\inputMedia;
 
 use onix\telegram\entities\Entity;

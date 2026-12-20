@@ -1,4 +1,6 @@
-<?php /** @noinspection PhpIllegalPsrClassPathInspection */
+<?php
+
+/** @noinspection PhpIllegalPsrClassPathInspection */
 
 namespace onix\telegram\tests\unit\entities;
 
@@ -12,7 +14,7 @@ class ChatTest extends Unit
      *
      * @var array
      */
-    private static $chat_template = [
+    private static $_chat_template = [
         'id'                             => 1,
         'first_name'                     => 'first',
         'last_name'                      => 'last',
@@ -25,7 +27,7 @@ class ChatTest extends Unit
     {
         ($data === null) && $data = [];
 
-        return new Chat($data + self::$chat_template);
+        return new Chat($data + self::$_chat_template);
     }
 
     public function testChatType()

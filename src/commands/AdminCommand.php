@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\commands;
 
 abstract class AdminCommand extends Command

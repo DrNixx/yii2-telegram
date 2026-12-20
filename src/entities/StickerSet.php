@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities;
 
 /**
@@ -23,7 +24,7 @@ class StickerSet extends Entity
     {
         return ['name', 'title', 'isAnimated', 'isVideo', 'containsMasks', 'stickers', 'thumb'];
     }
-    
+
     /**
      * @inheritDoc
      */

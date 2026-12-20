@@ -1,4 +1,6 @@
-<?php /** @noinspection PhpIllegalPsrClassPathInspection */
+<?php
+
+/** @noinspection PhpIllegalPsrClassPathInspection */
 
 namespace onix\telegram\tests\unit\entities;
 
@@ -9,7 +11,7 @@ use onix\telegram\exceptions\TelegramException;
 
 class InlineKeyboardButtonTest extends Unit
 {
-    private static $errText = 'You must use only one of these fields: url, login_url, callback_data, switch_inline_query,' .
+    private static $_errText = 'You must use only one of these fields: url, login_url, callback_data, switch_inline_query,' .
                 ' switch_inline_query_current_chat, callback_game, pay';
 
     public function testInlineKeyboardButtonNoTextFail()
@@ -22,7 +24,7 @@ class InlineKeyboardButtonTest extends Unit
     public function testInlineKeyboardButtonNoParameterFail()
     {
         $this->expectException(TelegramException::class);
-        $this->expectExceptionMessage(self::$errText);
+        $this->expectExceptionMessage(self::$_errText);
         new InlineKeyboardButton(['text' => 'message']);
     }
 

@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities;
 
 use onix\telegram\entities\chatMember\ChatMember;
@@ -24,7 +25,7 @@ class ServerResponse extends Entity
     {
         return ['ok', 'result', 'errorCode', 'description'];
     }
-    
+
     /**
      * ServerResponse constructor.
      *
@@ -138,7 +139,7 @@ class ServerResponse extends Entity
         $objects = [];
         $action  = $this->telegram->request->getCurrentAction();
 
-       $result_object_types = [
+        $result_object_types = [
             'getUpdates'                => Update::class,
             'getChatAdministrators'     => ChatMemberFactory::class,
             'getForumTopicIconStickers' => Sticker::class,

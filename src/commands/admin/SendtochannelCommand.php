@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\commands\admin;
 
 use onix\telegram\commands\AdminCommand;
@@ -183,7 +184,8 @@ class SendtochannelCommand extends AdminCommand
                 $notes['last_message_id'] = $message->messageId;
             // no break
             case 3:
-                if ($notes['set_caption'] &&
+                if (
+                    $notes['set_caption'] &&
                     ($notes['last_message_id'] === $message->messageId || $type !== 'message')
                 ) {
                     $notes['state'] = 3;

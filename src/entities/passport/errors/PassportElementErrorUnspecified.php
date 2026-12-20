@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\passport\errors;
 
 use yii\helpers\ArrayHelper;
@@ -24,7 +25,7 @@ class PassportElementErrorUnspecified extends ErrorEntity
             ['elementHash']
         );
     }
-    
+
     /**
      * PassportElementErrorUnspecified constructor
      *

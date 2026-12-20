@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram;
 
 use onix\telegram\models\Conversation as ConversationRepo;
@@ -218,12 +219,12 @@ class Conversation extends BaseObject
 
         return false;
     }
-    
+
     public function getUserId(): int
     {
         return $this->user_id;
     }
-    
+
     public function getChatId(): int
     {
         return $this->chat_id;

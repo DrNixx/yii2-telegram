@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities;
 
 use onix\telegram\entities\chatBoost\ChatBoostRemoved;
@@ -98,7 +99,7 @@ class Update extends Entity
             'removedChatBoost',
         ];
     }
-    
+
     /**
      * @inheritDoc
      */

@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\models;
 
 use onix\telegram\entities\PollAnswer as PollAnswerEntity;

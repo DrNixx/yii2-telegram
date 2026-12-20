@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities\payments;
 
 use onix\telegram\entities\Entity;
@@ -35,7 +36,7 @@ class SuccessfulPayment extends Entity
             'providerPaymentChargeId'
         ];
     }
-    
+
     /**
      * @inheritDoc
      */

@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\entities;
 
 use onix\telegram\entities\games\Game;
@@ -135,7 +136,7 @@ use onix\telegram\entities\topics\GeneralForumTopicUnhidden;
  * @property-read string $connectedWebsite Optional. The domain name of the website on which the user has logged in.
  * @property-read PassportData $passportData Optional. Telegram Passport data
  *
- * @property-read ProximityAlertTriggered $proximityAlertTriggered	Optional. Service message. A user in the chat
+ * @property-read ProximityAlertTriggered $proximityAlertTriggered  Optional. Service message. A user in the chat
  * triggered another user's proximity alert while sharing Live Location.
  *
  * @property-read ForumTopicCreated $forumTopicCreated Optional. Service message: forum topic created

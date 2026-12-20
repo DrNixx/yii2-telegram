@@ -1,4 +1,5 @@
 <?php
+
 namespace onix\telegram\commands\system;
 
 use onix\telegram\commands\SystemCommand;
@@ -47,7 +48,8 @@ class GenericmessageCommand extends SystemCommand
         }
 
         // Try to execute any deprecated system commands.
-        if (self::$execute_deprecated &&
+        if (
+            self::$execute_deprecated &&
             $deprecated_system_command_response = $this->executeDeprecatedSystemCommand()
         ) {
             return $deprecated_system_command_response;
