@@ -137,8 +137,6 @@ class Telegram extends Component
      */
     private Request $requestInstance;
 
-    private string $version = '1.0.0';
-
     /**
      * Telegram constructor
      *
@@ -622,13 +620,19 @@ class Telegram extends Component
      *
      * @return Telegram
      */
-    public function addCommandsNamepaces(array $namespaces, bool $before = true): static
+    public function addCommandsNamespaces(array $namespaces, bool $before = true): static
     {
         foreach ($namespaces as $ns) {
             $this->addCommandsNamespace($ns, $before);
         }
 
         return $this;
+    }
+
+    /** @deprecated Use addCommandsNamespaces() instead. */
+    public function addCommandsNamepaces(array $namespaces, bool $before = true): static
+    {
+        return $this->addCommandsNamespaces($namespaces, $before);
     }
 
     /**
@@ -922,6 +926,15 @@ class Telegram extends Component
 
     public function getVersion(): string
     {
-        return $this->version;
+        if (class_exists(\Composer\InstalledVersions::class)
+            && \Composer\InstalledVersions::isInstalled('drnixx/yii2-telegram')
+        ) {
+            $version = \Composer\InstalledVersions::getPrettyVersion('drnixx/yii2-telegram');
+            if (is_string($version) && $version !== '') {
+                return $version;
+            }
+        }
+
+        return 'dev';
     }
 }

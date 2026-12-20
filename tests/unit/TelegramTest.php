@@ -71,4 +71,26 @@ class TelegramTest extends Unit
         verify($commands)->isArray();
         verify($commands)->arrayNotCount(0);
     }
+
+    public function testGetVersion()
+    {
+        /** @var Telegram $tg */
+        /** @noinspection PhpUndefinedFieldInspection */
+        $tg = \Yii::$app->telegram;
+
+        $version = $tg->getVersion();
+        $this->assertIsString($version);
+        $this->assertNotSame('', $version);
+    }
+
+    public function testAddCommandsNamespaces()
+    {
+        $tg1 = new Telegram(['api_key' => '123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11', 'bot_username' => 'testbot']);
+        $tg1->addCommandsNamespaces(['app\commands\custom'], false);
+        $this->assertContains('app\commands\custom', $tg1->getCommandsNamespaces());
+
+        $tg2 = new Telegram(['api_key' => '123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11', 'bot_username' => 'testbot']);
+        $tg2->addCommandsNamepaces(['app\commands\legacy'], false);
+        $this->assertContains('app\commands\legacy', $tg2->getCommandsNamespaces());
+    }
 }
