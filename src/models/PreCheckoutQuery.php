@@ -20,6 +20,7 @@ class PreCheckoutQuery extends TelegramActiveRecord
 {
     protected ?string $entityClass = PreCheckoutQueryEntity::class;
 
+    /** @var array<string, string|string[]> */
     protected array $attributeMap = [
         'id' => '_id',
         'from' => 'userId'
@@ -28,7 +29,7 @@ class PreCheckoutQuery extends TelegramActiveRecord
     /**
      * {@inheritdoc}
      */
-    public static function collectionName(): array|string
+    public static function collectionName(): string
     {
         return 'telegram_pre_checkout_query';
     }

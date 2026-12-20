@@ -24,11 +24,12 @@ class Conversation extends ActiveRecord
     /**
      * {@inheritdoc}
      */
-    public static function collectionName(): array|string
+    public static function collectionName(): string
     {
         return 'telegram_conversation';
     }
 
+    /** @return string[] */
     public function attributes(): array
     {
         return [
@@ -92,7 +93,7 @@ class Conversation extends ActiveRecord
      * {@inheritdoc}
      * @return ConversationQuery the active query used by this AR class.
      */
-    public static function find($alias = null): ConversationQuery
+    public static function find(mixed $alias = null): ConversationQuery
     {
         return new ConversationQuery(get_called_class());
     }

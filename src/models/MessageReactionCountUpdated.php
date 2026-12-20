@@ -17,8 +17,10 @@ class MessageReactionCountUpdated extends TelegramActiveRecord
 {
     protected ?string $entityClass = MessageReactionCountUpdatedEntity::class;
 
+    /** @var string[] */
     protected array $ownAttributes = ['_id'];
 
+    /** @var array<string, string|string[]> */
     protected array $attributeMap = [
         'chat' => 'chatId',
     ];
@@ -26,7 +28,7 @@ class MessageReactionCountUpdated extends TelegramActiveRecord
     /**
      * @inheritdoc
      */
-    public static function collectionName(): array|string
+    public static function collectionName(): string
     {
         return 'telegram_message_reaction_count_updated';
     }

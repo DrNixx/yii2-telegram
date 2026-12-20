@@ -10,13 +10,14 @@ use onix\telegram\entities\PollAnswer as PollAnswerEntity;
  * @property object $_id
  * @property string $pollId Unique poll identifier
  * @property int $userId Unique user identifier
- * @property array|null $optionIds 0-based identifiers of answer options, chosen by the user. May be empty
+ * @property int[]|null $optionIds 0-based identifiers of answer options, chosen by the user. May be empty
  * if the user retracted their vote.
  */
 class PollAnswer extends TelegramActiveRecord
 {
     protected ?string $entityClass = PollAnswerEntity::class;
 
+    /** @var array<string, string|string[]> */
     protected array $attributeMap = [
         'user' => 'userId'
     ];
@@ -24,7 +25,7 @@ class PollAnswer extends TelegramActiveRecord
     /**
      * {@inheritdoc}
      */
-    public static function collectionName(): array|string
+    public static function collectionName(): string
     {
         return 'telegram_poll_answer';
     }

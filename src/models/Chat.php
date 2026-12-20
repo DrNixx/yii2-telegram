@@ -20,12 +20,13 @@ class Chat extends TelegramActiveRecord
 {
     protected ?string $entityClass = ChatEntity::class;
 
+    /** @var string[] */
     protected array $ownAttributes = ['oldId'];
 
     /**
      * {@inheritdoc}
      */
-    public static function collectionName(): array|string
+    public static function collectionName(): string
     {
         return 'telegram_chat';
     }
@@ -48,7 +49,7 @@ class Chat extends TelegramActiveRecord
      * {@inheritdoc}
      * @return ChatQuery the active query used by this AR class.
      */
-    public static function find($alias = null): ChatQuery
+    public static function find(mixed $alias = null): ChatQuery
     {
         return new ChatQuery(get_called_class());
     }

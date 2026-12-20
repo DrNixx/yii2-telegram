@@ -28,6 +28,7 @@ class CallbackQuery extends TelegramActiveRecord
 {
     protected ?string $entityClass = CallbackQueryEntity::class;
 
+    /** @var array<string, string|string[]> */
     protected array $attributeMap = [
         'id' => '_id',
         'from' => 'userId',
@@ -37,7 +38,7 @@ class CallbackQuery extends TelegramActiveRecord
     /**
      * {@inheritdoc}
      */
-    public static function collectionName(): array|string
+    public static function collectionName(): string
     {
         return 'telegram_callback_query';
     }
@@ -57,7 +58,7 @@ class CallbackQuery extends TelegramActiveRecord
      * {@inheritdoc}
      * @return CallbackQueryQuery the active query used by this AR class.
      */
-    public static function find($alias = null): CallbackQueryQuery
+    public static function find(mixed $alias = null): CallbackQueryQuery
     {
         return new CallbackQueryQuery(get_called_class());
     }

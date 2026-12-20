@@ -59,6 +59,7 @@ class TelegramUpdate extends TelegramActiveRecord
 {
     protected ?string $entityClass = Update::class;
 
+    /** @var array<string, string|string[]> */
     protected array $attributeMap = [
         'updateId' => '_id',
         'message' => ['chatId', 'messageId'],
@@ -84,7 +85,7 @@ class TelegramUpdate extends TelegramActiveRecord
     /**
      * {@inheritdoc}
      */
-    public static function collectionName(): array|string
+    public static function collectionName(): string
     {
         return 'telegram_update';
     }

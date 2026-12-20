@@ -28,6 +28,7 @@ class ChatJoinRequest extends TelegramActiveRecord
 
     //    protected array $ownAttributes = ['_id'];
 
+    /** @var array<string, string|string[]> */
     protected array $attributeMap = [
         'from' => 'userId',
         'chat' => 'chatId',
@@ -36,7 +37,7 @@ class ChatJoinRequest extends TelegramActiveRecord
     /**
      * @inheritdoc
      */
-    public static function collectionName(): array|string
+    public static function collectionName(): string
     {
         return 'telegram_chat_join_request';
     }

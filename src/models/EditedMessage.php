@@ -24,8 +24,10 @@ class EditedMessage extends TelegramActiveRecord
 {
     protected ?string $entityClass = EditedMessageEntity::class;
 
+    /** @var string[] */
     protected array $ownAttributes = ['_id', 'editDate'];
 
+    /** @var array<string, string|string[]> */
     protected array $attributeMap = [
         'chat' => 'chatId',
         'from' => 'userId',
@@ -34,7 +36,7 @@ class EditedMessage extends TelegramActiveRecord
     /**
      * {@inheritdoc}
      */
-    public static function collectionName(): array|string
+    public static function collectionName(): string
     {
         return 'telegram_edited_message';
     }

@@ -17,6 +17,7 @@ class ShippingQuery extends TelegramActiveRecord
 {
     protected ?string $entityClass = ShippingQueryEntity::class;
 
+    /** @var array<string, string|string[]> */
     protected array $attributeMap = [
         'id' => '_id',
         'from' => 'userId'
@@ -25,7 +26,7 @@ class ShippingQuery extends TelegramActiveRecord
     /**
      * {@inheritdoc}
      */
-    public static function collectionName(): array|string
+    public static function collectionName(): string
     {
         return 'telegram_shipping_query';
     }

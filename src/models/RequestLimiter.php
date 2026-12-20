@@ -21,7 +21,7 @@ class RequestLimiter extends ActiveRecord
     /**
      * {@inheritdoc}
      */
-    public static function collectionName(): array|string
+    public static function collectionName(): string
     {
         return 'telegram_request_limiter';
     }
@@ -45,6 +45,7 @@ class RequestLimiter extends ActiveRecord
         ];
     }
 
+    /** @return string[] */
     public function attributes(): array
     {
         return ['_id', 'chatId', 'inlineMessageId', 'method', 'date'];

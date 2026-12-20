@@ -16,11 +16,12 @@ class UserChat extends ActiveRecord
     /**
      * {@inheritdoc}
      */
-    public static function collectionName(): array|string
+    public static function collectionName(): string
     {
         return 'telegram_user_chat';
     }
 
+    /** @return string[] */
     public function attributes(): array
     {
         return ['_id', 'userId', 'chatId'];

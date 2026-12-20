@@ -14,8 +14,10 @@ class ChatBoostUpdated extends TelegramActiveRecord
 {
     protected ?string $entityClass = ChatBoostUpdatedEntity::class;
 
+    /** @var string[] */
     protected array $ownAttributes = ['_id'];
 
+    /** @var array<string, string|string[]> */
     protected array $attributeMap = [
         'chat' => 'chatId',
     ];
@@ -23,7 +25,7 @@ class ChatBoostUpdated extends TelegramActiveRecord
     /**
      * @inheritdoc
      */
-    public static function collectionName(): array|string
+    public static function collectionName(): string
     {
         return 'telegram_chat_boost_updated';
     }

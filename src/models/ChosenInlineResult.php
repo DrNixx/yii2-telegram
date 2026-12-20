@@ -17,6 +17,7 @@ class ChosenInlineResult extends TelegramActiveRecord
 {
     protected ?string $entityClass = ChosenInlineResultEntity::class;
 
+    /** @var array<string, string|string[]> */
     protected array $attributeMap = [
         'resultId' => '_id',
         'from' => 'userId'
@@ -25,7 +26,7 @@ class ChosenInlineResult extends TelegramActiveRecord
     /**
      * {@inheritdoc}
      */
-    public static function collectionName(): array|string
+    public static function collectionName(): string
     {
         return 'telegram_chosen_inline_result';
     }
