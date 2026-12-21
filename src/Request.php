@@ -515,6 +515,21 @@ use yii\httpclient\Client;
  * @method ServerResponse deleteEphemeralMessage(array<string, mixed> $data) Use this method to delete an ephemeral
  * message. Accepts ephemeral_message_parameters, keep_on_stop and replace_callback_query_message.
  * Returns True on success.
+ *
+ * @method ServerResponse sendWidget(array<string, mixed> $data) Use this method to send a widget message.
+ * On success, the sent Message is returned.
+ *
+ * @method ServerResponse sendSharedWidget(array<string, mixed> $data) Use this method to send a shared widget
+ * message. On success, the sent Message is returned.
+ *
+ * @method ServerResponse answerWidgetQuery(array<string, mixed> $data) Use this method to answer a widget query.
+ * Returns True on success.
+ *
+ * @method ServerResponse editMessageWidgetData(array<string, mixed> $data) Use this method to edit the data of
+ * a widget message. On success, the edited Message is returned.
+ *
+ * @method ServerResponse editSharedWidgetData(array<string, mixed> $data) Use this method to edit the data of
+ * a shared widget message. On success, the edited Message is returned.
  */
 class Request extends Component
 {

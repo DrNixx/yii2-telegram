@@ -150,6 +150,11 @@ final class ApiSpec
         'editEphemeralMessageCaption',
         'editEphemeralMessageReplyMarkup',
         'deleteEphemeralMessage',
+        'sendWidget',
+        'sendSharedWidget',
+        'answerWidgetQuery',
+        'editMessageWidgetData',
+        'editSharedWidgetData',
     ];
 
     /** @var string[] */
@@ -238,6 +243,10 @@ final class ApiSpec
         'editEphemeralMessageMedia',
         'editEphemeralMessageCaption',
         'editEphemeralMessageReplyMarkup',
+        'sendWidget',
+        'sendSharedWidget',
+        'editMessageWidgetData',
+        'editSharedWidgetData',
     ];
 
     /**

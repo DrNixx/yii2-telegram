@@ -12,6 +12,8 @@ use onix\telegram\entities\payments\PreCheckoutQuery;
 use onix\telegram\entities\payments\ShippingQuery;
 use onix\telegram\entities\reaction\MessageReactionCountUpdated;
 use onix\telegram\entities\reaction\MessageReactionUpdated;
+use onix\telegram\entities\widget\SharedWidgetQuery;
+use onix\telegram\entities\widget\WidgetQuery;
 
 /**
  * Class Update
@@ -88,6 +90,8 @@ use onix\telegram\entities\reaction\MessageReactionUpdated;
  *
  * @property-read BotSubscriptionUpdated|null $subscription Optional. The bot's subscription was updated
  * @property-read MessageGenerationStopped|null $stoppedMessageGeneration Optional. Message generation was stopped
+ * @property-read WidgetQuery|null $widgetQuery Optional. New incoming widget query
+ * @property-read SharedWidgetQuery|null $sharedWidgetQuery Optional. New incoming shared widget query
  */
 class Update extends Entity
 {
@@ -124,6 +128,8 @@ class Update extends Entity
             'guestMessage',
             'subscription',
             'stoppedMessageGeneration',
+            'widgetQuery',
+            'sharedWidgetQuery',
         ];
     }
 
@@ -159,6 +165,8 @@ class Update extends Entity
             'guestMessage' => SentGuestMessage::class,
             'subscription' => BotSubscriptionUpdated::class,
             'stoppedMessageGeneration' => MessageGenerationStopped::class,
+            'widgetQuery' => WidgetQuery::class,
+            'sharedWidgetQuery' => SharedWidgetQuery::class,
         ];
     }
 
