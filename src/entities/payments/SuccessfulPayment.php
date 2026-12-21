@@ -16,6 +16,10 @@ use onix\telegram\entities\Entity;
  * @property-read string $invoicePayload Bot specified invoice payload
  * @property-read string $shippingOptionId Optional. Identifier of the shipping option chosen by the user
  * @property-read OrderInfo $orderInfo Optional. Order info provided by the user
+ * @property-read int $subscriptionExpirationDate Optional. Expiration date of the subscription, in Unix time;
+ * for recurring payments and bot subscription payments only
+ * @property-read bool $isRecurring Optional. True, if the payment is for a subscription
+ * @property-read bool $isFirstRecurring Optional. True, if this is the first payment for a subscription
  * @property-read string $telegramPaymentChargeId Telegram payment identifier
  * @property-read string $providerPaymentChargeId Provider payment identifier
  **/
@@ -33,7 +37,10 @@ class SuccessfulPayment extends Entity
             'shippingOptionId',
             'orderInfo',
             'telegramPaymentChargeId',
-            'providerPaymentChargeId'
+            'providerPaymentChargeId',
+            'subscriptionExpirationDate',
+            'isRecurring',
+            'isFirstRecurring'
         ];
     }
 
