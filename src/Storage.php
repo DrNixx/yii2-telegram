@@ -657,30 +657,42 @@ class Storage
         $chat = $entity->chat;
         self::chatInsert($chat, $entity->migrateToChatId);
 
-        if ($senderChat = $entity->senderChat) {
-            self::chatInsert($senderChat);
-            $senderChat = $senderChat->id;
+        $sender_chat = $entity->__get('senderChat');
+        if ($sender_chat instanceof Chat) {
+            self::chatInsert($sender_chat);
+            $sender_chat_id = $sender_chat->id;
+        } else {
+            $sender_chat_id = null;
         }
 
         // Insert user and the relation with the chat
-        if ($user = $entity->from) {
+        $user = $entity->__get('from');
+        if ($user instanceof User) {
             self::userUpsert($user, $chat);
         }
 
         // Insert the forwarded message user in users table
         $forward_date = $entity->forwardDate ? self::getTimestamp($entity->forwardDate) : null;
 
-        if ($forward_from = $entity->forwardFrom) {
+        $forward_from = $entity->__get('forwardFrom');
+        if ($forward_from instanceof User) {
             self::userUpsert($forward_from);
-            $forward_from = $forward_from->id;
+            $forward_from_id = $forward_from->id;
+        } else {
+            $forward_from_id = null;
         }
-        if ($forward_from_chat = $entity->forwardFromChat) {
+
+        $forward_from_chat = $entity->__get('forwardFromChat');
+        if ($forward_from_chat instanceof Chat) {
             self::chatInsert($forward_from_chat);
-            $forward_from_chat = $forward_from_chat->id;
+            $forward_from_chat_id = $forward_from_chat->id;
+        } else {
+            $forward_from_chat_id = null;
         }
 
         $via_bot_id = null;
-        if ($via_bot = $entity->viaBot) {
+        $via_bot = $entity->__get('viaBot');
+        if ($via_bot instanceof User) {
             self::userUpsert($via_bot);
             $via_bot_id = $via_bot->id;
         }
@@ -689,9 +701,8 @@ class Storage
         $new_chat_members_ids = null;
         $left_chat_member_id  = null;
 
-        $new_chat_members = $entity->newChatMembers;
-        $left_chat_member = $entity->leftChatMember;
-        if (!empty($new_chat_members)) {
+        $new_chat_members = $entity->__get('newChatMembers');
+        if (is_array($new_chat_members) && $new_chat_members !== []) {
             foreach ($new_chat_members as $new_chat_member) {
                 if ($new_chat_member instanceof User) {
                     // Insert the new chat user
@@ -699,25 +710,26 @@ class Storage
                     $new_chat_members_ids[] = $new_chat_member->id;
                 }
             }
-        } elseif ($left_chat_member) {
-            // Insert the left chat user
-            self::userUpsert($left_chat_member, $chat);
-            $left_chat_member_id = $left_chat_member->id;
+        } else {
+            $left_chat_member = $entity->__get('leftChatMember');
+            if ($left_chat_member instanceof User) {
+                // Insert the left chat user
+                self::userUpsert($left_chat_member, $chat);
+                $left_chat_member_id = $left_chat_member->id;
+            }
         }
 
-        $user_id = $user?->id;
+        $user_id = $user instanceof User ? $user->id : null;
         $chat_id = $chat->id;
 
         $reply_to_message_id = null;
-        if ($reply_to_message = $entity->replyToMessage) {
+        $reply_to_chat_id    = null;
+        $reply_to_message    = $entity->__get('replyToMessage');
+        if ($reply_to_message instanceof Message) {
             $reply_to_message_id = $reply_to_message->messageId;
             // please notice that, as explained in the documentation, reply_to_message don't contain other
             // reply_to_message field so recursion deep is 1
             self::messageRequestInsert($reply_to_message);
-        }
-
-        $reply_to_chat_id = null;
-        if ($reply_to_message_id !== null) {
             $reply_to_chat_id = $reply_to_message->chat->id;
         }
 
@@ -727,11 +739,15 @@ class Storage
         }
 
         $repo->assign($entity);
-        $repo->userId = $user_id;
+        if ($user_id !== null) {
+            $repo->userId = $user_id;
+        }
         $repo->date = $date;
-        $repo->senderChatId = $senderChat;
-        $repo->forwardFrom = $forward_from;
-        $repo->forwardFromChat = $forward_from_chat;
+        if ($sender_chat_id !== null) {
+            $repo->senderChatId = $sender_chat_id;
+        }
+        $repo->forwardFrom = $forward_from_id;
+        $repo->forwardFromChat = $forward_from_chat_id;
         $repo->forwardDate = $forward_date;
         $repo->replyToChat = $reply_to_chat_id;
         $repo->replyToMessage = $reply_to_message_id;
@@ -768,11 +784,12 @@ class Storage
         self::chatInsert($chat);
 
         // Insert user and the relation with the chat
-        if ($user = $entity->from) {
+        $user = $entity->__get('from');
+        if ($user instanceof User) {
             self::userUpsert($user, $chat);
         }
 
-        $user_id = $user?->id;
+        $user_id = $user instanceof User ? $user->id : null;
 
         $repo = new EditedMessageRepo();
         $repo->assign($entity);
@@ -804,7 +821,8 @@ class Storage
     {
         $user_id = null;
 
-        if ($user = $entity->from) {
+        $user = $entity->__get('from');
+        if ($user instanceof User) {
             $user_id = $user->id;
             self::userUpsert($user);
         }
@@ -815,7 +833,9 @@ class Storage
         }
 
         $repo->assign($entity);
-        $repo->userId = $user_id;
+        if ($user_id !== null) {
+            $repo->userId = $user_id;
+        }
 
 
         if (!$repo->save()) {
@@ -839,7 +859,8 @@ class Storage
     {
         $user_id = null;
 
-        if ($user = $entity->from) {
+        $user = $entity->__get('from');
+        if ($user instanceof User) {
             $user_id = $user->id;
             self::userUpsert($user);
         }
@@ -875,23 +896,20 @@ class Storage
 
         $user_id = null;
 
-        if ($user = $entity->from) {
+        $user = $entity->__get('from');
+        if ($user instanceof User) {
             $user_id = $user->id;
             self::userUpsert($user);
         }
 
         $chat_id    = null;
         $message_id = null;
-        if ($message = $entity->message) {
+        $message = $entity->__get('message');
+        if ($message instanceof Message) {
             $chat_id = $message->chat->id;
             $message_id = $message->messageId;
 
-            $is_message = MessageRepo::find()->where(['chatId' => $chat_id, 'id' => $message_id])->exists();
-            if ($is_message) {
-                self::editedMessageRequestInsert($message);
-            } else {
-                self::messageRequestInsert($message);
-            }
+            self::messageRequestInsert($message);
         }
 
         $repo->assign($entity);
@@ -924,7 +942,8 @@ class Storage
         }
 
         $user_id = null;
-        if ($user = $entity->from) {
+        $user = $entity->__get('from');
+        if ($user instanceof User) {
             $user_id = $user->id;
             self::userUpsert($user);
         }
@@ -957,7 +976,8 @@ class Storage
         }
 
         $user_id = null;
-        if ($user = $entity->from) {
+        $user = $entity->__get('from');
+        if ($user instanceof User) {
             $user_id = $user->id;
             self::userUpsert($user);
         }
@@ -1012,7 +1032,8 @@ class Storage
     public static function pollAnswerRequestInsert(PollAnswer $poll_answer): object
     {
         $user_id = null;
-        if ($user = $poll_answer->user) {
+        $user = $poll_answer->__get('user');
+        if ($user instanceof User) {
             $user_id = $user->id;
             self::userUpsert($user);
         }
@@ -1038,7 +1059,7 @@ class Storage
      * Insert Telegram API request in db
      *
      * @param string $method
-     * @param array $data
+     * @param array<string, mixed> $data
      *
      * @return bool If the insert was successful
      *
@@ -1068,7 +1089,7 @@ class Storage
      * @param int|null $chat_id
      * @param string|null $inline_message_id
      *
-     * @return array Array containing TOTAL and CURRENT fields or false on invalid arguments
+     * @return array<string, int> Array containing TOTAL and CURRENT fields or false on invalid arguments
      * @throws MongoDbException
      */
     public static function getTelegramRequestCount(?int $chat_id = null, ?string $inline_message_id = null): array
