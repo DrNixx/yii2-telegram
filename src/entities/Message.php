@@ -11,7 +11,7 @@ use onix\telegram\entities\messageOrigin\Factory as MessageOriginFactory;
 use onix\telegram\entities\messageOrigin\MessageOrigin;
 use onix\telegram\entities\passport\PassportData;
 use onix\telegram\entities\payments\Invoice;
-use onix\telegram\entities\payments\Gift;
+use onix\telegram\entities\gifts\Gift;
 use onix\telegram\entities\payments\PaidMediaInfo;
 use onix\telegram\entities\payments\SuccessfulPayment;
 use onix\telegram\entities\topics\ForumTopicClosed;

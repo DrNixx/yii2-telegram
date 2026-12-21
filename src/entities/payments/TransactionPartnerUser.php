@@ -3,6 +3,7 @@
 namespace onix\telegram\entities\payments;
 
 use onix\telegram\entities\User;
+use onix\telegram\entities\gifts\Gift;
 
 /**
  * Describes a transaction with a user.

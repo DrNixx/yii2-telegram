@@ -7,7 +7,7 @@ namespace onix\telegram\tests\unit\entities;
 use Codeception\Test\Unit;
 use onix\telegram\entities\File;
 use onix\telegram\entities\Message;
-use onix\telegram\entities\payments\Gifts;
+use onix\telegram\entities\gifts\Gifts;
 use onix\telegram\entities\payments\StarTransaction;
 use onix\telegram\entities\payments\StarTransactions;
 use onix\telegram\entities\PreparedInlineMessage;

@@ -1,6 +1,6 @@
 <?php
 
-namespace onix\telegram\entities\payments;
+namespace onix\telegram\entities\gifts;
 
 use onix\telegram\entities\Entity;
 use onix\telegram\entities\Sticker;

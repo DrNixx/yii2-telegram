@@ -19,8 +19,8 @@ return [
     'completed' => true,
     'actions' => $actions,
     'entities' => [
-        'onix\telegram\entities\payments\Gift',
-        'onix\telegram\entities\payments\Gifts',
+        'onix\telegram\entities\gifts\Gift',
+        'onix\telegram\entities\gifts\Gifts',
         'onix\telegram\entities\PreparedInlineMessage',
         'onix\telegram\entities\payments\StarAmount',
         'onix\telegram\entities\payments\StarTransaction',

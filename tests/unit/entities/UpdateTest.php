@@ -6,7 +6,7 @@ namespace onix\telegram\tests\unit\entities;
 
 use Codeception\Test\Unit;
 use onix\telegram\entities\Update;
-use onix\telegram\entities\payments\Gift;
+use onix\telegram\entities\gifts\Gift;
 use yii\helpers\Json;
 
 class UpdateTest extends Unit

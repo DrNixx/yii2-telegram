@@ -5,8 +5,8 @@
 namespace onix\telegram\tests\unit\entities;
 
 use Codeception\Test\Unit;
-use onix\telegram\entities\payments\Gift;
-use onix\telegram\entities\payments\Gifts;
+use onix\telegram\entities\gifts\Gift;
+use onix\telegram\entities\gifts\Gifts;
 use onix\telegram\entities\payments\SuccessfulPayment;
 use onix\telegram\entities\payments\AffiliateInfo;
 use onix\telegram\entities\payments\RevenueWithdrawalStateSucceeded;
