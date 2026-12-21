@@ -21,7 +21,7 @@ use yii\httpclient\Client;
 /**
  * Class Request
  *
- * @method Update[] getUpdates(array $data) Use this method to receive incoming updates using
+ * @method ServerResponse getUpdates(array $data) Use this method to receive incoming updates using
  * long polling (wiki). An Array of Update objects is returned.
  *
  * @method ServerResponse setWebhook(array $data) Use this method to specify a url and receive incoming

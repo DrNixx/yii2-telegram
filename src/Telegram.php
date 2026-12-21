@@ -6,8 +6,10 @@ use onix\telegram\commands\AdminCommand;
 use onix\telegram\commands\CallbackQueryHandler;
 use onix\telegram\commands\Command;
 use onix\telegram\commands\system\CallbackqueryCommand;
+use onix\telegram\entities\Entity;
 use onix\telegram\entities\ServerResponse;
 use onix\telegram\entities\Update;
+use onix\telegram\entities\User;
 use onix\telegram\exceptions\TelegramException;
 use yii\base\Component;
 use yii\base\Exception as BaseException;
@@ -40,7 +42,7 @@ class Telegram extends Component
     /**
      * Custom commands namespaces
      *
-     * @var array
+     * @var string[]
      */
     public array $commandsNamespaces = [];
 
@@ -82,14 +84,14 @@ class Telegram extends Component
     /**
      * Commands config
      *
-     * @var array
+     * @var array<string, array<string, mixed>>
      */
     protected array $commands_config = [];
 
     /**
      * Admins list
      *
-     * @var array
+     * @var int[]
      */
     public array $admins = [];
 
@@ -141,7 +143,7 @@ class Telegram extends Component
     /**
      * Telegram constructor
      *
-     * @param array $config
+     * @param array<string, mixed> $config
      *
      * @throws InvalidConfigException
      */
@@ -198,36 +200,35 @@ class Telegram extends Component
         return $this->_requestInstance;
     }
 
-    private function getCommandPath($namespace): string
+    private function getCommandPath(string $namespace): string
     {
         return \Yii::getAlias('@' . str_replace('\\', '/', $namespace));
     }
 
-    private function validateCommandClass($commandClass): bool
+    /**
+     * @return class-string<Command>|null
+     */
+    private function validateCommandClass(string $commandClass): ?string
     {
-        if (class_exists($commandClass)) {
-            try {
-                $class = new \ReflectionClass($commandClass);
-            } catch (\Exception) {
-                return false;
-            }
+        if (is_subclass_of($commandClass, Command::class)) {
+            $class = new \ReflectionClass($commandClass);
 
-            if (!$class->isAbstract() && $class->isSubclassOf(Command::class)) {
+            if (!$class->isAbstract()) {
                 if ($class->isSubclassOf(AdminCommand::class)) {
-                    return $this->isAdmin();
-                } else {
-                    return true;
+                    return $this->isAdmin() ? $commandClass : null;
                 }
+
+                return $commandClass;
             }
         }
 
-        return false;
+        return null;
     }
 
     /**
      * Get commands list
      *
-     * @return array $commands
+     * @return array<string, Command>
      */
     public function getCommandsList(): array
     {
@@ -240,18 +241,23 @@ class Telegram extends Component
                 $iterator = new \RegexIterator($iterator, '/.*Command\.php$/', \RegexIterator::GET_MATCH);
                 foreach ($iterator as $matches) {
                     $file = $matches[0];
+                    if (!is_string($file)) {
+                        continue;
+                    }
+
                     $relativePath = str_replace($commandPath, '', $file);
                     $class = strtr($relativePath, [
                         '/' => '\\',
                         '.php' => '',
                     ]);
 
-                    $commandClass = $ns . $class;
-                    if ($this->validateCommandClass($commandClass)) {
+                    $commandClass = $this->validateCommandClass($ns . $class);
+                    if ($commandClass !== null) {
                         $command_name = mb_strtolower($this->sanitizeCommand(substr(basename($file), 0, -11)));
 
                         try {
-                            $commands[$command_name] = \Yii::createObject($commandClass, ['telegram' => $this, 'update' => $this->update]);
+                            $command = \Yii::createObject($commandClass, ['telegram' => $this, 'update' => $this->update]);
+                            $commands[$command_name] = $command;
                             \Yii::debug(['add command', $commandClass], 'telegram');
                         } catch (InvalidConfigException) {
                         }
@@ -347,13 +353,14 @@ class Telegram extends Component
             ]);
         }
 
-        if ($response->isOk()) {
+        if ($response->isOk() && is_array($response->result)) {
             $results = $response->result;
 
             //Process all updates
-            /** @var Update $result */
             foreach ($results as $result) {
-                $this->processUpdate($result);
+                if ($result instanceof Update) {
+                    $this->processUpdate($result);
+                }
             }
         }
 
@@ -446,7 +453,7 @@ class Telegram extends Component
             $type = $message->getType();
 
             // Let's check if the message object has the type field we're looking for...
-            $command_tmp = $type === 'command' ? $message->getCommand() : $this->getCommandFromType($type);
+            $command_tmp = $type === 'command' ? ($message->getCommand() ?? '') : $this->getCommandFromType($type);
             // ...and if a fitting command class is available.
             $command_obj = $this->getCommandObject($command_tmp);
 
@@ -458,7 +465,7 @@ class Telegram extends Component
                 $command = $command_tmp;
             }
         } else {
-            $command = $this->getCommandFromType($update_type);
+            $command = $this->getCommandFromType($update_type ?? '');
         }
 
         //Make sure we don't try to process update that was already processed
@@ -523,7 +530,7 @@ class Telegram extends Component
      *
      * @param integer|string $admin_id Single admin id
      *
-     * @return Telegram
+     * @return static
      */
     public function enableAdmin(int|string $admin_id): static
     {
@@ -540,9 +547,9 @@ class Telegram extends Component
     /**
      * Enable a list of Admin Accounts
      *
-     * @param array $admin_ids List of admin ids
+     * @param array<int, int|string> $admin_ids List of admin ids
      *
-     * @return Telegram
+     * @return static
      */
     public function enableAdmins(array $admin_ids): static
     {
@@ -556,7 +563,7 @@ class Telegram extends Component
     /**
      * Get list of admins
      *
-     * @return array
+     * @return int[]
      */
     public function getAdminList(): array
     {
@@ -587,8 +594,13 @@ class Telegram extends Component
             ];
 
             foreach ($update_props as $prop) {
-                $object = $this->update->$prop;
-                if ($object !== null && $from = $object->from) {
+                $object = $this->update->getAttribute($prop);
+                if (!$object instanceof Entity) {
+                    continue;
+                }
+
+                $from = $object->getAttribute('from');
+                if ($from instanceof User) {
                     $user_id = $from->id;
                     break;
                 }
@@ -604,7 +616,7 @@ class Telegram extends Component
      * @param string $ns Custom commands namespace to add
      * @param bool $before If the path should be prepended or appended to the list
      *
-     * @return Telegram
+     * @return static
      */
     public function addCommandsNamespace(string $ns, bool $before = true): static
     {
@@ -622,10 +634,10 @@ class Telegram extends Component
     /**
      * Add multiple custom commands paths
      *
-     * @param array $namespaces Custom commands paths to add
+     * @param string[] $namespaces Custom commands paths to add
      * @param bool $before If the paths should be prepended or appended to the list
      *
-     * @return Telegram
+     * @return static
      */
     public function addCommandsNamespaces(array $namespaces, bool $before = true): static
     {
@@ -636,7 +648,13 @@ class Telegram extends Component
         return $this;
     }
 
-    /** @deprecated Use addCommandsNamespaces() instead. */
+    /**
+     * @param string[] $namespaces
+     * @param bool $before
+     * @deprecated Use addCommandsNamespaces() instead.
+     *
+     * @return static
+     */
     public function addCommandsNamepaces(array $namespaces, bool $before = true): static
     {
         return $this->addCommandsNamespaces($namespaces, $before);
@@ -645,7 +663,7 @@ class Telegram extends Component
     /**
      * Return the list of commands namespaces
      *
-     * @return array
+     * @return string[]
      */
     public function getCommandsNamespaces(): array
     {
@@ -660,9 +678,9 @@ class Telegram extends Component
      * Or you can add the api key for external service.
      *
      * @param string $command
-     * @param array $config
+     * @param array<string, mixed> $config
      *
-     * @return Telegram
+     * @return static
      */
     public function setCommandConfig(string $command, array $config): static
     {
@@ -676,7 +694,7 @@ class Telegram extends Component
      *
      * @param string $command
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function getCommandConfig(string $command): array
     {
@@ -725,7 +743,7 @@ class Telegram extends Component
      * Set Webhook for bot
      *
      * @param string $url
-     * @param array $data Optional parameters.
+     * @param array<string, mixed> $data Optional parameters.
      *
      * @return ServerResponse
      *
@@ -810,9 +828,9 @@ class Telegram extends Component
     /**
      * Enable requests limiter
      *
-     * @param array $options
+     * @param array<string, mixed> $options
      *
-     * @return Telegram
+     * @return static
      * @throws TelegramException
      */
     public function enableLimiter(array $options = []): static
@@ -825,7 +843,7 @@ class Telegram extends Component
     /**
      * Run provided commands
      *
-     * @param array $commands
+     * @param string[] $commands
      *
      * @throws BaseException
      * @throws TelegramException
@@ -912,7 +930,7 @@ class Telegram extends Component
      *
      * @param callable $callback
      *
-     * @return Telegram
+     * @return static
      */
     public function setUpdateFilter(callable $callback): static
     {
