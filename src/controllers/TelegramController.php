@@ -7,6 +7,7 @@ use onix\telegram\Telegram;
 use Yii;
 use yii\base\Action;
 use yii\base\Exception as BaseException;
+use yii\base\InvalidConfigException;
 use yii\filters\AccessControl;
 use yii\validators\IpValidator;
 use yii\web\BadRequestHttpException;
@@ -15,12 +16,11 @@ use yii\web\ForbiddenHttpException;
 
 class TelegramController extends Controller
 {
-    public $allowedIPs = ['149.154.160.0/20', '91.108.4.0/22'];
+    /** @var array<string> */
+    public array $allowedIPs = ['149.154.160.0/20', '91.108.4.0/22'];
 
     public function behaviors()
     {
-        $allowedIPs = $this->allowedIPs;
-
         return [
             'access' => [
                 'class' => AccessControl::class,
@@ -29,7 +29,7 @@ class TelegramController extends Controller
                     [
                         'actions' => ['handle'],
                         'allow' => true,
-                        'matchCallback' => function ($rule, $action) use ($allowedIPs) {
+                        'matchCallback' => function ($rule, $action) {
                             $validator = new IpValidator();
                             $validator->setRanges($this->allowedIPs);
                             return $validator->validate(Yii::$app->getRequest()->getUserIP());
@@ -54,16 +54,24 @@ class TelegramController extends Controller
         return parent::beforeAction($action);
     }
 
+    private function getTelegram(): Telegram
+    {
+        $telegram = Yii::$app->get('telegram');
+        if (!$telegram instanceof Telegram) {
+            throw new InvalidConfigException('The "telegram" component must be an instance of ' . Telegram::class . '.');
+        }
+
+        return $telegram;
+    }
+
     /**
      * Handle webhook requests
      * @throws TelegramException
      * @throws BaseException
      */
-    public function actionHandle()
+    public function actionHandle(): void
     {
-        /** @var Telegram $tg */
-        /** @noinspection PhpUndefinedFieldInspection */
-        $tg = Yii::$app->telegram;
+        $tg = $this->getTelegram();
         $tg->enableLimiter();
         $tg->handle(Yii::$app->request->rawBody);
     }

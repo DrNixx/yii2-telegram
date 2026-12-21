@@ -8,6 +8,7 @@ use onix\telegram\exceptions\TelegramException;
 use onix\telegram\Telegram;
 use Yii;
 use yii\base\Exception as BaseException;
+use yii\base\InvalidConfigException;
 use yii\console\Controller;
 use yii\helpers\Json;
 
@@ -19,7 +20,7 @@ class TelegramController extends Controller
     /**
      * @param ServerResponse $response
      */
-    private function printResponse($response)
+    private function printResponse($response): void
     {
         isset($response->result) ? $this->printData($response) : $this->printError($response);
 
@@ -29,7 +30,7 @@ class TelegramController extends Controller
     /**
      * @param ServerResponse $response
      */
-    private function printData($response)
+    private function printData($response): void
     {
         $this->stdout(Json::encode($response->result, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
     }
@@ -37,19 +38,27 @@ class TelegramController extends Controller
     /**
      * @param ServerResponse $response
      */
-    private function printError($response)
+    private function printError($response): void
     {
         $this->stderr('Error occured: ' . Json::encode($response->printError(true), JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
+    }
+
+    private function getTelegram(): Telegram
+    {
+        $telegram = Yii::$app->get('telegram');
+        if (!$telegram instanceof Telegram) {
+            throw new InvalidConfigException('The "telegram" component must be an instance of ' . Telegram::class . '.');
+        }
+
+        return $telegram;
     }
 
     /**
      * Retrieve information about the current status of a webhook.
      */
-    public function actionWebhookInfo()
+    public function actionWebhookInfo(): void
     {
-        /** @var Telegram $tg */
-        /** @noinspection PhpUndefinedFieldInspection */
-        $tg = \Yii::$app->telegram;
+        $tg = $this->getTelegram();
 
         $webhookinfo = $tg->request->getWebhookInfo();
 
@@ -61,7 +70,7 @@ class TelegramController extends Controller
      *
      * @throws TelegramException
      */
-    public function actionSetWebhook()
+    public function actionSetWebhook(): void
     {
         $params = isset(Yii::$app->params['telegram']) ? Yii::$app->params['telegram'] : null;
 
@@ -88,9 +97,7 @@ class TelegramController extends Controller
                 }, ARRAY_FILTER_USE_BOTH);
 
 
-                /** @var Telegram $tg */
-                /** @noinspection PhpUndefinedFieldInspection */
-                $tg = \Yii::$app->telegram;
+                $tg = $this->getTelegram();
 
                 $response = $tg->setWebhook($webhook['url'], $webhook_params);
 
@@ -108,11 +115,9 @@ class TelegramController extends Controller
      *
      * @throws TelegramException
      */
-    public function actionDeleteWebhook()
+    public function actionDeleteWebhook(): void
     {
-        /** @var Telegram $tg */
-        /** @noinspection PhpUndefinedFieldInspection */
-        $tg = \Yii::$app->telegram;
+        $tg = $this->getTelegram();
 
         $response = $tg->deleteWebhook();
 
@@ -125,11 +130,9 @@ class TelegramController extends Controller
      * @throws TelegramException
      * @throws BaseException
      */
-    public function actionGetUpdates()
+    public function actionGetUpdates(): void
     {
-        /** @var Telegram $tg */
-        /** @noinspection PhpUndefinedFieldInspection */
-        $tg = \Yii::$app->telegram;
+        $tg = $this->getTelegram();
         $tg->enableLimiter();
         $response = $tg->handleGetUpdates();
 
