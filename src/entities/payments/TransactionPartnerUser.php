@@ -16,6 +16,8 @@ use onix\telegram\entities\User;
  * @property-read AffiliateInfo|null $affiliate Optional. Information about the affiliate that received a commission
  * via this transaction
  * @property-read string|null $invoicePayload Optional. Bot-specified invoice payload
+ * @property-read PaidMedia|null $paidMedia Optional. Information about the paid media bought by the user
+ * @property-read string|null $paidMediaPayload Optional. Bot-specified paid media payload
  * @property-read int|null $subscriptionPeriod Optional. The duration of the paid subscription
  * @property-read Gift|null $gift Optional. Information about the gift
  */
@@ -32,6 +34,8 @@ class TransactionPartnerUser extends TransactionPartner
             'user',
             'affiliate',
             'invoicePayload',
+            'paidMedia',
+            'paidMediaPayload',
             'subscriptionPeriod',
             'gift',
         ];
@@ -45,6 +49,7 @@ class TransactionPartnerUser extends TransactionPartner
         return [
             'user' => User::class,
             'affiliate' => AffiliateInfo::class,
+            'paidMedia' => PaidMediaFactory::class,
             'gift' => Gift::class,
         ];
     }

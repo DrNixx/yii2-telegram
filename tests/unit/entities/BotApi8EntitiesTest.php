@@ -14,6 +14,11 @@ use onix\telegram\entities\payments\StarTransaction;
 use onix\telegram\entities\payments\TransactionPartnerAffiliateProgram;
 use onix\telegram\entities\payments\TransactionPartnerFragment;
 use onix\telegram\entities\payments\TransactionPartnerUser;
+use onix\telegram\entities\inputMedia\InputPaidMediaVideo;
+use onix\telegram\entities\payments\PaidMediaInfo;
+use onix\telegram\entities\payments\PaidMediaPhoto;
+use onix\telegram\entities\payments\PaidMediaPreview;
+use onix\telegram\entities\payments\PaidMediaVideo;
 use onix\telegram\entities\PreparedInlineMessage;
 
 class BotApi8EntitiesTest extends Unit
@@ -108,6 +113,66 @@ class BotApi8EntitiesTest extends Unit
         ]);
         self::assertInstanceOf(RevenueWithdrawalStateSucceeded::class, $fragment->withdrawalState);
         self::assertSame('https://fragment.com/tx/1', $fragment->withdrawalState->url);
+    }
+
+    public function testPaidMediaInfoAndInputPaidMedia(): void
+    {
+        $info = new PaidMediaInfo([
+            'star_count' => 5,
+            'paid_media' => [
+                [
+                    'type' => 'preview',
+                    'width' => 640,
+                    'height' => 480,
+                    'duration' => 10,
+                ],
+                [
+                    'type' => 'photo',
+                    'photo' => [
+                        [
+                            'file_id' => 'photo-1',
+                            'file_unique_id' => 'photo-u1',
+                            'width' => 100,
+                            'height' => 100,
+                        ],
+                    ],
+                ],
+                [
+                    'type' => 'video',
+                    'video' => [
+                        'file_id' => 'video-1',
+                        'file_unique_id' => 'video-u1',
+                        'width' => 100,
+                        'height' => 100,
+                        'duration' => 10,
+                    ],
+                ],
+            ],
+        ]);
+
+        self::assertSame(5, $info->starCount);
+        self::assertCount(3, $info->paidMedia);
+        self::assertInstanceOf(PaidMediaPreview::class, $info->paidMedia[0]);
+        self::assertInstanceOf(PaidMediaPhoto::class, $info->paidMedia[1]);
+        self::assertInstanceOf(PaidMediaVideo::class, $info->paidMedia[2]);
+        /** @var PaidMediaVideo $video */
+        $video = $info->paidMedia[2];
+        self::assertSame('video-1', $video->video->fileId);
+
+        $inputVideo = new InputPaidMediaVideo([
+            'media' => 'attach://video',
+            'cover' => 'attach://cover',
+            'start_timestamp' => 3,
+            'width' => 640,
+            'height' => 480,
+            'duration' => 10,
+            'supports_streaming' => true,
+        ]);
+
+        self::assertSame('video', $inputVideo->type);
+        self::assertSame('attach://video', $inputVideo->media);
+        self::assertSame('attach://cover', $inputVideo->cover);
+        self::assertSame(3, $inputVideo->startTimestamp);
     }
 
     public function testPreparedInlineMessage(): void
