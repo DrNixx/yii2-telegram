@@ -113,7 +113,7 @@ class ServerResponse extends Entity
             'getMe'                           => User::class,
             'getUserProfilePhotos'            => UserProfilePhotos::class,
             'getFile'                         => File::class,
-            'getChat'                         => Chat::class,
+            'getChat'                         => ChatFullInfo::class,
             'getChatMember'                   => ChatMemberFactory::class,
             //'getMyName'                       => BotName::class,
             //'getMyDescription'                => BotDescription::class,

@@ -12,7 +12,9 @@ use onix\telegram\entities\messageOrigin\MessageOrigin;
 use onix\telegram\entities\passport\PassportData;
 use onix\telegram\entities\payments\Invoice;
 use onix\telegram\entities\gifts\Gift;
+use onix\telegram\entities\gifts\UniqueGift;
 use onix\telegram\entities\payments\PaidMediaInfo;
+use onix\telegram\entities\payments\PaidMessagePriceChanged;
 use onix\telegram\entities\payments\SuccessfulPayment;
 use onix\telegram\entities\topics\ForumTopicClosed;
 use onix\telegram\entities\topics\ForumTopicCreated;
@@ -132,6 +134,11 @@ use onix\telegram\entities\topics\GeneralForumTopicUnhidden;
  * payment, information about the payment.
  * @property-read Gift $gift Optional. Service message: a gift was received
  * @property-read PaidMediaInfo $paidMedia Optional. Message is a paid media message, information about the paid media
+ * @property-read UniqueGift $uniqueGift Optional. Service message: a unique gift was received
+ * @property-read int $paidMessageStarCount Optional. The number of Telegram Stars that must be paid by the sender
+ * of the message to send it
+ * @property-read PaidMessagePriceChanged $paidMessagePriceChanged Optional. Service message: the price for paid
+ * messages within a chat was changed
  *
  * @property-read UserShared $userShared Optional. Depricated. Service message: users were shared with the bot
  * @property-read UsersShared $usersShared Optional. Service message: users were shared with the bot
@@ -239,6 +246,9 @@ class Message extends Entity
             'successfulPayment',
             'gift',
             'paidMedia',
+            'uniqueGift',
+            'paidMessageStarCount',
+            'paidMessagePriceChanged',
             'userShared',
             'usersShared',
             'chatShared',
@@ -305,6 +315,8 @@ class Message extends Entity
             'successfulPayment' => SuccessfulPayment::class,
             'gift' => Gift::class,
             'paidMedia' => PaidMediaInfo::class,
+            'uniqueGift' => UniqueGift::class,
+            'paidMessagePriceChanged' => PaidMessagePriceChanged::class,
             'userShared' => UserShared::class,
             'usersShared' => UsersShared::class,
             'chatShared' => ChatShared::class,
@@ -453,11 +465,12 @@ class Message extends Entity
             'passport_data',
             'reply_markup',
             'gift',
+            'unique_gift',
         ];
 
         $is_command = (string) $this->getCommand() !== '';
         foreach ($types as $type) {
-            if ($this->getAttribute($type) !== null) {
+            if ($this->getAttribute($this->toCamelCase($type)) !== null) {
                 if ($is_command && $type === 'text') {
                     return 'command';
                 }
