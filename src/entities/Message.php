@@ -37,6 +37,7 @@ use onix\telegram\entities\topics\ForumTopicReopened;
 use onix\telegram\entities\topics\GeneralForumTopicHidden;
 use onix\telegram\entities\topics\GeneralForumTopicUnhidden;
 use onix\telegram\entities\managedBot\ManagedBotCreated;
+use onix\telegram\entities\rich\RichMessage;
 
 /**
  * Class Message
@@ -87,6 +88,8 @@ use onix\telegram\entities\managedBot\ManagedBotCreated;
  * @property-read MessageEntity[] $captionEntities Optional. For messages with a caption, special entities
  * like usernames,
  * URLs, bot commands, etc. that appear in the caption
+ *
+ * @property-read RichMessage $richMessage Optional. Message is a rich message, information about it
  *
  * @property-read Audio $audio Optional. Message is an audio file, information about the file
  * @property-read Document $document Optional. Message is a general file, information about the file
@@ -269,6 +272,7 @@ class Message extends Entity
             'voice',
             'caption',
             'captionEntities',
+            'richMessage',
             'contact',
             'dice',
             'game',
@@ -363,6 +367,7 @@ class Message extends Entity
             'viaBot' => User::class,
             'entities' => [MessageEntity::class],
             'captionEntities' => [MessageEntity::class],
+            'richMessage' => RichMessage::class,
             'audio' => Audio::class,
             'document' => Document::class,
             'linkPreviewOptions' => LinkPreviewOptions::class,
@@ -559,6 +564,7 @@ class Message extends Entity
             'reply_markup',
             'gift',
             'unique_gift',
+            'rich_message',
         ];
 
         $is_command = (string) $this->getCommand() !== '';
