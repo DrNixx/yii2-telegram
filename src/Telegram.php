@@ -436,18 +436,13 @@ class Telegram extends Component
             }
         }
 
-        $router = new UpdateRouter(fn (string $command): ?Command => $this->getCommandObject($command));
-        $command = $router->resolve($update);
+        $service = new UpdateService(
+            $this->getStorage(),
+            new UpdateRouter(fn (string $command): ?Command => $this->getCommandObject($command)),
+            fn (string $command): ?ServerResponse => $this->executeCommand($command)
+        );
 
-        $deduplicator = new UpdateDeduplicator($this->getStorage());
-        if ($deduplicator->isDuplicate($update)) {
-            \Yii::debug('Duplicate update received, processing aborted!', 'telegram');
-            return $this->_requestInstance->emptyResponse();
-        }
-
-        $deduplicator->register($update);
-
-        return $this->executeCommand($command);
+        return $service->process($update);
     }
 
     /**
