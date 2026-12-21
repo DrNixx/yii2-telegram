@@ -175,15 +175,15 @@ use yii\httpclient\Client;
  * administrator right. Returns True on success.
  *
  * @method ServerResponse setChatPhoto(array<string, mixed> $data) Use this method to set a new profile photo for the chat.
- * Photos can't be changed for private chats. The bot must be an administrator in the chat for this to work and must
+ * Photos can\'t be changed for private chats. The bot must be an administrator in the chat for this to work and must
  * have the appropriate admin rights. Returns True on success.
  *
- * @method ServerResponse deleteChatPhoto(array<string, mixed> $data) Use this method to delete a chat photo. Photos can't
+ * @method ServerResponse deleteChatPhoto(array<string, mixed> $data) Use this method to delete a chat photo. Photos can\'t
  * be changed for private chats. The bot must be an administrator in the chat for this to work and must have
  * the appropriate admin rights. Returns True on success.
  *
  * @method ServerResponse setChatTitle(array<string, mixed> $data) Use this method to change the title of a chat.
- * Titles can't be changed for private chats. The bot must be an administrator in the chat for this to work
+ * Titles can\'t be changed for private chats. The bot must be an administrator in the chat for this to work
  * and must have the appropriate admin rights. Returns True on success.
  *
  * @method ServerResponse setChatDescription(array<string, mixed> $data) Use this method to change the description
@@ -361,6 +361,13 @@ class Request extends BaseObject
      * @var string|null
      */
     private ?string $_current_action = null;
+
+    /**
+     * Last HTTP execution error message
+     *
+     * @var string|null
+     */
+    private ?string $_last_error = null;
 
     /**
      * Available actions to send
@@ -672,6 +679,7 @@ class Request extends BaseObject
     protected function execute(string $action, array $data = []): mixed
     {
         $result = null;
+        $this->_last_error = null;
         $request_params = $this->setUpRequestParams($action, $data);
 
         if ($this->client === null) {
@@ -695,12 +703,14 @@ class Request extends BaseObject
             if ($action === 'getUpdates') {
                 Yii::info($result, 'telegram-update');
             }
-        } catch (BaseException) {
-            $result = '';
+        } catch (BaseException $e) {
+            $this->_last_error = $e->getMessage();
+            Yii::error(['Request execution error', $action, $e->getMessage()], 'telegram');
+            $result = null;
         } finally {
             //Logging verbose debug output
             Yii::debug(['Request data:', print_r($data, true)], 'telegram');
-            Yii::debug(['Response data:', $result], 'telegram');
+            Yii::debug(['Response data:', print_r($result, true)], 'telegram');
         }
 
         return $result;
@@ -720,34 +730,70 @@ class Request extends BaseObject
             throw new TelegramException('Download path not set!');
         }
 
-        $tg_file_path = $file->filePath;
-        $file_path = Yii::getAlias("{$this->telegram->downloadPath}/{$tg_file_path}");
+        $tg_file_path = $file->getAttribute('filePath');
+        if (
+            !is_string($tg_file_path)
+            || $tg_file_path === ''
+            || str_contains($tg_file_path, "\0")
+            || str_starts_with($tg_file_path, '/')
+            || str_starts_with($tg_file_path, '\\')
+            || preg_match('#^[a-zA-Z]:#', $tg_file_path) === 1
+        ) {
+            throw new TelegramException('Invalid file path!');
+        }
+
+        $segments = preg_split('#[/\\\\]+#', $tg_file_path);
+        if ($segments === false) {
+            throw new TelegramException('Invalid file path!');
+        }
+        foreach ($segments as $segment) {
+            if ($segment === '' || $segment === '.' || $segment === '..') {
+                throw new TelegramException('Invalid file path!');
+            }
+        }
+
+        $base_dir = Yii::getAlias($this->telegram->downloadPath);
+        $real_base = realpath($base_dir);
+        $file_path = $base_dir . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, $segments);
+
+        if ($real_base !== false && !str_starts_with($file_path, $real_base . DIRECTORY_SEPARATOR)) {
+            throw new TelegramException('Invalid file path!');
+        }
 
         $file_dir = dirname($file_path);
-        //For safety reasons, first try to create the directory, then check that it exists.
-        //This is in case some other process has created the folder in the meantime.
-        if (!@mkdir($file_dir, 0755, true) && !is_dir($file_dir)) {
-            throw new TelegramException('Directory ' . $file_dir . ' can\'t be created');
+        if (!is_dir($file_dir)) {
+            if (!mkdir($file_dir, 0755, true) && !is_dir($file_dir)) {
+                Yii::error('Directory ' . $file_dir . ' can\'t be created', 'telegram');
+                throw new TelegramException('Directory ' . $file_dir . ' can\'t be created');
+            }
+        }
+
+        if ($this->client === null) {
+            return false;
         }
 
         try {
-            if ($this->client === null) {
-                return false;
-            }
             $fp = fopen($file_path, 'w+');
             if ($fp === false) {
+                Yii::error('File ' . $file_path . ' can\'t be opened for writing', 'telegram');
                 return false;
             }
-            $response = $this->client->createRequest()
-                ->setMethod('GET')
-                ->setUrl("{$this->api_base_uri}/file/bot{$this->telegram->apiKey}/{$tg_file_path}")
-                ->setOutputFile($fp)
-                ->send();
 
-            @fclose($fp);
+            try {
+                $response = $this->client->createRequest()
+                    ->setMethod('GET')
+                    ->setUrl("{$this->api_base_uri}/file/bot{$this->telegram->apiKey}/{$tg_file_path}")
+                    ->setOutputFile($fp)
+                    ->send();
+            } finally {
+                if (!fclose($fp)) {
+                    Yii::error('File ' . $file_path . ' can\'t be closed', 'telegram');
+                }
+            }
 
             return $response->isOk && (filesize($file_path) > 0);
-        } catch (BaseException) {
+        } catch (BaseException $e) {
+            Yii::error('File download error: ' . $e->getMessage(), 'telegram');
             return false;
         }
     }
@@ -780,8 +826,9 @@ class Request extends BaseObject
             $raw_response = $this->execute($action, $data);
 
             if (null === $raw_response) {
-                Yii::debug('Invalid response from Telegram API', 'telegram');
-                throw new TelegramException('Telegram returned an invalid response!');
+                $reason = $this->_last_error !== null ? ': ' . $this->_last_error : '';
+                Yii::debug('Invalid response from Telegram API' . $reason, 'telegram');
+                throw new TelegramException('Telegram returned an invalid response' . $reason . '!');
             }
 
             $response = new ServerResponse($raw_response);
