@@ -23,6 +23,8 @@ use yii\helpers\ArrayHelper;
  * @property-read int $paidMessageStarCount Optional. The number of Telegram Stars that must be paid to send messages
  * in the chat
  * @property-read UniqueGiftColors $uniqueGiftColors Optional. Colors of the unique gift
+ *
+ * @property-read User $guardBot Optional. Information about the guard bot for the chat
  */
 class ChatFullInfo extends Chat
 {
@@ -42,6 +44,7 @@ class ChatFullInfo extends Chat
             'rating',
             'paidMessageStarCount',
             'uniqueGiftColors',
+            'guardBot',
         ]);
     }
 
@@ -54,6 +57,7 @@ class ChatFullInfo extends Chat
             'acceptedGiftTypes' => AcceptedGiftTypes::class,
             'rating' => UserRating::class,
             'uniqueGiftColors' => UniqueGiftColors::class,
+            'guardBot' => User::class,
         ]);
     }
 }

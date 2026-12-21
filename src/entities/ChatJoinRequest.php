@@ -19,6 +19,8 @@ namespace onix\telegram\entities;
  * @property-read int $date Date the request was sent in Unix time
  * @property-read string $bio Optional. Bio of the user.
  * @property-read ChatInviteLink $inviteLink Optional. Chat invite link that was used by the user to send the join request
+ *
+ * @property-read string $queryId Optional. Identifier of the join request query
  */
 class ChatJoinRequest extends Entity
 {
@@ -34,6 +36,7 @@ class ChatJoinRequest extends Entity
             'date',
             'bio',
             'inviteLink',
+            'queryId',
         ];
     }
 

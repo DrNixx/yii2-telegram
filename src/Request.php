@@ -253,7 +253,7 @@ use yii\httpclient\Client;
  *
  * @method ServerResponse editMessageText(array<string, mixed> $data) Use this method to edit text and game messages sent
  * by the bot or via the bot (for inline bots). On success, if edited message is sent by the bot, the edited Message
- * is returned, otherwise True is returned.
+ * is returned, otherwise True is returned. Supports the rich_message parameter.
  *
  * @method ServerResponse editMessageCaption(array<string, mixed> $data) Use this method to edit captions of messages
  * sent by the bot or via the bot (for inline bots). On success, if edited message is sent by the bot,
@@ -483,7 +483,17 @@ use yii\httpclient\Client;
  * @method ServerResponse getUserPersonalChatMessages(array<string, mixed> $data) Use this method to get messages
  * from a personal chat of a user. On success, an array of Message objects is returned.
  *
+ * @method ServerResponse sendRichMessage(array<string, mixed> $data) Use this method to send a rich message.
+ * On success, the sent Message is returned.
  *
+ * @method ServerResponse sendRichMessageDraft(array<string, mixed> $data) Use this method to stream a partial
+ * rich message while it is being generated. Returns True on success.
+ *
+ * @method ServerResponse answerChatJoinRequestQuery(array<string, mixed> $data) Use this method to answer a chat
+ * join request query. Returns True on success.
+ *
+ * @method ServerResponse sendChatJoinRequestWebApp(array<string, mixed> $data) Use this method to send a Web App
+ * to a user who sent a join request. Returns True on success.
  */
 class Request extends Component
 {

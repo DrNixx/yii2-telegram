@@ -141,6 +141,10 @@ final class ApiSpec
         'getManagedBotAccessSettings',
         'setManagedBotAccessSettings',
         'getUserPersonalChatMessages',
+        'sendRichMessage',
+        'sendRichMessageDraft',
+        'answerChatJoinRequestQuery',
+        'sendChatJoinRequestWebApp',
     ];
 
     /** @var string[] */
@@ -222,6 +226,9 @@ final class ApiSpec
         'setBusinessAccountProfilePhoto',
         'deleteAllMessageReactions',
         'deleteMessageReaction',
+        'sendRichMessage',
+        'sendRichMessageDraft',
+        'sendChatJoinRequestWebApp',
     ];
 
     /**
