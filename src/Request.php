@@ -542,7 +542,7 @@ class Request extends BaseObject
      *
      * @return array<int|string, mixed>
      */
-    private function setUpRequestParams(array $data): array
+    private function setUpRequestParams(string $action, array $data): array
     {
         $has_resource = false;
         $multipart    = [];
@@ -552,9 +552,8 @@ class Request extends BaseObject
                 // Magical media input helper.
                 $item = $this->mediaInputHelper($item, $has_resource, $multipart);
             } elseif (
-                $this->_current_action !== null &&
-                array_key_exists($this->_current_action, $this->_input_file_fields) &&
-                in_array($key, $this->_input_file_fields[$this->_current_action], true)
+                array_key_exists($action, $this->_input_file_fields) &&
+                in_array($key, $this->_input_file_fields[$action], true)
             ) {
                 // Allow absolute paths to local files.
                 if (is_string($item) && file_exists($item)) {
@@ -673,7 +672,7 @@ class Request extends BaseObject
     protected function execute(string $action, array $data = []): mixed
     {
         $result = null;
-        $request_params = $this->setUpRequestParams($data);
+        $request_params = $this->setUpRequestParams($action, $data);
 
         if ($this->client === null) {
             throw new TelegramException('HTTP client is not initialized!');
@@ -777,35 +776,37 @@ class Request extends BaseObject
         // Remember which action is currently being executed.
         $this->_current_action = $action;
 
-        $raw_response = $this->execute($action, $data);
+        try {
+            $raw_response = $this->execute($action, $data);
 
-        if (null === $raw_response) {
-            Yii::debug('Invalid response from Telegram API', 'telegram');
-            throw new TelegramException('Telegram returned an invalid response!');
-        }
+            if (null === $raw_response) {
+                Yii::debug('Invalid response from Telegram API', 'telegram');
+                throw new TelegramException('Telegram returned an invalid response!');
+            }
 
-        $response = new ServerResponse($raw_response);
+            $response = new ServerResponse($raw_response);
 
-        if (!$response->isOk() && $response->errorCode === 401 && $response->description === 'Unauthorized') {
-            throw new InvalidBotTokenException();
-        }
+            if (!$response->isOk() && $response->errorCode === 401 && $response->description === 'Unauthorized') {
+                throw new InvalidBotTokenException();
+            }
 
-        // Special case for sent polls, which need to be saved specially.
-        // @todo Take into account if DB gets extracted into separate module.
-        if ($response->isOk()) {
-            $message = $response->result;
-            if ($message instanceof Message) {
-                $poll = $message->__get('poll');
-                if ($poll instanceof Poll) {
-                    Storage::pollRequestInsert($poll);
+            // Special case for sent polls, which need to be saved specially.
+            // @todo Take into account if DB gets extracted into separate module.
+            if ($response->isOk()) {
+                $message = $response->result;
+                if ($message instanceof Message) {
+                    $poll = $message->__get('poll');
+                    if ($poll instanceof Poll) {
+                        Storage::pollRequestInsert($poll);
+                    }
                 }
             }
+
+            return $response;
+        } finally {
+            // Reset current action after completion.
+            $this->_current_action = null;
         }
-
-        // Reset current action after completion.
-        $this->_current_action = null;
-
-        return $response;
     }
 
     /**
