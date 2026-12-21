@@ -3,12 +3,10 @@
 namespace onix\telegram;
 
 use onix\telegram\commands\Command;
-use onix\telegram\entities\Entity;
 use onix\telegram\entities\Message;
 use onix\telegram\entities\Poll;
 use onix\telegram\entities\ServerResponse;
 use onix\telegram\entities\Update;
-use onix\telegram\entities\User;
 use onix\telegram\exceptions\TelegramException;
 use onix\telegram\storage\DbStorage;
 use onix\telegram\storage\StorageInterface;
@@ -152,6 +150,16 @@ class Telegram extends Component
     private ?CommandRegistry $_commandRegistry = null;
 
     /**
+     * @var AdminManager|null
+     */
+    private ?AdminManager $_adminManager = null;
+
+    /**
+     * @var WebhookManager|null
+     */
+    private ?WebhookManager $_webhookManager = null;
+
+    /**
      * Get the current update object
      */
     public function getCurrentUpdate(): ?Update
@@ -166,6 +174,24 @@ class Telegram extends Component
         }
 
         return $this->_commandRegistry;
+    }
+
+    public function getAdminManager(): AdminManager
+    {
+        if ($this->_adminManager === null) {
+            $this->_adminManager = new AdminManager($this);
+        }
+
+        return $this->_adminManager;
+    }
+
+    public function getWebhookManager(): WebhookManager
+    {
+        if ($this->_webhookManager === null) {
+            $this->_webhookManager = new WebhookManager($this->getRequest());
+        }
+
+        return $this->_webhookManager;
     }
 
     /**
@@ -466,12 +492,7 @@ class Telegram extends Component
      */
     public function enableAdmin(int|string $admin_id): static
     {
-        $admin_id = intval($admin_id);
-        if ($admin_id <= 0) {
-            \Yii::error('Invalid value "' . $admin_id . '" for admin.', 'telegram');
-        } elseif (!in_array($admin_id, $this->admins, true)) {
-            $this->admins[] = $admin_id;
-        }
+        $this->getAdminManager()->enableAdmin($admin_id);
 
         return $this;
     }
@@ -485,9 +506,7 @@ class Telegram extends Component
      */
     public function enableAdmins(array $admin_ids): static
     {
-        foreach ($admin_ids as $admin_id) {
-            $this->enableAdmin($admin_id);
-        }
+        $this->getAdminManager()->enableAdmins($admin_ids);
 
         return $this;
     }
@@ -499,7 +518,7 @@ class Telegram extends Component
      */
     public function getAdminList(): array
     {
-        return $this->admins;
+        return $this->getAdminManager()->getAdminList();
     }
 
     /**
@@ -513,33 +532,7 @@ class Telegram extends Component
      */
     public function isAdmin(?int $user_id = null): bool
     {
-        if ($user_id === null && $this->update !== null) {
-            //Try to figure out if the user is an admin
-            $update_props = [
-                'message',
-                'editedMessage',
-                'channelPost',
-                'editedChannelPost',
-                'inlineQuery',
-                'chosenInlineResult',
-                'callbackQuery',
-            ];
-
-            foreach ($update_props as $prop) {
-                $object = $this->update->__get($prop);
-                if (!$object instanceof Entity) {
-                    continue;
-                }
-
-                $from = $object->__get('from');
-                if ($from instanceof User) {
-                    $user_id = $from->id;
-                    break;
-                }
-            }
-        }
-
-        return !($user_id === null) && in_array($user_id, $this->admins, true);
+        return $this->getAdminManager()->isAdmin($user_id, $this->update);
     }
 
     /**
@@ -677,31 +670,7 @@ class Telegram extends Component
      */
     public function setWebhook(string $url, array $data = []): ServerResponse
     {
-        if (empty($url)) {
-            throw new TelegramException('Hook url is empty!');
-        }
-
-        $data = array_intersect_key($data, array_flip([
-            'certificate',
-            'max_connections',
-            'allowed_updates',
-        ]));
-        $data['url'] = $url;
-
-        // If the certificate is passed as a path, encode and add the file to the data array.
-        if (!empty($data['certificate']) && is_string($data['certificate'])) {
-            $data['certificate'] = new \CURLFile($data['certificate']);
-        }
-
-        $result = $this->_requestInstance->setWebhook($data);
-
-        if (!$result->isOk()) {
-            throw new TelegramException(
-                'Webhook was not set! Error: ' . $result->errorCode . ' ' . $result->description
-            );
-        }
-
-        return $result;
+        return $this->getWebhookManager()->setWebhook($url, $data);
     }
 
     /**
@@ -713,15 +682,7 @@ class Telegram extends Component
      */
     public function deleteWebhook(): ServerResponse
     {
-        $result = $this->_requestInstance->deleteWebhook();
-
-        if (!$result->isOk()) {
-            throw new TelegramException(
-                'Webhook was not deleted! Error: ' . $result->errorCode . ' ' . $result->description
-            );
-        }
-
-        return $result;
+        return $this->getWebhookManager()->deleteWebhook();
     }
 
     /**
