@@ -7,6 +7,10 @@ namespace onix\telegram\tests\unit\entities;
 use Codeception\Test\Unit;
 use onix\telegram\entities\File;
 use onix\telegram\entities\Message;
+use onix\telegram\entities\payments\Gifts;
+use onix\telegram\entities\payments\StarTransaction;
+use onix\telegram\entities\payments\StarTransactions;
+use onix\telegram\entities\PreparedInlineMessage;
 use onix\telegram\entities\PhotoSize;
 use onix\telegram\entities\ServerResponse;
 use onix\telegram\entities\Sticker;
@@ -397,5 +401,89 @@ JSON;
         $stickers = $server_result->stickers;
         self::assertCount(4, $stickers);
         self::assertInstanceOf(Sticker::class, $stickers[0]);
+    }
+    public function testGetAvailableGifts(): void
+    {
+        $this->setRequestAction('getAvailableGifts');
+
+        $payload = '{
+            "ok": true,
+            "result": {
+                "gifts": [
+                    {
+                        "id": "gift-1",
+                        "star_count": 50,
+                        "sticker": {
+                            "file_id": "sticker-file",
+                            "file_unique_id": "sticker-unique",
+                            "type": "regular",
+                            "width": 512,
+                            "height": 512,
+                            "is_animated": false,
+                            "is_video": false
+                        }
+                    }
+                ]
+            }
+        }';
+
+        $server = new ServerResponse(Json::decode($payload, true));
+        self::assertTrue($server->isOk());
+        self::assertInstanceOf(Gifts::class, $server->result);
+        /** @var Gifts $gifts */
+        $gifts = $server->result;
+        self::assertCount(1, $gifts->gifts);
+        self::assertSame('gift-1', $gifts->gifts[0]->id);
+    }
+
+    public function testSavePreparedInlineMessage(): void
+    {
+        $this->setRequestAction('savePreparedInlineMessage');
+
+        $payload = '{
+            "ok": true,
+            "result": {
+                "id": "prepared-1",
+                "expiration_date": 1700000000
+            }
+        }';
+
+        $server = new ServerResponse(Json::decode($payload, true));
+        self::assertInstanceOf(PreparedInlineMessage::class, $server->result);
+        /** @var PreparedInlineMessage $prepared */
+        $prepared = $server->result;
+        self::assertSame('prepared-1', $prepared->id);
+        self::assertSame(1700000000, $prepared->expirationDate);
+    }
+
+    public function testGetStarTransactions(): void
+    {
+        $this->setRequestAction('getStarTransactions');
+
+        $payload = '{
+            "ok": true,
+            "result": {
+                "transactions": [
+                    {
+                        "id": "tx-1",
+                        "amount": 100,
+                        "nanostar_amount": 0,
+                        "date": 1700000000,
+                        "source": {
+                            "type": "user",
+                            "user": {"id": 42, "first_name": "John"}
+                        }
+                    }
+                ]
+            }
+        }';
+
+        $server = new ServerResponse(Json::decode($payload, true));
+        self::assertInstanceOf(StarTransactions::class, $server->result);
+        /** @var StarTransactions $transactions */
+        $transactions = $server->result;
+        self::assertCount(1, $transactions->transactions);
+        self::assertInstanceOf(StarTransaction::class, $transactions->transactions[0]);
+        self::assertSame('tx-1', $transactions->transactions[0]->id);
     }
 }

@@ -87,6 +87,18 @@ final class ApiSpec
     'sendGame',
     'setGameScore',
     'getGameHighScores',
+        'getStarTransactions',
+        'sendPaidMedia',
+        'createInvoiceLink',
+        'editUserStarSubscription',
+        'setUserEmojiStatus',
+        'savePreparedInlineMessage',
+        'getAvailableGifts',
+        'sendGift',
+        'verifyUser',
+        'verifyChat',
+        'removeUserVerification',
+        'removeChatVerification',
     ];
 
     /** @var string[] */
@@ -95,6 +107,8 @@ final class ApiSpec
     'getWebhookInfo',
     'getMe',
     'getMyCommands',
+        'getStarTransactions',
+        'getAvailableGifts',
     ];
 
     /** @var array<string, string[]> */
@@ -149,6 +163,8 @@ final class ApiSpec
         'setChatStickerSet',
         'deleteChatStickerSet',
         'setPassportDataErrors',
+        'sendPaidMedia',
+        'sendGift',
     ];
 
     /**

@@ -318,6 +318,42 @@ use yii\httpclient\Client;
  * Will return the score of the specified user and several of his neighbors in a game.
  * On success, returns an Array of GameHighScore objects.
  *
+ * @method ServerResponse getStarTransactions(array<string, mixed> $data) Use this method to get a list of
+ * transactions made by the bot. Returns a StarTransactions object.
+ *
+ * @method ServerResponse sendPaidMedia(array<string, mixed> $data) Use this method to send paid media.
+ * On success, the sent Message is returned.
+ *
+ * @method ServerResponse createInvoiceLink(array<string, mixed> $data) Use this method to create a link for an invoice.
+ * Returns the created invoice link as String on success.
+ *
+ * @method ServerResponse editUserStarSubscription(array<string, mixed> $data) Use this method to edit a subscription
+ * to a channel or a chat using Telegram Stars. Returns True on success.
+ *
+ * @method ServerResponse setUserEmojiStatus(array<string, mixed> $data) Use this method to change the emoji status
+ * of a user. Returns True on success.
+ *
+ * @method ServerResponse savePreparedInlineMessage(array<string, mixed> $data) Stores a message that can be sent
+ * by a user of a Mini App. Returns a PreparedInlineMessage object.
+ *
+ * @method ServerResponse getAvailableGifts(array<string, mixed> $data) Returns the list of gifts that can be sent
+ * by the bot to users. Requires no parameters. Returns a Gifts object.
+ *
+ * @method ServerResponse sendGift(array<string, mixed> $data) Sends a gift to the given user. The gift can't be
+ * converted to Telegram Stars by the user. Returns True on success.
+ *
+ * @method ServerResponse verifyUser(array<string, mixed> $data) Verifies a user on behalf of the organization
+ * which is represented by the bot. Returns True on success.
+ *
+ * @method ServerResponse verifyChat(array<string, mixed> $data) Verifies a chat on behalf of the organization
+ * which is represented by the bot. Returns True on success.
+ *
+ * @method ServerResponse removeUserVerification(array<string, mixed> $data) Removes verification from a user who
+ * is currently verified on behalf of the organization represented by the bot. Returns True on success.
+ *
+ * @method ServerResponse removeChatVerification(array<string, mixed> $data) Removes verification from a chat that
+ * is currently verified on behalf of the organization represented by the bot. Returns True on success.
+ *
  *
  */
 class Request extends Component

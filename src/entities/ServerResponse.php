@@ -5,6 +5,8 @@ namespace onix\telegram\entities;
 use onix\telegram\entities\chatMember\ChatMember;
 use onix\telegram\entities\chatMember\Factory as ChatMemberFactory;
 use onix\telegram\entities\games\GameHighScore;
+use onix\telegram\entities\payments\Gifts;
+use onix\telegram\entities\payments\StarTransactions;
 
 /**
  * Class ServerResponse
@@ -120,6 +122,9 @@ class ServerResponse extends Entity
             //'getMyDefaultAdministratorRights' => ChatAdministratorRights::class,
             'getStickerSet'                   => StickerSet::class,
             'stopPoll'                        => Poll::class,
+            'savePreparedInlineMessage'      => PreparedInlineMessage::class,
+            'getAvailableGifts'              => Gifts::class,
+            'getStarTransactions'            => StarTransactions::class,
             //'answerWebAppQuery'               => SentWebAppMessage::class,
         ];
 
