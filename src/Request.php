@@ -101,6 +101,9 @@ use yii\httpclient\Client;
  * @method ServerResponse sendPoll(array<string, mixed> $data) Use this method to send a native poll. A native poll
  * can't be sent to a private chat. On success, the sent Message is returned.
  *
+ * Supports Bot API 10.0 parameters: members_only, country_codes, question_media,
+ * options[].media and correct_option_ids.
+ *
  * @method ServerResponse sendDice(array<string, mixed> $data) Use this method to send a dice, which will have a random
  * value from 1 to 6. On success, the sent Message is returned.
  *

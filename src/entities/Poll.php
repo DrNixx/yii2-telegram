@@ -2,6 +2,8 @@
 
 namespace onix\telegram\entities;
 
+use onix\telegram\entities\poll\PollMedia;
+
 /**
  * Class Poll
  *
@@ -24,6 +26,7 @@ namespace onix\telegram\entities;
  * @property-read bool $hideResultsUntilCloses Optional. True, if the poll results are hidden until it closes
  * @property-read string $description Optional. Description of the poll
  * @property-read MessageEntity[] $descriptionEntities Optional. Special entities that appear in the description
+ * @property-read PollMedia $questionMedia Optional. Media attached to the poll question
  *
  * @property-read string $explanation Optional. Text that is shown when a user chooses an incorrect answer or taps on
  * the lamp icon in a quiz-style poll, 0-200 characters
@@ -60,7 +63,8 @@ class Poll extends Entity
             'explanation',
             'explanationEntities',
             'openPeriod',
-            'closeDate'
+            'closeDate',
+            'questionMedia'
         ];
     }
 
@@ -73,6 +77,7 @@ class Poll extends Entity
             'options' => [PollOption::class],
             'explanationEntities' => [MessageEntity::class],
             'descriptionEntities' => [MessageEntity::class],
+            'questionMedia' => PollMedia::class,
         ];
     }
 }
