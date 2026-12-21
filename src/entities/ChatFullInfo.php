@@ -3,6 +3,7 @@
 namespace onix\telegram\entities;
 
 use onix\telegram\entities\gifts\AcceptedGiftTypes;
+use onix\telegram\entities\gifts\UniqueGiftColors;
 use yii\helpers\ArrayHelper;
 
 /**
@@ -18,6 +19,10 @@ use yii\helpers\ArrayHelper;
  * @property-read int $maxReactionCount The maximum number of reactions that can be set on a message in the chat
  * @property-read AcceptedGiftTypes $acceptedGiftTypes Information about types of gifts that are accepted by the chat
  * or by the corresponding user
+ * @property-read UserRating $rating Optional. Rating of the chat
+ * @property-read int $paidMessageStarCount Optional. The number of Telegram Stars that must be paid to send messages
+ * in the chat
+ * @property-read UniqueGiftColors $uniqueGiftColors Optional. Colors of the unique gift
  */
 class ChatFullInfo extends Chat
 {
@@ -34,6 +39,9 @@ class ChatFullInfo extends Chat
             'profileBio',
             'maxReactionCount',
             'acceptedGiftTypes',
+            'rating',
+            'paidMessageStarCount',
+            'uniqueGiftColors',
         ]);
     }
 
@@ -44,6 +52,8 @@ class ChatFullInfo extends Chat
     {
         return ArrayHelper::merge(parent::subEntities(), [
             'acceptedGiftTypes' => AcceptedGiftTypes::class,
+            'rating' => UserRating::class,
+            'uniqueGiftColors' => UniqueGiftColors::class,
         ]);
     }
 }

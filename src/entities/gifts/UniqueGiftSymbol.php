@@ -12,12 +12,13 @@ use onix\telegram\entities\Sticker;
  *
  * @property-read string $name Name of the symbol
  * @property-read Sticker $sticker The sticker that represents the unique gift
+ * @property-read int $rarityPerMille The number of unique gifts that receive this symbol for every 1000 gifts upgraded
  */
 class UniqueGiftSymbol extends Entity
 {
     public function attributes(): array
     {
-        return ['name', 'sticker'];
+        return ['name', 'sticker', 'rarityPerMille'];
     }
 
     protected function subEntities(): array

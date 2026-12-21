@@ -18,6 +18,10 @@ namespace onix\telegram\entities;
  * @property-read bool $isPremium Optional. True, if this user is a Telegram Premium user
  * @property-read bool $addedToAttachmentMenu Optional. True, if this user added the bot to the attachment menu
  * @property-read bool $supportsInlineQueries Optional. True, if the bot supports inline queries. Returned only in getMe
+ * @property-read bool $hasTopicsEnabled Optional. True, if the user has enabled topics in direct messages
+ * @property-read bool $allowsUsersToCreateTopics Optional. True, if the user allows other users to create topics
+ * in direct messages
+ * @property-read bool $canManageBots Optional. True, if the user is a bot that can manage other bots
  */
 class User extends Entity
 {
@@ -38,6 +42,9 @@ class User extends Entity
             'isPremium',
             'addedToAttachmentMenu',
             'supportsInlineQueries',
+            'hasTopicsEnabled',
+            'allowsUsersToCreateTopics',
+            'canManageBots',
 
         ];
     }

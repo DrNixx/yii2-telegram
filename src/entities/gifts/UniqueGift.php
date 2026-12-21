@@ -18,12 +18,14 @@ use onix\telegram\entities\Entity;
  * @property-read UniqueGiftSymbol $symbol Symbol of the gift
  * @property-read UniqueGiftBackdrop $backdrop Backdrop of the gift
  * @property-read Chat|null $publisherChat Optional. The chat that published the gift
+ * @property-read UniqueGiftColors|null $colors Optional. The colors of the gift
+ * @property-read bool|null $isBurned Optional. True, if the gift was used to create a unique gift and no longer exists
  */
 class UniqueGift extends Entity
 {
     public function attributes(): array
     {
-        return ['giftId', 'baseName', 'name', 'number', 'model', 'symbol', 'backdrop', 'publisherChat'];
+        return ['giftId', 'baseName', 'name', 'number', 'model', 'symbol', 'backdrop', 'publisherChat', 'colors', 'isBurned'];
     }
 
     protected function subEntities(): array
@@ -33,6 +35,7 @@ class UniqueGift extends Entity
             'symbol' => UniqueGiftSymbol::class,
             'backdrop' => UniqueGiftBackdrop::class,
             'publisherChat' => Chat::class,
+            'colors' => UniqueGiftColors::class,
         ];
     }
 }
