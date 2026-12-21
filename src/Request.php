@@ -369,135 +369,6 @@ class Request extends BaseObject
      */
     private ?string $_last_error = null;
 
-    /**
-     * Available actions to send
-     *
-     * This is basically the list of all methods listed on the official API documentation.
-     *
-     * @link https://core.telegram.org/bots/api
-     *
-     * @var string[]
-     */
-    private array $_actions = [
-        'getUpdates',
-        'setWebhook',
-        'deleteWebhook',
-        'getWebhookInfo',
-        'getMe',
-        'sendMessage',
-        'forwardMessage',
-        'sendPhoto',
-        'sendAudio',
-        'sendDocument',
-        'sendSticker',
-        'sendVideo',
-        'sendAnimation',
-        'sendVoice',
-        'sendVideoNote',
-        'sendMediaGroup',
-        'sendLocation',
-        'editMessageLiveLocation',
-        'stopMessageLiveLocation',
-        'sendVenue',
-        'sendContact',
-        'sendPoll',
-        'sendDice',
-        'sendChatAction',
-        'getUserProfilePhotos',
-        'getFile',
-        'banChatMember',
-        'unbanChatMember',
-        'restrictChatMember',
-        'promoteChatMember',
-        'banChatSenderChat',
-        'unbanChatSenderChat',
-        'setChatAdministratorCustomTitle',
-        'setChatPermissions',
-        'exportChatInviteLink',
-        'createChatInviteLink',
-        'editChatInviteLink',
-        'revokeChatInviteLink',
-        'approveChatJoinRequest',
-        'declineChatJoinRequest',
-        'setChatPhoto',
-        'deleteChatPhoto',
-        'setChatTitle',
-        'setChatDescription',
-        'pinChatMessage',
-        'unpinChatMessage',
-        'leaveChat',
-        'getChat',
-        'getChatAdministrators',
-        'getChatMemberCount',
-        'getChatMember',
-        'setChatStickerSet',
-        'deleteChatStickerSet',
-        'answerCallbackQuery',
-        'answerInlineQuery',
-        'setMyCommands',
-        'getMyCommands',
-        'deleteMyCommands',
-        'editMessageText',
-        'editMessageCaption',
-        'editMessageMedia',
-        'editMessageReplyMarkup',
-        'stopPoll',
-        'deleteMessage',
-        'getStickerSet',
-        'uploadStickerFile',
-        'createNewStickerSet',
-        'addStickerToSet',
-        'setStickerPositionInSet',
-        'deleteStickerFromSet',
-        'setStickerSetThumb',
-        'sendInvoice',
-        'answerShippingQuery',
-        'answerPreCheckoutQuery',
-        'setPassportDataErrors',
-        'sendGame',
-        'setGameScore',
-        'getGameHighScores',
-    ];
-
-    /**
-     * Some methods need a dummy param due to certain cURL issues.
-     *
-     * @see Request::addDummyParamIfNecessary()
-     *
-     * @var string[]
-     */
-    private array $_actions_need_dummy_param = [
-        'deleteWebhook',
-        'getWebhookInfo',
-        'getMe',
-        'getMyCommands',
-    ];
-
-    /**
-     * Available fields for InputFile helper
-     *
-     * This is basically the list of all fields that allow InputFile objects
-     * for which input can be simplified by providing local path directly  as string.
-     *
-     * @var array<string, string[]>
-     */
-    private array $_input_file_fields = [
-        'setWebhook' => ['certificate'],
-        'sendPhoto' => ['photo'],
-        'sendAudio' => ['audio', 'thumb'],
-        'sendDocument' => ['document', 'thumb'],
-        'sendVideo' => ['video', 'thumb'],
-        'sendAnimation' => ['animation', 'thumb'],
-        'sendVoice' => ['voice', 'thumb'],
-        'sendVideoNote' => ['video_note', 'thumb'],
-        'setChatPhoto' => ['photo'],
-        'sendSticker' => ['sticker'],
-        'uploadStickerFile' => ['png_sticker'],
-        'createNewStickerSet' => ['png_sticker', 'tgs_sticker'],
-        'addStickerToSet' => ['png_sticker', 'tgs_sticker'],
-        'setStickerSetThumb' => ['thumb'],
-    ];
-
     public function init(): void
     {
         parent::init();
@@ -558,10 +429,7 @@ class Request extends BaseObject
             if ($key === 'media') {
                 // Magical media input helper.
                 $item = $this->mediaInputHelper($item, $has_resource, $multipart);
-            } elseif (
-                array_key_exists($action, $this->_input_file_fields) &&
-                in_array($key, $this->_input_file_fields[$action], true)
-            ) {
+            } elseif (in_array($key, ApiSpec::inputFileFields($action), true)) {
                 // Allow absolute paths to local files.
                 if (is_string($item) && file_exists($item)) {
                     $item = new CURLFile($item);
@@ -869,7 +737,7 @@ class Request extends BaseObject
      */
     protected function addDummyParamIfNecessary(string $action, array &$data): void
     {
-        if (in_array($action, $this->_actions_need_dummy_param, true)) {
+        if (ApiSpec::needsDummyParam($action)) {
             // Can be anything, using a single letter to minimise request size.
             $data = ['d' => 'd'];
         }
@@ -898,7 +766,7 @@ class Request extends BaseObject
      */
     private function ensureValidAction(string $action): void
     {
-        if (!in_array($action, $this->_actions, true)) {
+        if (!ApiSpec::isValidAction($action)) {
             throw new TelegramException('The action "' . $action . '" doesn\'t exist!');
         }
     }
@@ -1030,45 +898,10 @@ class Request extends BaseObject
     private function limitTelegramRequests(string $action, array $data = []): void
     {
         if ($this->limiter_enabled) {
-            $limited_methods = [
-                'sendMessage',
-                'forwardMessage',
-                'sendPhoto',
-                'sendAudio',
-                'sendDocument',
-                'sendSticker',
-                'sendVideo',
-                'sendAnimation',
-                'sendVoice',
-                'sendVideoNote',
-                'sendMediaGroup',
-                'sendLocation',
-                'editMessageLiveLocation',
-                'stopMessageLiveLocation',
-                'sendVenue',
-                'sendContact',
-                'sendPoll',
-                'sendDice',
-                'sendInvoice',
-                'sendGame',
-                'setGameScore',
-                'setMyCommands',
-                'editMessageText',
-                'editMessageCaption',
-                'editMessageMedia',
-                'editMessageReplyMarkup',
-                'stopPoll',
-                'setChatTitle',
-                'setChatDescription',
-                'setChatStickerSet',
-                'deleteChatStickerSet',
-                'setPassportDataErrors',
-            ];
-
             $chat_id = $data['chat_id'] ?? null;
             $inline_message_id = $data['inline_message_id'] ?? null;
 
-            if (($chat_id || $inline_message_id) && in_array($action, $limited_methods, true)) {
+            if (($chat_id || $inline_message_id) && ApiSpec::isLimitedMethod($action)) {
                 $timeout = 60;
 
                 while (true) {

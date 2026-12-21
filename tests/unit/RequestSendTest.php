@@ -51,4 +51,20 @@ class RequestSendTest extends Unit
 
         $this->assertNull($request->getCurrentAction());
     }
+
+    public function testSendRejectsUnknownAction(): void
+    {
+        /** @var Telegram $telegram */
+        $telegram = \Yii::$app->get('telegram');
+
+        $request = new Request([
+            'telegram' => $telegram,
+            'limiter_enabled' => false,
+        ]);
+
+        $this->expectException(TelegramException::class);
+        $this->expectExceptionMessage('The action "nonexistent" doesn\'t exist!');
+
+        $request->send('nonexistent', ['x' => 'y']);
+    }
 }
