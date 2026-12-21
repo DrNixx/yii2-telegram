@@ -75,7 +75,7 @@ class ChatsCommand extends AdminCommand
                 $whois = $chat->id;
                 if ($this->telegram->getCommandObject('whois')) {
                     // We can't use '-' in command because part of it will become unclickable
-                    $whois = '/whois' . str_replace('-', 'g', $chat->id);
+                    $whois = '/whois' . str_replace('-', 'g', (string) $chat->id);
                 }
 
                 if ($chat->isPrivateChat()) {

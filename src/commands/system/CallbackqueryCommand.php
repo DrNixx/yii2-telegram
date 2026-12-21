@@ -63,7 +63,7 @@ class CallbackqueryCommand extends SystemCommand
      * @param string $name
      * @param CallbackQueryHandler $callback
      */
-    public function addCallbackHandler(string $name, CallbackQueryHandler $callback)
+    public function addCallbackHandler(string $name, CallbackQueryHandler $callback): void
     {
         $this->callbacks[$name] = $callback;
     }

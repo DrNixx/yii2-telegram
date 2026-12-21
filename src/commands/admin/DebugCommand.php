@@ -84,12 +84,14 @@ class DebugCommand extends AdminCommand
             $debug_info[] = sprintf('*Web Server:* `%s`', $_SERVER['SERVER_SOFTWARE']);
         }
         if (function_exists('curl_init')) {
-            $curlversion  = curl_version();
-            $debug_info[] = sprintf(
-                '*curl version:* `%1$s; %2$s`',
-                $curlversion['version'],
-                $curlversion['ssl_version']
-            );
+            $curlversion = curl_version();
+            if (is_array($curlversion)) {
+                $debug_info[] = sprintf(
+                    '*curl version:* `%1$s; %2$s`',
+                    $curlversion['version'],
+                    $curlversion['ssl_version']
+                );
+            }
         }
 
         $webhook_info_title = '*Webhook Info:*';

@@ -70,11 +70,9 @@ class WhoisCommand extends AdminCommand
         if ($text === '') {
             $text = 'Provide the id to lookup: /whois <id>';
         } else {
-            $user_id    = $text;
-            $chat       = null;
-            $created_at = null;
-            $updated_at = null;
-            $result     = null;
+            $user_id = $text;
+            $chat    = null;
+            $result  = null;
 
             if (is_numeric($text)) {
                 $results = Storage::chatSearch([
@@ -86,7 +84,7 @@ class WhoisCommand extends AdminCommand
                     'chat_id' => $user_id,
                 ]);
 
-                if ($results !== false) {
+                if (is_array($results) && $results !== []) {
                     $result = reset($results);
                 }
             } else {
@@ -106,10 +104,8 @@ class WhoisCommand extends AdminCommand
             if ($result instanceof ChatRepo) {
                 $chat = new Chat($result->attributes);
 
-                $user_id    = $result->_id;
-                $created_at = $result->createdAt;
-                $updated_at = $result->updatedAt;
-                $old_id     = $result->oldId;
+                $user_id = $result->_id;
+                $old_id  = $result->oldId;
             }
 
             if ($chat !== null) {
@@ -117,13 +113,10 @@ class WhoisCommand extends AdminCommand
                     $text = 'User ID: ' . $user_id . PHP_EOL;
                     $text .= 'Name: ' . $chat->firstName . ' ' . $chat->lastName . PHP_EOL;
 
-                    $username = $chat->username;
-                    if ($username !== null && $username !== '') {
+                    $username = $chat->getAttribute('username');
+                    if (is_string($username) && $username !== '') {
                         $text .= 'Username: @' . $username . PHP_EOL;
                     }
-
-                    $text .= 'First time seen: ' . $created_at . PHP_EOL;
-                    $text .= 'Last activity: ' . $updated_at . PHP_EOL;
 
                     //Code from Whoami command
                     $limit    = 10;
@@ -156,8 +149,6 @@ class WhoisCommand extends AdminCommand
                     $text = 'Chat ID: ' . $user_id . (!empty($old_id) ? ' (previously: ' . $old_id . ')' : '') . PHP_EOL;
                     $text .= 'Type: ' . ucfirst($chat->type) . PHP_EOL;
                     $text .= 'Title: ' . $chat->title . PHP_EOL;
-                    $text .= 'First time added to group: ' . $created_at . PHP_EOL;
-                    $text .= 'Last activity: ' . $updated_at . PHP_EOL;
                 }
             } elseif (is_array($results) && count($results) > 1) {
                 $text = 'Multiple chats matched!';

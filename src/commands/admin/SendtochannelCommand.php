@@ -88,6 +88,8 @@ class SendtochannelCommand extends AdminCommand
             ]
         );
 
+        $result = $this->request->emptyResponse();
+
         switch ($state) {
             case -1:
                 // getConfig has not been configured asking for channel to administer
@@ -262,11 +264,12 @@ class SendtochannelCommand extends AdminCommand
      * $data include all the var that you need to send the message to the proper chat
      *
      * @param Message $message
-     * @param array $data
+     * @param array<string, mixed> $data
      *
      * @return ServerResponse
      *
-     * @throws TelegramException*@throws BaseException
+     * @throws TelegramException
+     * @throws BaseException
      * @todo Looking for a more significant name
      *
      * @todo This method will be moved to a higher level maybe in AdminCommand or Command
@@ -277,7 +280,7 @@ class SendtochannelCommand extends AdminCommand
         in_array($type, ['command', 'text'], true) && $type = 'message';
 
         if ($type === 'message') {
-            $data['text'] = $message->getText(true);
+            $data['text'] = $message->getMessageText(true);
         } elseif ($type === 'audio') {
             $data['audio']     = $message->audio->fileId;
             $data['duration']  = $message->audio->duration;
@@ -331,7 +334,7 @@ class SendtochannelCommand extends AdminCommand
                 $escaped_username ? " (@{$escaped_username})" : ''
             );
         } else {
-            $escaped_username = $this->message->escapeMarkdown($channel_id);
+            $escaped_username = $this->message->escapeMarkdown((string) $channel_id);
             $response         = "Message not sent to *{$escaped_username}*" . PHP_EOL .
                                 '- Does the channel exist?' . PHP_EOL .
                                 '- Is the bot an admin of the channel?';
