@@ -2,10 +2,7 @@
 
 namespace onix\telegram;
 
-use onix\telegram\commands\AdminCommand;
-use onix\telegram\commands\CallbackQueryHandler;
 use onix\telegram\commands\Command;
-use onix\telegram\commands\system\CallbackqueryCommand;
 use onix\telegram\entities\Entity;
 use onix\telegram\entities\Message;
 use onix\telegram\entities\Poll;
@@ -58,13 +55,6 @@ class Telegram extends Component
     protected string $bot_id = '';
 
     /**
-     * Custom commands objects
-     *
-     * @var Command[]
-     */
-    protected array $commands_objects = [];
-
-    /**
      * Current Update object
      *
      * @var Update|null
@@ -84,13 +74,6 @@ class Telegram extends Component
      * @var string
      */
     public string $downloadPath = '@app/runtime/telegram/download';
-
-    /**
-     * Commands config
-     *
-     * @var array<string, array<string, mixed>>
-     */
-    protected array $commands_config = [];
 
     /**
      * Admins list
@@ -162,6 +145,28 @@ class Telegram extends Component
      * @var Request
      */
     private Request $_requestInstance;
+
+    /**
+     * @var CommandRegistry|null
+     */
+    private ?CommandRegistry $_commandRegistry = null;
+
+    /**
+     * Get the current update object
+     */
+    public function getCurrentUpdate(): ?Update
+    {
+        return $this->update;
+    }
+
+    public function getCommandRegistry(): CommandRegistry
+    {
+        if ($this->_commandRegistry === null) {
+            $this->_commandRegistry = new CommandRegistry($this);
+        }
+
+        return $this->_commandRegistry;
+    }
 
     /**
      * Telegram constructor
@@ -244,31 +249,6 @@ class Telegram extends Component
         }
     }
 
-    private function getCommandPath(string $namespace): string
-    {
-        return \Yii::getAlias('@' . str_replace('\\', '/', $namespace));
-    }
-
-    /**
-     * @return class-string<Command>|null
-     */
-    private function validateCommandClass(string $commandClass): ?string
-    {
-        if (is_subclass_of($commandClass, Command::class)) {
-            $class = new \ReflectionClass($commandClass);
-
-            if (!$class->isAbstract()) {
-                if ($class->isSubclassOf(AdminCommand::class)) {
-                    return $this->isAdmin() ? $commandClass : null;
-                }
-
-                return $commandClass;
-            }
-        }
-
-        return null;
-    }
-
     /**
      * Get commands list
      *
@@ -276,52 +256,7 @@ class Telegram extends Component
      */
     public function getCommandsList(): array
     {
-        $commands = [];
-
-        foreach ($this->commandsNamespaces as $ns) {
-            $commandPath = $this->getCommandPath($ns);
-            if (is_dir($commandPath)) {
-                $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($commandPath, \FilesystemIterator::KEY_AS_PATHNAME));
-                $iterator = new \RegexIterator($iterator, '/.*Command\.php$/', \RegexIterator::GET_MATCH);
-                foreach ($iterator as $matches) {
-                    $file = $matches[0];
-                    if (!is_string($file)) {
-                        continue;
-                    }
-
-                    $relativePath = str_replace($commandPath, '', $file);
-                    $class = strtr($relativePath, [
-                        '/' => '\\',
-                        '.php' => '',
-                    ]);
-
-                    $commandClass = $this->validateCommandClass($ns . $class);
-                    if ($commandClass !== null) {
-                        $command_name = mb_strtolower($this->sanitizeCommand(substr(basename($file), 0, -11)));
-
-                        try {
-                            $command = \Yii::createObject($commandClass, ['telegram' => $this, 'update' => $this->update]);
-                            $commands[$command_name] = $command;
-                            \Yii::debug(['add command', $commandClass], 'telegram');
-                        } catch (InvalidConfigException) {
-                        }
-                    }
-                }
-            }
-        }
-
-        if (isset($commands['callbackquery'])) {
-            /** @var CallbackqueryCommand $callbackQueryCommand */
-            $callbackQueryCommand = $commands['callbackquery'];
-
-            foreach ($commands as $name => $command) {
-                if ($command instanceof CallbackQueryHandler) {
-                    $callbackQueryCommand->addCallbackHandler($name, $command);
-                }
-            }
-        }
-
-        return $commands;
+        return $this->getCommandRegistry()->getCommandsList();
     }
 
     /**
@@ -333,16 +268,7 @@ class Telegram extends Component
      */
     public function getCommandObject(string $command): ?Command
     {
-        if (isset($this->commands_objects[$command])) {
-            return $this->commands_objects[$command];
-        }
-
-        $this->commands_objects = $this->getCommandsList();
-        if (isset($this->commands_objects[$command])) {
-            return $this->commands_objects[$command];
-        }
-
-        return null;
+        return $this->getCommandRegistry()->getCommandObject($command);
     }
 
     /**
@@ -484,10 +410,6 @@ class Telegram extends Component
             }
         }
 
-        //Make sure we have an up-to-date command list
-        //This is necessary to "require" all the necessary command files!
-        $this->commands_objects = $this->getCommandsList();
-
         $router = new UpdateRouter(fn (string $command): ?Command => $this->getCommandObject($command));
         $command = $router->resolve($update);
 
@@ -515,7 +437,7 @@ class Telegram extends Component
     {
         $command = mb_strtolower($command);
 
-        $command_obj = $this->commands_objects[$command] ?? $this->getCommandObject($command);
+        $command_obj = $this->getCommandObject($command);
 
         if (!$command_obj || !$command_obj->isEnabled()) {
             //Failsafe in case the Generic command can't be found
@@ -533,18 +455,6 @@ class Telegram extends Component
         }
 
         return $this->last_command_response;
-    }
-
-    /**
-     * Sanitize Command
-     *
-     * @param string $command
-     *
-     * @return string
-     */
-    protected function sanitizeCommand(string $command): string
-    {
-        return str_replace(' ', '', $this->ucwordsUnicode(str_replace('_', ' ', $command)));
     }
 
     /**
@@ -642,13 +552,7 @@ class Telegram extends Component
      */
     public function addCommandsNamespace(string $ns, bool $before = true): static
     {
-        if (!in_array($ns, $this->commandsNamespaces, true)) {
-            if ($before) {
-                array_unshift($this->commandsNamespaces, $ns);
-            } else {
-                $this->commandsNamespaces[] = $ns;
-            }
-        }
+        $this->getCommandRegistry()->addNamespace($ns, $before);
 
         return $this;
     }
@@ -689,7 +593,7 @@ class Telegram extends Component
      */
     public function getCommandsNamespaces(): array
     {
-        return $this->commandsNamespaces;
+        return $this->getCommandRegistry()->getNamespaces();
     }
 
     /**
@@ -706,7 +610,7 @@ class Telegram extends Component
      */
     public function setCommandConfig(string $command, array $config): static
     {
-        $this->commands_config[$command] = $config;
+        $this->getCommandRegistry()->setCommandConfig($command, $config);
 
         return $this;
     }
@@ -720,7 +624,7 @@ class Telegram extends Component
      */
     public function getCommandConfig(string $command): array
     {
-        return $this->commands_config[$command] ?? [];
+        return $this->getCommandRegistry()->getCommandConfig($command);
     }
 
     /**
@@ -728,7 +632,7 @@ class Telegram extends Component
      */
     public function clearCommandsConfig(): void
     {
-        $this->commands_config = [];
+        $this->getCommandRegistry()->clearCommandsConfig();
     }
 
     /**
@@ -821,19 +725,6 @@ class Telegram extends Component
     }
 
     /**
-     * Replace function `ucwords` for UTF-8 characters in the class definition and commands
-     *
-     * @param string $str
-     * @param string $encoding (default = 'UTF-8')
-     *
-     * @return string
-     */
-    protected function ucwordsUnicode(string $str, string $encoding = 'UTF-8'): string
-    {
-        return mb_convert_case($str, MB_CASE_TITLE, $encoding);
-    }
-
-    /**
      * Enable requests limiter
      *
      * @param array<string, mixed> $options
@@ -904,7 +795,7 @@ class Telegram extends Component
         };
 
         $this->update = $newUpdate(); // Required for isAdmin() check inside getCommandObject()
-        $this->commands_objects = $this->getCommandsList(); // Load up-to-date commands list
+        $this->getCommandRegistry()->reset(); // Reload commands list
 
         foreach ($commands as $command) {
             $this->update = $newUpdate($command);
