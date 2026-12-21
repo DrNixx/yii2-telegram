@@ -29,6 +29,11 @@ abstract class Entity extends Model implements \JsonSerializable
     private $_attributes = [];
 
     /**
+     * @var array<string, mixed> cached sub-entity values indexed by attribute names
+     */
+    private $_subEntitiesCache = [];
+
+    /**
      * Entity constructor.
      *
      * @param array<string, mixed> $config
@@ -143,11 +148,16 @@ abstract class Entity extends Model implements \JsonSerializable
             $sub_entities = $this->subEntities();
 
             if (isset($sub_entities[$name])) {
+                if (array_key_exists($name, $this->_subEntitiesCache)) {
+                    return $this->_subEntitiesCache[$name];
+                }
+
                 $class = $sub_entities[$name];
 
                 if (is_array($class)) {
                     $class = reset($class);
                     if ($class === false) {
+                        $this->_subEntitiesCache[$name] = [];
                         return [];
                     }
                     $objects = [];
@@ -157,10 +167,13 @@ abstract class Entity extends Model implements \JsonSerializable
                         }
                     }
 
+                    $this->_subEntitiesCache[$name] = $objects;
                     return $objects;
                 }
 
-                return Factory::resolveEntityClass($class, $value);
+                $entity = Factory::resolveEntityClass($class, $value);
+                $this->_subEntitiesCache[$name] = $entity;
+                return $entity;
             }
         }
 
@@ -180,6 +193,7 @@ abstract class Entity extends Model implements \JsonSerializable
         $propName = $this->toCamelCase($name);
         if ($this->hasAttribute($propName)) {
             $this->_attributes[$propName] = $value;
+            unset($this->_subEntitiesCache[$propName]);
         } else {
             try {
                 parent::__set($name, $value);
@@ -252,6 +266,7 @@ abstract class Entity extends Model implements \JsonSerializable
     {
         if ($this->hasAttribute($name)) {
             $this->_attributes[$name] = $value;
+            unset($this->_subEntitiesCache[$name]);
         } else {
             throw new InvalidArgumentException(get_class($this) . ' has no attribute named "' . $name . '".');
         }

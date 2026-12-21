@@ -1,0 +1,7 @@
+{
+  "update_id": 202,
+  "managed_bot": {
+    "user": {"id": 1, "first_name": "Owner"},
+    "bot": {"id": 2, "first_name": "Bot", "username": "my_managed_bot"}
+  }
+}

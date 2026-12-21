@@ -53,6 +53,10 @@ use yii\helpers\ArrayHelper;
  * @property object|null $removedChatBoostId Optional. A boost was removed from a chat. The bot must be
  * an administrator in the chat to receive these updates.
  *
+ * @property string|null $businessConnectionId Unique identifier of the business connection
+ * @property string|null $deletedBusinessMessagesId Unique identifier of the business connection for deleted messages
+ * @property int|null $managedBotId Identifier of the managed bot
+ *
  * @property-read int $id Update's unique identifier
  */
 class TelegramUpdate extends TelegramActiveRecord
@@ -80,6 +84,9 @@ class TelegramUpdate extends TelegramActiveRecord
         'chatJoinRequest' => 'chatJoinRequestId',
         'chatBoost' => 'chatBoostId',
         'removedChatBoost' => 'removedChatBoostId',
+        'businessConnection' => 'businessConnectionId',
+        'deletedBusinessMessages' => 'deletedBusinessMessagesId',
+        'managedBot' => 'managedBotId',
     ];
 
     /**
@@ -111,7 +118,14 @@ class TelegramUpdate extends TelegramActiveRecord
                     'pollId',
                     'preCheckoutQueryId',
                     'shippingQueryId',
+                    'businessConnectionId',
+                    'deletedBusinessMessagesId',
                 ], 'string'
+            ],
+            [
+                [
+                    'managedBotId',
+                ], 'integer'
             ],
             [
                 [

@@ -2,6 +2,8 @@
 
 namespace onix\telegram\entities;
 
+use onix\telegram\entities\business\BusinessConnection;
+use onix\telegram\entities\business\BusinessMessagesDeleted;
 use onix\telegram\entities\chatBoost\ChatBoostRemoved;
 use onix\telegram\entities\chatBoost\ChatBoostUpdated;
 use onix\telegram\entities\managedBot\ManagedBotUpdated;
@@ -71,6 +73,13 @@ use onix\telegram\entities\reaction\MessageReactionUpdated;
  * @property-read ChatBoostRemoved|null $removedChatBoost Optional. A boost was removed from a chat. The bot must be
  * an administrator in the chat to receive these updates.
  *
+ * @property-read BusinessConnection|null $businessConnection Optional. The bot was connected to or disconnected from
+ * a business account
+ * @property-read Message|null $businessMessage Optional. New incoming message of any kind from a business account
+ * @property-read EditedMessage|null $editedBusinessMessage Optional. New version of a message from a business account
+ * @property-read BusinessMessagesDeleted|null $deletedBusinessMessages Optional. Messages were deleted from a
+ * business account
+ *
  * @property-read ManagedBotUpdated|null $managedBot Optional. A new bot was created to be managed by the bot, or the
  * token or owner of a managed bot was changed
  */
@@ -101,6 +110,10 @@ class Update extends Entity
             'chatJoinRequest',
             'chatBoost',
             'removedChatBoost',
+            'businessConnection',
+            'businessMessage',
+            'editedBusinessMessage',
+            'deletedBusinessMessages',
             'managedBot',
         ];
     }
@@ -129,6 +142,10 @@ class Update extends Entity
             'chatJoinRequest' => ChatJoinRequest::class,
             'chatBoost' => ChatBoostUpdated::class,
             'removedChatBoost' => ChatBoostRemoved::class,
+            'businessConnection' => BusinessConnection::class,
+            'businessMessage' => Message::class,
+            'editedBusinessMessage' => EditedMessage::class,
+            'deletedBusinessMessages' => BusinessMessagesDeleted::class,
             'managedBot' => ManagedBotUpdated::class,
         ];
     }
@@ -153,15 +170,14 @@ class Update extends Entity
     /**
      * Get update content
      *
-     * @return object|null
+     * @return Entity|null
      */
-    public function getUpdateContent(): ?object
+    public function getUpdateContent(): ?Entity
     {
         if ($update_type = $this->getUpdateType()) {
-            // Instead of just getting the property as an array,
-            // use the __call method to get the correct Entity object.
-            $method = 'get' . ucfirst($update_type);
-            return $this->$method();
+            $content = $this->__get($update_type);
+
+            return $content instanceof Entity ? $content : null;
         }
 
         return null;
