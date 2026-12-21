@@ -24,6 +24,7 @@ use onix\telegram\entities\reaction\MessageReactionUpdated;
 use onix\telegram\entities\Update;
 use onix\telegram\entities\User;
 use onix\telegram\exceptions\TelegramException;
+use onix\telegram\storage\DbStorage;
 use onix\telegram\models\CallbackQuery as CallbackQueryRepo;
 use onix\telegram\models\Chat as ChatRepo;
 use onix\telegram\models\ChatBoostRemoved as ChatBoostRemovedRepo;
@@ -112,14 +113,12 @@ class Storage
      * @param mixed|null $default
      *
      * @return mixed
+     *
+     * @deprecated Use StorageInterface / DbStorage instead.
      */
     public static function entityToJson(?Entity $entity, mixed $default = null): mixed
     {
-        if ($entity === null) {
-            return $default;
-        }
-
-        return Json::encode($entity);
+        return (new DbStorage())->entityToJson($entity, $default);
     }
 
     /**
@@ -129,14 +128,12 @@ class Storage
      * @param mixed|null $default
      *
      * @return mixed
+     *
+     * @deprecated Use StorageInterface / DbStorage instead.
      */
     public static function entitiesArrayToJson(?array $entities, mixed $default = null): mixed
     {
-        if ($entities === null) {
-            return $default;
-        }
-
-        return Json::encode($entities);
+        return (new DbStorage())->entitiesArrayToJson($entities, $default);
     }
 
     //<editor-fold desc="*** Conversation ***">
@@ -146,15 +143,12 @@ class Storage
      * @param int $chat_id
      *
      * @return ConversationRepo|null
+     *
+     * @deprecated Use StorageInterface / DbStorage instead.
      */
     public static function conversationSelect(int $user_id, int $chat_id): ?ConversationRepo
     {
-        //Select an active conversation
-        return ConversationRepo::findOne([
-            'status' => 'active',
-            'userId' => $user_id,
-            'chatId' => $chat_id
-        ]);
+        return (new DbStorage())->conversationSelect($user_id, $chat_id);
     }
 
     /**
@@ -165,23 +159,12 @@ class Storage
      * @return bool
      *
      * @throws \Exception
+     *
+     * @deprecated Use StorageInterface / DbStorage instead.
      */
     public static function conversationInsert(int $user_id, int $chat_id, string $command): bool
     {
-        $repo = new ConversationRepo([
-            'userId' => $user_id,
-            'chatId' => $chat_id,
-            'status' => 'active',
-            'command' => $command,
-            'notes' => '[]'
-        ]);
-
-        if (!$repo->insert()) {
-            \Yii::warning(['Insert conversation error', $repo->errors], 'telegram');
-            throw new TelegramException(self::getRepoError('Insert conversation error', $repo));
-        }
-
-        return true;
+        return (new DbStorage())->conversationInsert($user_id, $chat_id, $command);
     }
     //</editor-fold>
 
@@ -1001,23 +984,12 @@ class Storage
      * @return bool If the insert was successful
      *
      * @throws TelegramException
+     *
+     * @deprecated Use StorageInterface / DbStorage instead.
      */
     public static function pollRequestInsert(Poll $entity): bool
     {
-        $repo = PollRepo::findOne(['_id' => $entity->id]);
-        if ($repo === null) {
-            $repo = new PollRepo(['_id' => $entity->id]);
-        }
-
-        $repo->assign($entity);
-        $repo->closeDate = self::getTimestamp($entity->closeDate);
-
-        if (!$repo->save()) {
-            \Yii::warning(['Poll save error', $repo->errors], 'telegram');
-            throw new TelegramException(self::getRepoError('Poll save error', $repo));
-        }
-
-        return true;
+        return (new DbStorage())->pollRequestInsert($entity);
     }
 
     /**
@@ -1064,23 +1036,12 @@ class Storage
      * @return bool If the insert was successful
      *
      * @throws TelegramException
+     *
+     * @deprecated Use StorageInterface / DbStorage instead.
      */
     public static function insertTelegramRequest(string $method, array $data): bool
     {
-        $chat_id = $data['chat_id'] ?? null;
-        $inline_message_id = $data['inline_message_id'] ?? null;
-
-        $limiter = new RequestLimiter();
-        $limiter->chatId = $chat_id;
-        $limiter->inlineMessageId = $inline_message_id;
-        $limiter->method = $method;
-
-        if (!$limiter->save()) {
-            \Yii::warning(['Request limiter save error', $limiter->errors], 'telegram');
-            throw new TelegramException(self::getRepoError('Request limiter save error', $limiter));
-        }
-
-        return true;
+        return (new DbStorage())->insertTelegramRequest($method, $data);
     }
 
     /**
@@ -1091,30 +1052,12 @@ class Storage
      *
      * @return array<string, int> Array containing TOTAL and CURRENT fields or false on invalid arguments
      * @throws MongoDbException
+     *
+     * @deprecated Use StorageInterface / DbStorage instead.
      */
     public static function getTelegramRequestCount(?int $chat_id = null, ?string $inline_message_id = null): array
     {
-        $date = new UTCDateTime();
-        $date_minute = new UTCDateTime($date->toDateTime()->modify('-1 minute'));
-
-        return [
-            'LIMIT_PER_SEC_ALL' => count(RequestLimiter::find()
-                ->where(['>=', 'date', $date])
-                ->select(['chatId'])
-                ->distinct('chatId')),
-            'LIMIT_PER_SEC' => RequestLimiter::find()
-                ->where(['>=', 'date', $date_minute])
-                ->andWhere([
-                    'or',
-                    ['chatId' => $chat_id, 'inlineMessageId' => null],
-                    ['chatId' => null, 'inlineMessageId' => $inline_message_id],
-                ])
-                ->count(),
-            'LIMIT_PER_MINUTE' => RequestLimiter::find()
-                ->where(['>=', 'date', $date_minute])
-                ->andWhere(['chatId' => $chat_id])
-                ->count()
-        ];
+        return (new DbStorage())->getTelegramRequestCount($chat_id, $inline_message_id);
     }
     //</editor-fold>
 }
