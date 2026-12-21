@@ -6,6 +6,7 @@ use onix\telegram\entities\chatMember\ChatMember;
 use onix\telegram\entities\chatMember\Factory as ChatMemberFactory;
 use onix\telegram\entities\games\GameHighScore;
 use onix\telegram\entities\gifts\Gifts;
+use onix\telegram\entities\payments\StarAmount;
 use onix\telegram\entities\payments\StarTransactions;
 
 /**
@@ -125,6 +126,7 @@ class ServerResponse extends Entity
             'savePreparedInlineMessage'      => PreparedInlineMessage::class,
             'getAvailableGifts'              => Gifts::class,
             'getStarTransactions'            => StarTransactions::class,
+            'getMyStarBalance'               => StarAmount::class,
             //'answerWebAppQuery'               => SentWebAppMessage::class,
         ];
 

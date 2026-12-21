@@ -2,7 +2,11 @@
 
 namespace onix\telegram\entities;
 
+use onix\telegram\entities\checklist\Checklist;
+use onix\telegram\entities\checklist\ChecklistTasksAdded;
+use onix\telegram\entities\checklist\ChecklistTasksDone;
 use onix\telegram\entities\games\Game;
+use onix\telegram\entities\payments\DirectMessagePriceChanged;
 use onix\telegram\entities\giveaway\Giveaway;
 use onix\telegram\entities\giveaway\GiveawayCompleted;
 use onix\telegram\entities\giveaway\GiveawayCreated;
@@ -139,6 +143,12 @@ use onix\telegram\entities\topics\GeneralForumTopicUnhidden;
  * of the message to send it
  * @property-read PaidMessagePriceChanged $paidMessagePriceChanged Optional. Service message: the price for paid
  * messages within a chat was changed
+ * @property-read Checklist $checklist Optional. Message is a checklist
+ * @property-read ChecklistTasksDone $checklistTasksDone Optional. Service message: some tasks in a checklist were
+ * marked as done or not done
+ * @property-read ChecklistTasksAdded $checklistTasksAdded Optional. Service message: tasks were added to a checklist
+ * @property-read DirectMessagePriceChanged $directMessagePriceChanged Optional. Service message: the price for
+ * paid messages in the channel was changed
  *
  * @property-read UserShared $userShared Optional. Depricated. Service message: users were shared with the bot
  * @property-read UsersShared $usersShared Optional. Service message: users were shared with the bot
@@ -249,6 +259,10 @@ class Message extends Entity
             'uniqueGift',
             'paidMessageStarCount',
             'paidMessagePriceChanged',
+            'checklist',
+            'checklistTasksDone',
+            'checklistTasksAdded',
+            'directMessagePriceChanged',
             'userShared',
             'usersShared',
             'chatShared',
@@ -317,6 +331,10 @@ class Message extends Entity
             'paidMedia' => PaidMediaInfo::class,
             'uniqueGift' => UniqueGift::class,
             'paidMessagePriceChanged' => PaidMessagePriceChanged::class,
+            'checklist' => Checklist::class,
+            'checklistTasksDone' => ChecklistTasksDone::class,
+            'checklistTasksAdded' => ChecklistTasksAdded::class,
+            'directMessagePriceChanged' => DirectMessagePriceChanged::class,
             'userShared' => UserShared::class,
             'usersShared' => UsersShared::class,
             'chatShared' => ChatShared::class,

@@ -99,6 +99,9 @@ final class ApiSpec
         'verifyChat',
         'removeUserVerification',
         'removeChatVerification',
+        'sendChecklist',
+        'editMessageChecklist',
+        'getMyStarBalance',
     ];
 
     /** @var string[] */
@@ -109,6 +112,7 @@ final class ApiSpec
     'getMyCommands',
         'getStarTransactions',
         'getAvailableGifts',
+        'getMyStarBalance',
     ];
 
     /** @var array<string, string[]> */
@@ -165,6 +169,8 @@ final class ApiSpec
         'setPassportDataErrors',
         'sendPaidMedia',
         'sendGift',
+        'sendChecklist',
+        'editMessageChecklist',
     ];
 
     /**

@@ -354,6 +354,15 @@ use yii\httpclient\Client;
  * @method ServerResponse removeChatVerification(array<string, mixed> $data) Removes verification from a chat that
  * is currently verified on behalf of the organization represented by the bot. Returns True on success.
  *
+ * @method ServerResponse sendChecklist(array<string, mixed> $data) Use this method to send a checklist.
+ * On success, the sent Message is returned.
+ *
+ * @method ServerResponse editMessageChecklist(array<string, mixed> $data) Use this method to edit a checklist.
+ * On success, the edited Message is returned.
+ *
+ * @method ServerResponse getMyStarBalance(array<string, mixed> $data) A method to get the current Telegram Stars
+ * balance of the bot. Returns a StarAmount object.
+ *
  *
  */
 class Request extends Component
