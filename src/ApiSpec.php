@@ -132,6 +132,8 @@ final class ApiSpec
         'upgradeGift',
         'transferGift',
         'giftPremiumSubscription',
+        'getUniqueGift',
+        'deleteBusinessAccountGift',
         'getManagedBotToken',
         'replaceManagedBotToken',
         'savePreparedKeyboardButton',

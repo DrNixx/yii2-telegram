@@ -41,6 +41,7 @@ use onix\telegram\entities\community\CommunityChatJoined;
 use onix\telegram\entities\community\CommunityChatRemoved;
 use onix\telegram\entities\managedBot\ManagedBotCreated;
 use onix\telegram\entities\rich\RichMessage;
+use onix\telegram\entities\ton\TonWalletTransfer;
 
 /**
  * Class Message
@@ -225,6 +226,8 @@ use onix\telegram\entities\rich\RichMessage;
  * a community
  * @property-read CommunityChatJoined $communityChatJoined Optional. Service message: a chat was joined from
  * a community
+ * @property-read TonWalletTransfer $tonWalletTransfer Optional. Service message: a TON wallet transfer
+ * @property-read PaidMessagesWaived $paidMessagesWaived Optional. Service message: paid messages were waived
 
  * @property-read InlineKeyboard $replyMarkup Optional. Inline keyboard attached to the message. login_url buttons are
  * represented as ordinary url buttons.
@@ -362,7 +365,9 @@ class Message extends Entity
             'ephemeralMessageId',
             'communityChatAdded',
             'communityChatRemoved',
-            'communityChatJoined'
+            'communityChatJoined',
+            'tonWalletTransfer',
+            'paidMessagesWaived',
         ];
     }
 
@@ -456,6 +461,8 @@ class Message extends Entity
             'communityChatAdded' => CommunityChatAdded::class,
             'communityChatRemoved' => CommunityChatRemoved::class,
             'communityChatJoined' => CommunityChatJoined::class,
+            'tonWalletTransfer' => TonWalletTransfer::class,
+            'paidMessagesWaived' => PaidMessagesWaived::class,
         ];
     }
 

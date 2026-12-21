@@ -9,6 +9,7 @@ use onix\telegram\entities\games\GameHighScore;
 use onix\telegram\entities\guest\SentGuestMessage;
 use onix\telegram\entities\gifts\Gifts;
 use onix\telegram\entities\gifts\OwnedGifts;
+use onix\telegram\entities\gifts\UniqueGift;
 use onix\telegram\entities\managedBot\BotAccessSettings;
 use onix\telegram\entities\managedBot\PreparedKeyboardButton;
 use onix\telegram\entities\payments\StarAmount;
@@ -141,6 +142,7 @@ class ServerResponse extends Entity
             'getBusinessConnection'          => BusinessConnection::class,
             'getBusinessAccountStarBalance'  => StarAmount::class,
             'getBusinessAccountGifts'        => OwnedGifts::class,
+            'getUniqueGift'                  => UniqueGift::class,
             'savePreparedKeyboardButton'     => PreparedKeyboardButton::class,
             'answerGuestQuery'               => SentGuestMessage::class,
             'getManagedBotAccessSettings'    => BotAccessSettings::class,

@@ -2,6 +2,7 @@
 
 namespace onix\telegram\entities\story;
 
+use onix\telegram\entities\AreaPosition;
 use onix\telegram\entities\Entity;
 
 /**
@@ -9,7 +10,7 @@ use onix\telegram\entities\Entity;
  *
  * @link https://core.telegram.org/bots/api#storyarea
  *
- * @property-read StoryAreaPosition $position Position of the area
+ * @property-read AreaPosition $position Position of the area
  * @property-read StoryAreaType $type Type of the area
  */
 class StoryArea extends Entity
@@ -22,7 +23,7 @@ class StoryArea extends Entity
     protected function subEntities(): array
     {
         return [
-            'position' => StoryAreaPosition::class,
+            'position' => AreaPosition::class,
             'type' => StoryAreaTypeFactory::class,
         ];
     }

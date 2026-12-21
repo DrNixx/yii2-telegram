@@ -5,6 +5,7 @@ namespace onix\telegram\entities;
 use onix\telegram\entities\community\Community;
 use onix\telegram\entities\gifts\AcceptedGiftTypes;
 use onix\telegram\entities\gifts\UniqueGiftColors;
+use onix\telegram\entities\ton\TonWalletCard;
 use yii\helpers\ArrayHelper;
 
 /**
@@ -28,6 +29,7 @@ use yii\helpers\ArrayHelper;
  * @property-read User $guardBot Optional. Information about the guard bot for the chat
  *
  * @property-read Community $community Optional. Information about the community the chat belongs to
+ * @property-read TonWalletCard $tonWalletCard Optional. TON wallet card of the chat
  */
 class ChatFullInfo extends Chat
 {
@@ -49,6 +51,7 @@ class ChatFullInfo extends Chat
             'uniqueGiftColors',
             'guardBot',
             'community',
+            'tonWalletCard',
         ]);
     }
 
@@ -63,6 +66,7 @@ class ChatFullInfo extends Chat
             'uniqueGiftColors' => UniqueGiftColors::class,
             'guardBot' => User::class,
             'community' => Community::class,
+            'tonWalletCard' => TonWalletCard::class,
         ]);
     }
 }

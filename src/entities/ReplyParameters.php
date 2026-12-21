@@ -2,6 +2,8 @@
 
 namespace onix\telegram\entities;
 
+use onix\telegram\entities\rich\RichTextFactory;
+
 /**
  * Describes reply parameters for the message that is being sent.
  *
@@ -20,6 +22,8 @@ namespace onix\telegram\entities;
  * @property-read int|null $checklistTaskId Optional. Identifier of the specific checklist task to be replied to
  * @property-read int|null $pollOptionId Optional. Identifier of the poll option to be replied to
  * @property-read string|null $ephemeralMessageId Optional. Identifier of the ephemeral message to be replied to
+ * @property-read \onix\telegram\entities\rich\RichText[]|null $quoteRichTexts Optional. Rich text of the quoted part
+ * of the message to be replied to
  */
 class ReplyParameters extends Entity
 {
@@ -36,11 +40,15 @@ class ReplyParameters extends Entity
             'checklistTaskId',
             'pollOptionId',
             'ephemeralMessageId',
+            'quoteRichTexts',
         ];
     }
 
     protected function subEntities(): array
     {
-        return ['quoteEntities' => [MessageEntity::class]];
+        return [
+            'quoteEntities' => [MessageEntity::class],
+            'quoteRichTexts' => [RichTextFactory::class],
+        ];
     }
 }

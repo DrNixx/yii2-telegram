@@ -355,10 +355,12 @@ use yii\httpclient\Client;
  * converted to Telegram Stars by the user. Returns True on success.
  *
  * @method ServerResponse verifyUser(array<string, mixed> $data) Verifies a user on behalf of the organization
- * which is represented by the bot. Returns True on success.
+ * which is represented by the bot. Returns True on success. Supports the custom_description_user and
+ * custom_description_chat parameters.
  *
  * @method ServerResponse verifyChat(array<string, mixed> $data) Verifies a chat on behalf of the organization
- * which is represented by the bot. Returns True on success.
+ * which is represented by the bot. Returns True on success. Supports the custom_description_user and
+ * custom_description_chat parameters.
  *
  * @method ServerResponse removeUserVerification(array<string, mixed> $data) Removes verification from a user who
  * is currently verified on behalf of the organization represented by the bot. Returns True on success.
@@ -455,6 +457,12 @@ use yii\httpclient\Client;
  *
  * @method ServerResponse giftPremiumSubscription(array<string, mixed> $data) Gifts a Telegram Premium subscription
  * to the given user. Returns True on success.
+ *
+ * @method ServerResponse getUniqueGift(array<string, mixed> $data) Use this method to get information about
+ * a unique gift. Returns a UniqueGift object on success.
+ *
+ * @method ServerResponse deleteBusinessAccountGift(array<string, mixed> $data) Deletes a gift from a business
+ * account. Returns True on success.
  *
  * @method ServerResponse getManagedBotToken(array<string, mixed> $data) Returns the token of the managed bot.
  * Returns a String on success.
