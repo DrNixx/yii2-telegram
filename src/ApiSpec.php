@@ -134,6 +134,12 @@ final class ApiSpec
         'getManagedBotToken',
         'replaceManagedBotToken',
         'savePreparedKeyboardButton',
+        'answerGuestQuery',
+        'deleteAllMessageReactions',
+        'deleteMessageReaction',
+        'getManagedBotAccessSettings',
+        'setManagedBotAccessSettings',
+        'getUserPersonalChatMessages',
     ];
 
     /** @var string[] */
@@ -212,6 +218,8 @@ final class ApiSpec
         'setBusinessAccountUsername',
         'setBusinessAccountBio',
         'setBusinessAccountProfilePhoto',
+        'deleteAllMessageReactions',
+        'deleteMessageReaction',
     ];
 
     /**

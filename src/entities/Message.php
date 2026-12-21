@@ -216,6 +216,9 @@ use onix\telegram\entities\managedBot\ManagedBotCreated;
  * represented as ordinary url buttons.
  *
  * @property object $editedMessageId
+ * @property-read User $guestBotCallerUser Optional. The user who invoked the bot in guest mode
+ * @property-read Chat $guestBotCallerChat Optional. The chat where the bot was invoked in guest mode
+ * @property-read string $guestQueryId Optional. Identifier of the guest query
  *
  * @property-read string|null $command
  * @property-read string|null $fullCommand
@@ -335,7 +338,10 @@ class Message extends Entity
             'replyToPollOptionId',
             'replyMarkup',
             'managedBotCreated',
-            'editedMessageId'
+            'editedMessageId',
+            'guestBotCallerUser',
+            'guestBotCallerChat',
+            'guestQueryId'
         ];
     }
 
@@ -421,6 +427,8 @@ class Message extends Entity
             'pollOptionDeleted' => PollOptionDeleted::class,
             'replyMarkup' => InlineKeyboard::class,
             'managedBotCreated' => ManagedBotCreated::class,
+            'guestBotCallerUser' => User::class,
+            'guestBotCallerChat' => Chat::class,
         ];
     }
 

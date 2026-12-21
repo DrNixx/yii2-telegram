@@ -6,8 +6,10 @@ use onix\telegram\entities\business\BusinessConnection;
 use onix\telegram\entities\chatMember\ChatMember;
 use onix\telegram\entities\chatMember\Factory as ChatMemberFactory;
 use onix\telegram\entities\games\GameHighScore;
+use onix\telegram\entities\guest\SentGuestMessage;
 use onix\telegram\entities\gifts\Gifts;
 use onix\telegram\entities\gifts\OwnedGifts;
+use onix\telegram\entities\managedBot\BotAccessSettings;
 use onix\telegram\entities\managedBot\PreparedKeyboardButton;
 use onix\telegram\entities\payments\StarAmount;
 use onix\telegram\entities\payments\StarTransactions;
@@ -140,6 +142,8 @@ class ServerResponse extends Entity
             'getBusinessAccountStarBalance'  => StarAmount::class,
             'getBusinessAccountGifts'        => OwnedGifts::class,
             'savePreparedKeyboardButton'     => PreparedKeyboardButton::class,
+            'answerGuestQuery'               => SentGuestMessage::class,
+            'getManagedBotAccessSettings'    => BotAccessSettings::class,
             //'answerWebAppQuery'               => SentWebAppMessage::class,
         ];
 
@@ -166,6 +170,7 @@ class ServerResponse extends Entity
             'getCustomEmojiStickers'    => Sticker::class,
             'getGameHighScores'         => GameHighScore::class,
             'sendMediaGroup'            => Message::class,
+            'getUserPersonalChatMessages'    => Message::class,
         ];
 
         $object_class = $result_object_types[$action] ?? Update::class;

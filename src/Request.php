@@ -459,6 +459,24 @@ use yii\httpclient\Client;
  * @method ServerResponse savePreparedKeyboardButton(array<string, mixed> $data) Stores a keyboard button that can
  * be used by a user within a Mini App. Returns a PreparedKeyboardButton object on success.
  *
+ * @method ServerResponse answerGuestQuery(array<string, mixed> $data) Use this method to answer a guest query.
+ * Returns a SentGuestMessage object on success.
+ *
+ * @method ServerResponse deleteAllMessageReactions(array<string, mixed> $data) Use this method to remove all
+ * reactions from a message. Returns True on success.
+ *
+ * @method ServerResponse deleteMessageReaction(array<string, mixed> $data) Use this method to remove a reaction
+ * from a message. Returns True on success.
+ *
+ * @method ServerResponse getManagedBotAccessSettings(array<string, mixed> $data) Use this method to get the access
+ * settings of a managed bot. Returns a BotAccessSettings object on success.
+ *
+ * @method ServerResponse setManagedBotAccessSettings(array<string, mixed> $data) Use this method to set the access
+ * settings of a managed bot. Returns True on success.
+ *
+ * @method ServerResponse getUserPersonalChatMessages(array<string, mixed> $data) Use this method to get messages
+ * from a personal chat of a user. On success, an array of Message objects is returned.
+ *
  *
  */
 class Request extends Component

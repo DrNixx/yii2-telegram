@@ -27,6 +27,7 @@ namespace onix\telegram\entities;
  * @property-read bool $canPinMessages Optional. True, if the user is allowed to pin messages.
  * Ignored in public supergroups
  * @property-read bool $canManageTags Optional. True, if the user is allowed to manage tags
+ * @property-read bool $canReactToMessages Optional. True, if the user is allowed to react to messages
  */
 class ChatPermissions extends Entity
 {
@@ -44,7 +45,8 @@ class ChatPermissions extends Entity
             'canChangeInfo',
             'canInviteUsers',
             'canPinMessages',
-            'canManageTags'
+            'canManageTags',
+            'canReactToMessages'
         ];
     }
 }

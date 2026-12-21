@@ -22,6 +22,7 @@ namespace onix\telegram\entities;
  * @property-read bool $allowsUsersToCreateTopics Optional. True, if the user allows other users to create topics
  * in direct messages
  * @property-read bool $canManageBots Optional. True, if the user is a bot that can manage other bots
+ * @property-read bool $supportsGuestQueries Optional. True, if the user supports guest queries. Returned only in getMe
  */
 class User extends Entity
 {
@@ -45,6 +46,7 @@ class User extends Entity
             'hasTopicsEnabled',
             'allowsUsersToCreateTopics',
             'canManageBots',
+            'supportsGuestQueries',
 
         ];
     }

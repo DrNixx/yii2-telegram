@@ -6,6 +6,7 @@ use onix\telegram\entities\business\BusinessConnection;
 use onix\telegram\entities\business\BusinessMessagesDeleted;
 use onix\telegram\entities\chatBoost\ChatBoostRemoved;
 use onix\telegram\entities\chatBoost\ChatBoostUpdated;
+use onix\telegram\entities\guest\SentGuestMessage;
 use onix\telegram\entities\managedBot\ManagedBotUpdated;
 use onix\telegram\entities\payments\PreCheckoutQuery;
 use onix\telegram\entities\payments\ShippingQuery;
@@ -82,6 +83,8 @@ use onix\telegram\entities\reaction\MessageReactionUpdated;
  *
  * @property-read ManagedBotUpdated|null $managedBot Optional. A new bot was created to be managed by the bot, or the
  * token or owner of a managed bot was changed
+ *
+ * @property-read SentGuestMessage|null $guestMessage Optional. A guest message was sent by the bot
  */
 class Update extends Entity
 {
@@ -115,6 +118,7 @@ class Update extends Entity
             'editedBusinessMessage',
             'deletedBusinessMessages',
             'managedBot',
+            'guestMessage',
         ];
     }
 
@@ -147,6 +151,7 @@ class Update extends Entity
             'editedBusinessMessage' => EditedMessage::class,
             'deletedBusinessMessages' => BusinessMessagesDeleted::class,
             'managedBot' => ManagedBotUpdated::class,
+            'guestMessage' => SentGuestMessage::class,
         ];
     }
 
