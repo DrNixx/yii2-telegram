@@ -2,11 +2,13 @@
 
 namespace onix\telegram\entities;
 
+use onix\telegram\entities\business\BusinessConnection;
 use onix\telegram\entities\chatMember\ChatMember;
 use onix\telegram\entities\chatMember\Factory as ChatMemberFactory;
 use onix\telegram\entities\games\GameHighScore;
 use onix\telegram\entities\gifts\Gifts;
 use onix\telegram\entities\gifts\OwnedGifts;
+use onix\telegram\entities\managedBot\PreparedKeyboardButton;
 use onix\telegram\entities\payments\StarAmount;
 use onix\telegram\entities\payments\StarTransactions;
 
@@ -134,6 +136,10 @@ class ServerResponse extends Entity
             'editStory'                      => Story::class,
             'repostStory'                    => Story::class,
             'getUserProfileAudios'           => UserProfileAudios::class,
+            'getBusinessConnection'          => BusinessConnection::class,
+            'getBusinessAccountStarBalance'  => StarAmount::class,
+            'getBusinessAccountGifts'        => OwnedGifts::class,
+            'savePreparedKeyboardButton'     => PreparedKeyboardButton::class,
             //'answerWebAppQuery'               => SentWebAppMessage::class,
         ];
 

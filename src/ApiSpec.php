@@ -115,6 +115,25 @@ final class ApiSpec
         'removeMyProfilePhoto',
         'getUserProfileAudios',
         'setChatMemberTag',
+        'getBusinessConnection',
+        'readBusinessMessage',
+        'deleteBusinessMessages',
+        'setBusinessAccountName',
+        'setBusinessAccountUsername',
+        'setBusinessAccountBio',
+        'setBusinessAccountProfilePhoto',
+        'removeBusinessAccountProfilePhoto',
+        'setBusinessAccountGiftSettings',
+        'getBusinessAccountStarBalance',
+        'transferBusinessAccountStars',
+        'getBusinessAccountGifts',
+        'convertGiftToStars',
+        'upgradeGift',
+        'transferGift',
+        'giftPremiumSubscription',
+        'getManagedBotToken',
+        'replaceManagedBotToken',
+        'savePreparedKeyboardButton',
     ];
 
     /** @var string[] */
@@ -145,6 +164,7 @@ final class ApiSpec
     'addStickerToSet' => ['png_sticker', 'tgs_sticker'],
     'setStickerSetThumb' => ['thumb'],
         'setMyProfilePhoto' => ['photo'],
+        'setBusinessAccountProfilePhoto' => ['photo'],
     ];
 
     /** @var string[] */
@@ -188,6 +208,10 @@ final class ApiSpec
         'sendMessageDraft',
         'postStory',
         'editStory',
+        'setBusinessAccountName',
+        'setBusinessAccountUsername',
+        'setBusinessAccountBio',
+        'setBusinessAccountProfilePhoto',
     ];
 
     /**

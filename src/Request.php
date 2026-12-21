@@ -402,6 +402,63 @@ use yii\httpclient\Client;
  * @method ServerResponse setChatMemberTag(array<string, mixed> $data) Use this method to set a tag for a regular
  * member, administrator, or the creator of a chat. Returns True on success.
  *
+ * @method ServerResponse getBusinessConnection(array<string, mixed> $data) Use this method to get information about
+ * the connection of the bot with a business account. Returns a BusinessConnection object on success.
+ *
+ * @method ServerResponse readBusinessMessage(array<string, mixed> $data) Marks incoming message as read on behalf
+ * of a business account. Returns True on success.
+ *
+ * @method ServerResponse deleteBusinessMessages(array<string, mixed> $data) Delete messages on behalf of a business
+ * account. Returns True on success.
+ *
+ * @method ServerResponse setBusinessAccountName(array<string, mixed> $data) Sets the name of a business account.
+ * Returns True on success.
+ *
+ * @method ServerResponse setBusinessAccountUsername(array<string, mixed> $data) Sets the username of a business
+ * account. Returns True on success.
+ *
+ * @method ServerResponse setBusinessAccountBio(array<string, mixed> $data) Sets the bio of a business account.
+ * Returns True on success.
+ *
+ * @method ServerResponse setBusinessAccountProfilePhoto(array<string, mixed> $data) Sets the profile photo of
+ * a business account. Returns True on success.
+ *
+ * @method ServerResponse removeBusinessAccountProfilePhoto(array<string, mixed> $data) Removes the current profile
+ * photo of a business account. Returns True on success.
+ *
+ * @method ServerResponse setBusinessAccountGiftSettings(array<string, mixed> $data) Sets the gift settings for
+ * a business account. Returns True on success.
+ *
+ * @method ServerResponse getBusinessAccountStarBalance(array<string, mixed> $data) Returns the amount of Telegram
+ * Stars owned by a business account. Returns a StarAmount object on success.
+ *
+ * @method ServerResponse transferBusinessAccountStars(array<string, mixed> $data) Transfers Telegram Stars from
+ * a business account to the bot. Returns True on success.
+ *
+ * @method ServerResponse getBusinessAccountGifts(array<string, mixed> $data) Returns the gifts received and owned
+ * by a business account. Returns an OwnedGifts object on success.
+ *
+ * @method ServerResponse convertGiftToStars(array<string, mixed> $data) Converts a given regular gift to Telegram
+ * Stars for a business account. Returns True on success.
+ *
+ * @method ServerResponse upgradeGift(array<string, mixed> $data) Upgrades a given regular gift to a unique gift.
+ * Returns True on success.
+ *
+ * @method ServerResponse transferGift(array<string, mixed> $data) Transfers an owned unique gift to another user.
+ * Returns True on success.
+ *
+ * @method ServerResponse giftPremiumSubscription(array<string, mixed> $data) Gifts a Telegram Premium subscription
+ * to the given user. Returns True on success.
+ *
+ * @method ServerResponse getManagedBotToken(array<string, mixed> $data) Returns the token of the managed bot.
+ * Returns a String on success.
+ *
+ * @method ServerResponse replaceManagedBotToken(array<string, mixed> $data) Replaces the token of the managed bot.
+ * Returns a String on success.
+ *
+ * @method ServerResponse savePreparedKeyboardButton(array<string, mixed> $data) Stores a keyboard button that can
+ * be used by a user within a Mini App. Returns a PreparedKeyboardButton object on success.
+ *
  *
  */
 class Request extends Component

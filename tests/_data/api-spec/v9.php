@@ -42,7 +42,7 @@ $actions = array_merge($v8['actions'], [
 
 return [
     'version' => '9.0-9.6',
-    'completed' => false,
+    'completed' => true,
     'actions' => $actions,
     'entities' => [
         'onix\telegram\entities\business\BusinessConnection',

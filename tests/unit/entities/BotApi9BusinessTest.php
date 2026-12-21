@@ -114,4 +114,27 @@ class BotApi9BusinessTest extends Unit
         self::assertSame(10, $message->paidMessageStarCount);
         self::assertSame(10, $message->paidMessagePriceChanged->paidMessageStarCount);
     }
+
+    public function testGetBusinessConnectionResponse(): void
+    {
+        $this->setRequestAction('getBusinessConnection');
+
+        $payload = '{
+            "ok": true,
+            "result": {
+                "id": "conn-1",
+                "user": {"id": 42, "first_name": "Owner"},
+                "user_chat_id": 42,
+                "date": 1700000000,
+                "rights": {"can_reply": true},
+                "is_enabled": true
+            }
+        }';
+
+        $server = new ServerResponse(Json::decode($payload, true));
+        self::assertInstanceOf(BusinessConnection::class, $server->result);
+        /** @var BusinessConnection $connection */
+        $connection = $server->result;
+        self::assertSame('conn-1', $connection->id);
+    }
 }

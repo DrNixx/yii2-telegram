@@ -66,6 +66,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `removeUserVerification`, `removeChatVerification`; updated `ApiSpec` metadata and `ServerResponse` mapping.
 - **BC break (Bot API 8.2):** removed `hide_url` (`hideUrl`) from `InlineQueryResultArticle`.
 
+### Bot API 9.0–9.6
+
+- Business entities (`BusinessConnection`, `BusinessBotRights`, `BusinessMessagesDeleted`), `ChatFullInfo`
+  (`getChat` now returns `ChatFullInfo`), business methods.
+- Gifts: `UniqueGift*`, `AcceptedGiftTypes`, `GiftInfo`, `UniqueGiftInfo`, `OwnedGift*`, `GiftBackground`,
+  `UniqueGiftColors`, `getUserGifts`, `getChatGifts`.
+- Stories: `InputProfilePhoto*`, `InputStoryContent*`, `StoryArea*`, `LocationAddress`, `postStory`/`editStory`/
+  `deleteStory`/`repostStory`.
+- Checklists: `Checklist*`, `InputChecklist*`, `sendChecklist`, `editMessageChecklist`, `getMyStarBalance`.
+- Direct messages topics & suggested posts: `DirectMessagesTopic`, `SuggestedPost*`, `approveSuggestedPost`,
+  `declineSuggestedPost`, `ExternalReplyInfo`, `ReplyParameters`.
+- 9.3–9.5: `UserRating`, `VideoQuality`, `UserProfileAudios`, `ChatOwnerLeft/Changed`, profile/tag methods,
+  buttons `iconCustomEmojiId`/`style`.
+- 9.6: managed bots (`KeyboardButtonRequestManagedBot`, `ManagedBot*`, `PreparedKeyboardButton`, managed bot
+  methods), poll reform, `Update` business/managed updates and storage mappings.
+- **BC break (9.0):** `BusinessConnection.can_reply` replaced by `rights`; `ChatFullInfo` exposes
+  `accepted_gift_types` instead of `can_send_gift`.
+- **BC break (9.6):** `Poll.correct_option_id` replaced by `correct_option_ids` (and `sendPoll` parameter
+  `correct_option_ids`).
+
+
 ### Note
 
 Per-instance `Request` (plan 4.4) is not implemented — the shared `tgRequest` component is kept for BC.
