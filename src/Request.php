@@ -5,8 +5,10 @@ namespace onix\telegram;
 use CURLFile;
 use onix\telegram\entities\botCommandScope\BotCommandScope;
 use onix\telegram\entities\File;
+use onix\telegram\entities\inputMedia\InputEntity;
 use onix\telegram\entities\inputMedia\InputMedia;
 use onix\telegram\entities\Message;
+use onix\telegram\entities\Poll;
 use onix\telegram\entities\ServerResponse;
 use onix\telegram\entities\Update;
 use onix\telegram\exceptions\InvalidBotTokenException;
@@ -365,7 +367,7 @@ class Request extends BaseObject
      *
      * @link https://core.telegram.org/bots/api
      *
-     * @var array
+     * @var string[]
      */
     private array $_actions = [
         'getUpdates',
@@ -453,7 +455,7 @@ class Request extends BaseObject
      *
      * @see Request::addDummyParamIfNecessary()
      *
-     * @var array
+     * @var string[]
      */
     private array $_actions_need_dummy_param = [
         'deleteWebhook',
@@ -468,7 +470,7 @@ class Request extends BaseObject
      * This is basically the list of all fields that allow InputFile objects
      * for which input can be simplified by providing local path directly  as string.
      *
-     * @var array
+     * @var array<string, string[]>
      */
     private array $_input_file_fields = [
         'setWebhook' => ['certificate'],
@@ -529,9 +531,9 @@ class Request extends BaseObject
     /**
      * Generate general fake server response
      *
-     * @param array $data Data to add to fake response
+     * @param array<string, mixed> $data Data to add to fake response
      *
-     * @return array Fake response data
+     * @return array<string, mixed> Fake response data
      */
     public static function generateGeneralFakeServerResponse(array $data = []): array
     {
@@ -572,9 +574,9 @@ class Request extends BaseObject
      * If any item of the array is a resource, reformat it to a multipart request.
      * Else, just return the passed data as form params.
      *
-     * @param array $data
+     * @param array<string, mixed> $data
      *
-     * @return array
+     * @return array<int|string, mixed>
      */
     private function setUpRequestParams(array $data): array
     {
@@ -586,6 +588,7 @@ class Request extends BaseObject
                 // Magical media input helper.
                 $item = $this->mediaInputHelper($item, $has_resource, $multipart);
             } elseif (
+                $this->_current_action !== null &&
                 array_key_exists($this->_current_action, $this->_input_file_fields) &&
                 in_array($key, $this->_input_file_fields[$this->_current_action], true)
             ) {
@@ -641,7 +644,7 @@ class Request extends BaseObject
      *
      * @param mixed $item
      * @param bool $has_resource
-     * @param array $multipart
+     * @param array<int, array<string, mixed>> $multipart
      *
      * @return string
      */
@@ -673,7 +676,9 @@ class Request extends BaseObject
                     $multipart[] = ['name' => $unique_key, 'contents' => $media];
 
                     // We're literally overwriting the passed media type data!
-                    $media_item->$type = 'attach://' . $unique_key;
+                    if ($media_item instanceof InputEntity) {
+                        $media_item->setAttribute($type, 'attach://' . $unique_key);
+                    }
                 }
             }
         }
@@ -697,7 +702,7 @@ class Request extends BaseObject
      * Execute HTTP Request
      *
      * @param string $action Action to execute
-     * @param array $data Data to attach to the execution
+     * @param array<string, mixed> $data Data to attach to the execution
      *
      * @return mixed Result of the HTTP Request
      */
@@ -760,6 +765,9 @@ class Request extends BaseObject
 
         try {
             $fp = fopen($file_path, 'w+');
+            if ($fp === false) {
+                return false;
+            }
             $response = $this->_client->createRequest()
                 ->setMethod('GET')
                 ->setUrl("{$this->api_base_uri}/file/bot{$this->telegram->apiKey}/{$tg_file_path}")
@@ -781,7 +789,7 @@ class Request extends BaseObject
      * @todo Write debug entry on failure
      *
      * @param string $action
-     * @param array $data
+     * @param array<string, mixed> $data
      *
      * @return ServerResponse
      *
@@ -807,7 +815,7 @@ class Request extends BaseObject
         $raw_response = $this->execute($action, $data);
 
         if (null === $raw_response) {
-            Yii::debug($raw_response, 'telegram');
+            Yii::debug('Invalid response from Telegram API', 'telegram');
             throw new TelegramException('Telegram returned an invalid response!');
         }
 
@@ -819,13 +827,14 @@ class Request extends BaseObject
 
         // Special case for sent polls, which need to be saved specially.
         // @todo Take into account if DB gets extracted into separate module.
-        if (
-            $response->isOk() &&
-            ($message = $response->result) &&
-            ($message instanceof Message) &&
-            ($poll = $message->poll)
-        ) {
-            Storage::pollRequestInsert($poll);
+        if ($response->isOk()) {
+            $message = $response->result;
+            if ($message instanceof Message) {
+                $poll = $message->getAttribute('poll');
+                if ($poll instanceof Poll) {
+                    Storage::pollRequestInsert($poll);
+                }
+            }
         }
 
         // Reset current action after completion.
@@ -841,7 +850,7 @@ class Request extends BaseObject
      * because of some cURL version failed POST request without parameters.
      *
      * @param string $action
-     * @param array $data
+     * @param array<string, mixed> $data
      * @todo Would be nice to find a better solution for this!
      *
      */
@@ -849,14 +858,14 @@ class Request extends BaseObject
     {
         if (in_array($action, $this->_actions_need_dummy_param, true)) {
             // Can be anything, using a single letter to minimise request size.
-            $data = ['d'];
+            $data = ['d' => 'd'];
         }
     }
 
     /**
      * Make sure the data isn't empty, else throw an exception
      *
-     * @param array $data
+     * @param array<string, mixed> $data
      *
      * @throws TelegramException
      */
@@ -886,7 +895,7 @@ class Request extends BaseObject
      *
      * @link https://core.telegram.org/bots/api#sendmessage
      *
-     * @param array $data
+     * @param array<string, mixed> $data
      *
      * @return ServerResponse
      *
@@ -912,7 +921,7 @@ class Request extends BaseObject
      * Any called method should be relayed to the `send` method.
      *
      * @param string $name
-     * @param array  $params
+     * @param array<int, mixed> $params
      *
      * @return ServerResponse
      */
@@ -942,10 +951,10 @@ class Request extends BaseObject
      * Send message to all active chats
      *
      * @param string $callback_function
-     * @param array $data
-     * @param array $select_chats_params
+     * @param array<string, mixed> $data
+     * @param array<string, mixed> $select_chats_params
      *
-     * @return array
+     * @return ServerResponse[]
      *
      * @throws TelegramException
      */
@@ -961,7 +970,7 @@ class Request extends BaseObject
         $results = [];
         if (is_array($chats)) {
             foreach ($chats as $row) {
-                $data['chat_id'] = $row->id;
+                $data['chat_id'] = $row->_id;
                 $results[] = $this->send($callback_function, $data);
             }
         }
@@ -973,7 +982,7 @@ class Request extends BaseObject
      * Enable request limiter
      *
      * @param bool $enable
-     * @param array   $options
+     * @param array<string, mixed> $options
      *
      * @throws TelegramException
      */
@@ -985,11 +994,12 @@ class Request extends BaseObject
 
         $options = ArrayHelper::merge($options_default, $options);
 
-        if (!is_numeric($options['interval']) || $options['interval'] <= 0) {
+        $interval = $options['interval'];
+        if (!is_numeric($interval) || $interval <= 0) {
             throw new TelegramException('Interval must be a number and must be greater than zero!');
         }
 
-        $this->limiter_interval = $options['interval'];
+        $this->limiter_interval = (float) $interval;
         $this->limiter_enabled  = $enable;
     }
 
@@ -1000,7 +1010,7 @@ class Request extends BaseObject
      * @link https://core.telegram.org/bots/faq#my-bot-is-hitting-limits-how-do-i-avoid-this
      *
      * @param string $action
-     * @param array $data
+     * @param array<string, mixed> $data
      *
      * @throws TelegramException
      */
@@ -1091,7 +1101,7 @@ class Request extends BaseObject
      * @deprecated
      * @see Request::banChatMember()
      *
-     * @param array $data
+     * @param array<string, mixed> $data
      *
      * @return ServerResponse
      */
@@ -1105,7 +1115,7 @@ class Request extends BaseObject
      * that contains information about all chat administrators except other bots. If the chat is a group or a
      * supergroup and no administrators were appointed, only the creator will be returned.
      *
-     * @param array $data
+     * @param array<string, mixed> $data
      * @return ServerResponse
      *
      * @deprecated
