@@ -11,8 +11,8 @@ use onix\telegram\entities\reaction\ReactionType;
  * @property object $_id
  * @property int $chatId Chat which was boosted
  * @property int $messageId Unique identifier of the message inside the chat
- * @property int $userId Optional. The user that changed the reaction, if the user isn't anonymous
- * @property int $actorChatId Optional. The chat on behalf of which the reaction was changed, if the user is anonymous
+ * @property int|null $userId Optional. The user that changed the reaction, if the user isn't anonymous
+ * @property int|null $actorChatId Optional. The chat on behalf of which the reaction was changed, if the user is anonymous
  * @property UTCDateTime $date Date of the change in Unix time
  * @property ReactionType[] $oldReaction Previous list of reaction types that were set by the user
  * @property ReactionType[] $newReaction New list of reaction types that have been set by the user

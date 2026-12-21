@@ -132,7 +132,7 @@ class Storage
      */
     public static function entitiesArrayToJson(?array $entities, mixed $default = null): mixed
     {
-        if (($entities === null) && !is_array($entities)) {
+        if ($entities === null) {
             return $default;
         }
 
@@ -210,21 +210,8 @@ class Storage
     /**
      * Insert entry to telegram_update table
      *
-     * @param int $update_id
-     * @param int|null $chat_id
-     * @param int|null $message_id
-     * @param object|null $edited_message_id
-     * @param int|null $channel_post_id
-     * @param object|null $edited_channel_post_id
-     * @param string|null $inline_query_id
-     * @param string|null $chosen_inline_result_id
-     * @param string|null $callback_query_id
-     * @param string|null $shipping_query_id
-     * @param string|null $pre_checkout_query_id
-     * @param string|null $poll_id
-     * @param object|null $poll_answer_poll_id
-     * @param object|null $my_chat_member_updated_id
-     * @param object|null $chat_member_updated_id
+     * @param TelegramUpdateRepo $model
+     *
      * @return bool If the insert was successful
      *
      * @throws TelegramException
@@ -267,7 +254,7 @@ class Storage
         $repo->assign($entity);
         $repo->chatId = $entity->chat->id;
         $repo->userId = $entity->from->id;
-        $repo->date = self::getTimestamp($entity->date);
+        $repo->date = self::getTimestamp($entity->date) ?? new UTCDateTime();
 
         $result = $repo->save();
         if (!$result) {
@@ -302,7 +289,7 @@ class Storage
     }
 
     /**
-     * @param ChatBoostUpdated $entity
+     * @param ChatBoostRemoved $entity
      * @return object|null
      * @throws TelegramException
      */
@@ -314,7 +301,7 @@ class Storage
         $repo = new ChatBoostRemovedRepo();
         $repo->assign($entity);
         $repo->chatId = $entity->chat->id;
-        $repo->removeDate = self::getTimestamp($entity->removeDate);
+        $repo->removeDate = self::getTimestamp($entity->removeDate) ?? new UTCDateTime();
 
         $result = $repo->save();
         if (!$result) {
@@ -351,7 +338,7 @@ class Storage
         $repo->chatId = $chat->id;
         $repo->userId = $user?->id;
         $repo->actorChatId = $actorChat?->id;
-        $repo->date = self::getTimestamp($entity->date);
+        $repo->date = self::getTimestamp($entity->date) ?? new UTCDateTime();
 
         $result = $repo->save();
         if (!$result) {
@@ -362,7 +349,7 @@ class Storage
         return $repo->_id;
     }
 
-    private static function messageReactionCountUpdatedRequestInsert(MessageReactionCountUpdated $entity)
+    private static function messageReactionCountUpdatedRequestInsert(MessageReactionCountUpdated $entity): ?object
     {
         $chat = $entity->chat;
         self::chatInsert($chat);
@@ -370,7 +357,7 @@ class Storage
         $repo = new MessageReactionCountUpdatedRepo();
         $repo->assign($entity);
         $repo->chatId = $chat->id;
-        $repo->date = self::getTimestamp($entity->date);
+        $repo->date = self::getTimestamp($entity->date) ?? new UTCDateTime();
 
         $result = $repo->save();
         if (!$result) {
@@ -400,7 +387,7 @@ class Storage
         $repo->assign($entity);
         $repo->chatId = $entity->chat->id;
         $repo->userId = $entity->from->id;
-        $repo->date = self::getTimestamp($entity->date);
+        $repo->date = $entity->date;
 
         $result = $repo->save();
         if (!$result) {
@@ -460,7 +447,7 @@ class Storage
     /**
      * Select Groups, Supergroups, Channels and/or single user Chats (also by ID or text)
      *
-     * @param $select_chats_params
+     * @param array<string, mixed> $select_chats_params
      *
      * @return ChatRepo[]|bool
      */
