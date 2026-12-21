@@ -3,7 +3,10 @@
 namespace onix\telegram\commands;
 
 use onix\telegram\Conversation;
+use onix\telegram\entities\Chat;
+use onix\telegram\entities\Message;
 use onix\telegram\entities\ServerResponse;
+use onix\telegram\entities\User;
 use onix\telegram\exceptions\TelegramException;
 use yii\base\Exception as BaseException;
 use yii\base\InvalidConfigException;
@@ -51,14 +54,14 @@ abstract class SystemCommand extends Command
      */
     protected function executeActiveConversation()
     {
-        $message = $this->message;
-        if ($message === null) {
+        $message = $this->__get('message');
+        if (!$message instanceof Message) {
             return null;
         }
 
-        $user = $message->from;
-        $chat = $message->chat;
-        if ($user === null || $chat === null) {
+        $user = $message->getAttribute('from');
+        $chat = $message->getAttribute('chat');
+        if (!$user instanceof User || !$chat instanceof Chat) {
             return null;
         }
 
@@ -84,30 +87,30 @@ abstract class SystemCommand extends Command
      */
     protected function executeDeprecatedSystemCommand()
     {
-        $message = $this->message;
-        if ($message === null) {
+        $message = $this->__get('message');
+        if (!$message instanceof Message) {
             return null;
         }
 
         // List of service messages previously handled internally.
-        $service_message_getters = [
-            'newchatmembers' => 'getNewChatMembers',
-            'leftchatmember' => 'getLeftChatMember',
-            'newchattitle' => 'getNewChatTitle',
-            'newchatphoto' => 'getNewChatPhoto',
-            'deletechatphoto' => 'getDeleteChatPhoto',
-            'groupchatcreated' => 'getGroupChatCreated',
-            'supergroupchatcreated' => 'getSupergroupChatCreated',
-            'channelchatcreated' => 'getChannelChatCreated',
-            'migratefromchatid' => 'getMigrateFromChatId',
-            'migratetochatid' => 'getMigrateToChatId',
-            'pinnedmessage' => 'getPinnedMessage',
-            'successfulpayment' => 'getSuccessfulPayment',
+        $service_message_attributes = [
+            'newchatmembers' => 'newChatMembers',
+            'leftchatmember' => 'leftChatMember',
+            'newchattitle' => 'newChatTitle',
+            'newchatphoto' => 'newChatPhoto',
+            'deletechatphoto' => 'deleteChatPhoto',
+            'groupchatcreated' => 'groupChatCreated',
+            'supergroupchatcreated' => 'supergroupChatCreated',
+            'channelchatcreated' => 'channelChatCreated',
+            'migratefromchatid' => 'migrateFromChatId',
+            'migratetochatid' => 'migrateToChatId',
+            'pinnedmessage' => 'pinnedMessage',
+            'successfulpayment' => 'successfulPayment',
         ];
 
-        foreach ($service_message_getters as $command => $service_message_getter) {
+        foreach ($service_message_attributes as $command => $attribute) {
             // Let's check if this message is a service message.
-            if ($message->$service_message_getter() === null) {
+            if ($message->getAttribute($attribute) === null) {
                 continue;
             }
 
