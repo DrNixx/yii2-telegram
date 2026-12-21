@@ -13,7 +13,6 @@ use onix\telegram\entities\Sticker;
 use onix\telegram\entities\StickerSet;
 use onix\telegram\entities\Update;
 use onix\telegram\entities\UserProfilePhotos;
-use onix\telegram\Request;
 use onix\telegram\Telegram;
 use Yii;
 use yii\helpers\Json;
@@ -272,10 +271,10 @@ JSON;
         self::assertInstanceOf(File::class, $server->result);
     }
 
-    public function testSetGeneralTestFakeResponse()
+    public function testServerResponseFromPayloads()
     {
         //setWebhook ok
-        $fake_response = Request::generateGeneralFakeServerResponse();
+        $fake_response = ['ok' => true, 'result' => true];
 
         $server = new ServerResponse($fake_response);
 
@@ -285,7 +284,20 @@ JSON;
         self::assertEquals('', $server->description);
 
         //sendMessage ok
-        $fake_response = Request::generateGeneralFakeServerResponse(['chat_id' => 123456789, 'text' => 'hello']);
+        $fake_response = [
+            'ok' => true,
+            'result' => [
+                'message_id' => '1234',
+                'date' => '1441378360',
+                'from' => [
+                    'id' => 123456789,
+                    'first_name' => 'botname',
+                    'username' => 'namebot',
+                ],
+                'chat' => ['id' => 123456789],
+                'text' => 'hello',
+            ],
+        ];
 
         $server = new ServerResponse($fake_response);
 

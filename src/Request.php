@@ -328,9 +328,11 @@ class Request extends BaseObject
     public string $api_base_uri = 'https://api.telegram.org';
 
     /**
-     * @var Client
+     * HTTP client instance.
+     *
+     * @var Client|null
      */
-    private Client $_client;
+    public ?Client $client = null;
 
     /**
      * Request limiter
@@ -492,9 +494,11 @@ class Request extends BaseObject
     public function init(): void
     {
         parent::init();
-        $this->_client = new Client([
-            'transport' => 'yii\httpclient\CurlTransport'
-        ]);
+        if ($this->client === null) {
+            $this->client = new Client([
+                'transport' => 'yii\httpclient\CurlTransport'
+            ]);
+        }
     }
 
     /**
@@ -526,46 +530,6 @@ class Request extends BaseObject
         Yii::info($input, 'telegram-update');
 
         return $input;
-    }
-
-    /**
-     * Generate general fake server response
-     *
-     * @param array<string, mixed> $data Data to add to fake response
-     *
-     * @return array<string, mixed> Fake response data
-     */
-    public static function generateGeneralFakeServerResponse(array $data = []): array
-    {
-        //PARAM BINDED IN PHPUNIT TEST FOR TestServerResponse.php
-        //Maybe this is not the best possible implementation
-
-        //No value set in $data ie testing setWebhook
-        //Provided $data['chat_id'] ie testing sendMessage
-
-        $fake_response = ['ok' => true]; // :)
-
-        if ($data === []) {
-            $fake_response['result'] = true;
-        }
-
-        //some data to let iniatilize the class method SendMessage
-        if (isset($data['chat_id'])) {
-            $data['message_id'] = '1234';
-            $data['date'] = '1441378360';
-            $data['from'] = [
-                'id' => 123456789,
-                'first_name' => 'botname',
-                'username' => 'namebot',
-            ];
-            $data['chat'] = ['id' => $data['chat_id']];
-
-            unset($data['chat_id']);
-
-            $fake_response['result'] = $data;
-        }
-
-        return $fake_response;
     }
 
     /**
@@ -711,8 +675,12 @@ class Request extends BaseObject
         $result = null;
         $request_params = $this->setUpRequestParams($data);
 
+        if ($this->client === null) {
+            throw new TelegramException('HTTP client is not initialized!');
+        }
+
         try {
-            $response = $this->_client->createRequest()
+            $response = $this->client->createRequest()
                 ->setFormat(Client::FORMAT_CURL)
                 ->setMethod('post')
                 ->setUrl("{$this->api_base_uri}/bot{$this->telegram->apiKey}/{$action}")
@@ -764,11 +732,14 @@ class Request extends BaseObject
         }
 
         try {
+            if ($this->client === null) {
+                return false;
+            }
             $fp = fopen($file_path, 'w+');
             if ($fp === false) {
                 return false;
             }
-            $response = $this->_client->createRequest()
+            $response = $this->client->createRequest()
                 ->setMethod('GET')
                 ->setUrl("{$this->api_base_uri}/file/bot{$this->telegram->apiKey}/{$tg_file_path}")
                 ->setOutputFile($fp)
@@ -785,7 +756,6 @@ class Request extends BaseObject
     /**
      * Send command
      *
-     * @todo Fake response doesn't need json encoding?
      * @todo Write debug entry on failure
      *
      * @param string $action
@@ -799,11 +769,6 @@ class Request extends BaseObject
     {
         $this->ensureValidAction($action);
         $this->addDummyParamIfNecessary($action, $data);
-
-        if (YII_ENV_TEST) {
-            $fake_response = self::generateGeneralFakeServerResponse($data);
-            return new ServerResponse($fake_response);
-        }
 
         self::ensureNonEmptyData($data);
 

@@ -53,6 +53,13 @@ return [
             ],
         ],
 
+        'tgRequest' => [
+            'class' => \onix\telegram\Request::class,
+            'client' => new \yii\httpclient\Client([
+                'transport' => new \onix\telegram\tests\support\FakeTransport(),
+            ]),
+        ],
+
         'telegram' => [
             'class' => 'onix\telegram\Telegram',
             'api_key' => '123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11',
