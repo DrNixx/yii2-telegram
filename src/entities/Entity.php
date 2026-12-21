@@ -18,18 +18,20 @@ use yii\helpers\Json;
  * @link https://core.telegram.org/bots/api#available-types
  *
  * @property-read Telegram $telegram
+ *
+ * @phpstan-consistent-constructor
  */
 abstract class Entity extends Model implements \JsonSerializable
 {
     /**
-     * @var array attribute values indexed by attribute names
+     * @var array<string, mixed> attribute values indexed by attribute names
      */
     private $_attributes = [];
 
     /**
      * Entity constructor.
      *
-     * @param array  $config
+     * @param array<string, mixed> $config
      */
     public function __construct($config)
     {
@@ -77,7 +79,7 @@ abstract class Entity extends Model implements \JsonSerializable
         $str[0] = strtolower($str[0]);
         return preg_replace_callback('/([A-Z])/', function ($c) {
             return '_' . strtolower($c[1]);
-        }, $str);
+        }, $str) ?? $str;
     }
 
     /**
@@ -96,7 +98,7 @@ abstract class Entity extends Model implements \JsonSerializable
 
         return preg_replace_callback('/_([a-z])/', function ($c) {
             return strtoupper($c[1]);
-        }, $str);
+        }, $str) ?? $str;
     }
 
     /**
@@ -145,6 +147,9 @@ abstract class Entity extends Model implements \JsonSerializable
 
                 if (is_array($class)) {
                     $class = reset($class);
+                    if ($class === false) {
+                        return [];
+                    }
                     $objects = [];
                     if (is_array($value)) {
                         foreach ($value as $param) {
@@ -199,7 +204,7 @@ abstract class Entity extends Model implements \JsonSerializable
     {
         try {
             return $this->__get($name) !== null;
-        } catch (\Throwable | \Exception) {
+        } catch (\Throwable) {
             return false;
         }
     }
@@ -252,6 +257,10 @@ abstract class Entity extends Model implements \JsonSerializable
         }
     }
 
+    /**
+     * @param mixed $value
+     * @return mixed
+     */
     public static function serializeValue($value)
     {
         if ($value instanceof Entity) {
@@ -302,7 +311,7 @@ abstract class Entity extends Model implements \JsonSerializable
     /**
      * Helper to set member variables
      *
-     * @param array $data
+     * @param array<string, mixed> $data
      */
     protected function assignMemberVariables(array $data): void
     {
@@ -314,7 +323,7 @@ abstract class Entity extends Model implements \JsonSerializable
     /**
      * Get the list of the properties that are themselves Entities
      *
-     * @return array
+     * @return array<string, string|string[]>
      */
     protected function subEntities(): array
     {
@@ -395,18 +404,20 @@ abstract class Entity extends Model implements \JsonSerializable
         );
     }
 
+    /**
+     * @param string $utf8emoji
+     * @return string
+     */
     public static function emoji($utf8emoji)
     {
         /** @noinspection RegExpRedundantEscape */
-        preg_replace_callback(
+        return preg_replace_callback(
             '@\\\x([0-9a-fA-F]{2})@x',
             function ($captures) {
-                return chr(hexdec($captures[1]));
+                return chr((int) hexdec($captures[1]));
             },
             $utf8emoji
-        );
-
-        return $utf8emoji;
+        ) ?? $utf8emoji;
     }
 
     /**
@@ -441,13 +452,18 @@ abstract class Entity extends Model implements \JsonSerializable
             }
         }
 
-        if ($escape_markdown) {
+        if ($escape_markdown && $name !== null) {
             $name = self::escapeMarkdown($name);
         }
 
         return ($is_username ? '@' : '') . $name;
     }
 
+    /**
+     * @param string[] $base
+     * @param string[] $excludes
+     * @return string[]
+     */
     public static function getScalarAttributes(array $base, array $excludes = []): array
     {
         $obj = new static([]);
