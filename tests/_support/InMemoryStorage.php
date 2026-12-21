@@ -18,6 +18,9 @@ class InMemoryStorage implements StorageInterface
 {
     public int $chatSearchCalls = 0;
 
+    /** @var \onix\telegram\entities\Poll[] */
+    public array $polls = [];
+
     /** @var array<int, TelegramUpdateRepo> */
     private array $_updates = [];
 
@@ -54,6 +57,8 @@ class InMemoryStorage implements StorageInterface
 
     public function pollRequestInsert(Poll $entity): bool
     {
+        $this->polls[] = $entity;
+
         return true;
     }
 

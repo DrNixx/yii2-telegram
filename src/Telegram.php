@@ -7,6 +7,8 @@ use onix\telegram\commands\CallbackQueryHandler;
 use onix\telegram\commands\Command;
 use onix\telegram\commands\system\CallbackqueryCommand;
 use onix\telegram\entities\Entity;
+use onix\telegram\entities\Message;
+use onix\telegram\entities\Poll;
 use onix\telegram\entities\ServerResponse;
 use onix\telegram\entities\Update;
 use onix\telegram\entities\User;
@@ -211,6 +213,8 @@ class Telegram extends Component
 
         $this->_requestInstance = $request;
         $this->_requestInstance->telegram = $this;
+        $this->_requestInstance->off(Request::EVENT_AFTER_SEND, [$this, 'handleAfterSend']);
+        $this->_requestInstance->on(Request::EVENT_AFTER_SEND, [$this, 'handleAfterSend']);
     }
 
     /**
@@ -219,6 +223,25 @@ class Telegram extends Component
     public function getRequest(): Request
     {
         return $this->_requestInstance;
+    }
+
+    /**
+     * Save sent poll from a successful server response.
+     */
+    public function handleAfterSend(AfterSendEvent $event): void
+    {
+        $response = $event->response;
+        if (!$response instanceof ServerResponse || !$response->isOk()) {
+            return;
+        }
+
+        $message = $response->result;
+        if ($message instanceof Message) {
+            $poll = $message->__get('poll');
+            if ($poll instanceof Poll) {
+                $this->getStorage()->pollRequestInsert($poll);
+            }
+        }
     }
 
     private function getCommandPath(string $namespace): string

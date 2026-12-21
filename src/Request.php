@@ -7,8 +7,6 @@ use onix\telegram\entities\botCommandScope\BotCommandScope;
 use onix\telegram\entities\File;
 use onix\telegram\entities\inputMedia\InputEntity;
 use onix\telegram\entities\inputMedia\InputMedia;
-use onix\telegram\entities\Message;
-use onix\telegram\entities\Poll;
 use onix\telegram\entities\ServerResponse;
 use onix\telegram\entities\Update;
 use onix\telegram\storage\DbStorage;
@@ -16,7 +14,7 @@ use onix\telegram\storage\StorageInterface;
 use onix\telegram\exceptions\InvalidBotTokenException;
 use onix\telegram\exceptions\TelegramException;
 use Yii;
-use yii\base\BaseObject;
+use yii\base\Component;
 use yii\base\Exception as BaseException;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Json;
@@ -320,8 +318,10 @@ use yii\httpclient\Client;
  *
  *
  */
-class Request extends BaseObject
+class Request extends Component
 {
+    public const EVENT_AFTER_SEND = 'afterSend';
+
     /**
      * URI of the Telegram API
      *
@@ -726,17 +726,9 @@ class Request extends BaseObject
                 throw new InvalidBotTokenException();
             }
 
-            // Special case for sent polls, which need to be saved specially.
-            // @todo Take into account if DB gets extracted into separate module.
-            if ($response->isOk()) {
-                $message = $response->result;
-                if ($message instanceof Message) {
-                    $poll = $message->__get('poll');
-                    if ($poll instanceof Poll) {
-                        $this->getStorage()->pollRequestInsert($poll);
-                    }
-                }
-            }
+            $event = new AfterSendEvent();
+            $event->response = $response;
+            $this->trigger(self::EVENT_AFTER_SEND, $event);
 
             return $response;
         } finally {
