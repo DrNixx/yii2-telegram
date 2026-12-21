@@ -36,6 +36,9 @@ use onix\telegram\entities\topics\ForumTopicEdited;
 use onix\telegram\entities\topics\ForumTopicReopened;
 use onix\telegram\entities\topics\GeneralForumTopicHidden;
 use onix\telegram\entities\topics\GeneralForumTopicUnhidden;
+use onix\telegram\entities\community\CommunityChatAdded;
+use onix\telegram\entities\community\CommunityChatJoined;
+use onix\telegram\entities\community\CommunityChatRemoved;
 use onix\telegram\entities\managedBot\ManagedBotCreated;
 use onix\telegram\entities\rich\RichMessage;
 
@@ -215,6 +218,13 @@ use onix\telegram\entities\rich\RichMessage;
  * @property-read PollOptionDeleted $pollOptionDeleted Optional. Service message: an option was deleted from a poll
  * @property-read int $replyToPollOptionId Optional. Identifier of the poll option to which the message is a reply
  * @property-read ManagedBotCreated $managedBotCreated Optional. Service message: a bot was created by the user
+ * @property-read User $receiverUser Optional. The user who will receive the ephemeral message
+ * @property-read string $ephemeralMessageId Optional. Identifier of the ephemeral message
+ * @property-read CommunityChatAdded $communityChatAdded Optional. Service message: a chat was added to a community
+ * @property-read CommunityChatRemoved $communityChatRemoved Optional. Service message: a chat was removed from
+ * a community
+ * @property-read CommunityChatJoined $communityChatJoined Optional. Service message: a chat was joined from
+ * a community
 
  * @property-read InlineKeyboard $replyMarkup Optional. Inline keyboard attached to the message. login_url buttons are
  * represented as ordinary url buttons.
@@ -347,7 +357,12 @@ class Message extends Entity
             'editedMessageId',
             'guestBotCallerUser',
             'guestBotCallerChat',
-            'guestQueryId'
+            'guestQueryId',
+            'receiverUser',
+            'ephemeralMessageId',
+            'communityChatAdded',
+            'communityChatRemoved',
+            'communityChatJoined'
         ];
     }
 
@@ -437,6 +452,10 @@ class Message extends Entity
             'managedBotCreated' => ManagedBotCreated::class,
             'guestBotCallerUser' => User::class,
             'guestBotCallerChat' => Chat::class,
+            'receiverUser' => User::class,
+            'communityChatAdded' => CommunityChatAdded::class,
+            'communityChatRemoved' => CommunityChatRemoved::class,
+            'communityChatJoined' => CommunityChatJoined::class,
         ];
     }
 

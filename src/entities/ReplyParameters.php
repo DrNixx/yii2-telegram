@@ -19,6 +19,7 @@ namespace onix\telegram\entities;
  * units
  * @property-read int|null $checklistTaskId Optional. Identifier of the specific checklist task to be replied to
  * @property-read int|null $pollOptionId Optional. Identifier of the poll option to be replied to
+ * @property-read string|null $ephemeralMessageId Optional. Identifier of the ephemeral message to be replied to
  */
 class ReplyParameters extends Entity
 {
@@ -34,6 +35,7 @@ class ReplyParameters extends Entity
             'quotePosition',
             'checklistTaskId',
             'pollOptionId',
+            'ephemeralMessageId',
         ];
     }
 

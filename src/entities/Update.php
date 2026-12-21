@@ -85,6 +85,8 @@ use onix\telegram\entities\reaction\MessageReactionUpdated;
  * token or owner of a managed bot was changed
  *
  * @property-read SentGuestMessage|null $guestMessage Optional. A guest message was sent by the bot
+ *
+ * @property-read BotSubscriptionUpdated|null $subscription Optional. The bot's subscription was updated
  */
 class Update extends Entity
 {
@@ -119,6 +121,7 @@ class Update extends Entity
             'deletedBusinessMessages',
             'managedBot',
             'guestMessage',
+            'subscription',
         ];
     }
 
@@ -152,6 +155,7 @@ class Update extends Entity
             'deletedBusinessMessages' => BusinessMessagesDeleted::class,
             'managedBot' => ManagedBotUpdated::class,
             'guestMessage' => SentGuestMessage::class,
+            'subscription' => BotSubscriptionUpdated::class,
         ];
     }
 

@@ -494,6 +494,21 @@ use yii\httpclient\Client;
  *
  * @method ServerResponse sendChatJoinRequestWebApp(array<string, mixed> $data) Use this method to send a Web App
  * to a user who sent a join request. Returns True on success.
+ *
+ * @method ServerResponse editEphemeralMessageText(array<string, mixed> $data) Use this method to edit an ephemeral
+ * text message. On success, the edited Message is returned.
+ *
+ * @method ServerResponse editEphemeralMessageMedia(array<string, mixed> $data) Use this method to edit an ephemeral
+ * media message. On success, the edited Message is returned.
+ *
+ * @method ServerResponse editEphemeralMessageCaption(array<string, mixed> $data) Use this method to edit an ephemeral
+ * message caption. On success, the edited Message is returned.
+ *
+ * @method ServerResponse editEphemeralMessageReplyMarkup(array<string, mixed> $data) Use this method to edit an
+ * ephemeral message reply markup. On success, the edited Message is returned.
+ *
+ * @method ServerResponse deleteEphemeralMessage(array<string, mixed> $data) Use this method to delete an ephemeral
+ * message. Returns True on success.
  */
 class Request extends Component
 {

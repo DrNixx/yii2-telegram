@@ -2,6 +2,7 @@
 
 namespace onix\telegram\entities;
 
+use onix\telegram\entities\community\Community;
 use onix\telegram\entities\gifts\AcceptedGiftTypes;
 use onix\telegram\entities\gifts\UniqueGiftColors;
 use yii\helpers\ArrayHelper;
@@ -25,6 +26,8 @@ use yii\helpers\ArrayHelper;
  * @property-read UniqueGiftColors $uniqueGiftColors Optional. Colors of the unique gift
  *
  * @property-read User $guardBot Optional. Information about the guard bot for the chat
+ *
+ * @property-read Community $community Optional. Information about the community the chat belongs to
  */
 class ChatFullInfo extends Chat
 {
@@ -45,6 +48,7 @@ class ChatFullInfo extends Chat
             'paidMessageStarCount',
             'uniqueGiftColors',
             'guardBot',
+            'community',
         ]);
     }
 
@@ -58,6 +62,7 @@ class ChatFullInfo extends Chat
             'rating' => UserRating::class,
             'uniqueGiftColors' => UniqueGiftColors::class,
             'guardBot' => User::class,
+            'community' => Community::class,
         ]);
     }
 }

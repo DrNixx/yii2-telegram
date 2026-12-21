@@ -145,6 +145,11 @@ final class ApiSpec
         'sendRichMessageDraft',
         'answerChatJoinRequestQuery',
         'sendChatJoinRequestWebApp',
+        'editEphemeralMessageText',
+        'editEphemeralMessageMedia',
+        'editEphemeralMessageCaption',
+        'editEphemeralMessageReplyMarkup',
+        'deleteEphemeralMessage',
     ];
 
     /** @var string[] */
@@ -229,6 +234,10 @@ final class ApiSpec
         'sendRichMessage',
         'sendRichMessageDraft',
         'sendChatJoinRequestWebApp',
+        'editEphemeralMessageText',
+        'editEphemeralMessageMedia',
+        'editEphemeralMessageCaption',
+        'editEphemeralMessageReplyMarkup',
     ];
 
     /**
