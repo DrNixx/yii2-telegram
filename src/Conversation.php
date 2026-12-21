@@ -64,7 +64,7 @@ class Conversation extends BaseObject
     /**
      * Conversation contructor to initialize a new conversation
      *
-     * @param array $config
+     * @param array<string, mixed> $config
      */
     public function __construct($config = [])
     {
@@ -188,14 +188,14 @@ class Conversation extends BaseObject
      */
     protected function updateStatus(string $status): bool
     {
-        if ($this->exists()) {
+        if ($this->conversation !== null) {
             $this->conversation->status = $status;
 
             if ($this->conversation->save()) {
                 return true;
-            } else {
-                \Yii::warning(['Update conversation error', $this->conversation->errors], 'telegram');
             }
+
+            \Yii::warning(['Update conversation error', $this->conversation->errors], 'telegram');
         }
 
         return false;
@@ -208,13 +208,13 @@ class Conversation extends BaseObject
      */
     public function update(): bool
     {
-        if ($this->exists()) {
+        if ($this->conversation !== null) {
             $this->conversation->notes = Json::encode($this->notes, JSON_UNESCAPED_UNICODE);
             if ($this->conversation->save()) {
                 return true;
-            } else {
-                \Yii::warning(['Update conversation error', $this->conversation->errors], 'telegram');
             }
+
+            \Yii::warning(['Update conversation error', $this->conversation->errors], 'telegram');
         }
 
         return false;
