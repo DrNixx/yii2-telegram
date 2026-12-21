@@ -4,6 +4,7 @@ namespace onix\telegram\entities;
 
 use onix\telegram\entities\chatBoost\ChatBoostRemoved;
 use onix\telegram\entities\chatBoost\ChatBoostUpdated;
+use onix\telegram\entities\managedBot\ManagedBotUpdated;
 use onix\telegram\entities\payments\PreCheckoutQuery;
 use onix\telegram\entities\payments\ShippingQuery;
 use onix\telegram\entities\reaction\MessageReactionCountUpdated;
@@ -69,6 +70,9 @@ use onix\telegram\entities\reaction\MessageReactionUpdated;
  *
  * @property-read ChatBoostRemoved|null $removedChatBoost Optional. A boost was removed from a chat. The bot must be
  * an administrator in the chat to receive these updates.
+ *
+ * @property-read ManagedBotUpdated|null $managedBot Optional. A new bot was created to be managed by the bot, or the
+ * token or owner of a managed bot was changed
  */
 class Update extends Entity
 {
@@ -97,6 +101,7 @@ class Update extends Entity
             'chatJoinRequest',
             'chatBoost',
             'removedChatBoost',
+            'managedBot',
         ];
     }
 
@@ -124,6 +129,7 @@ class Update extends Entity
             'chatJoinRequest' => ChatJoinRequest::class,
             'chatBoost' => ChatBoostUpdated::class,
             'removedChatBoost' => ChatBoostRemoved::class,
+            'managedBot' => ManagedBotUpdated::class,
         ];
     }
 
@@ -147,14 +153,14 @@ class Update extends Entity
     /**
      * Get update content
      *
-     * @return CallbackQuery|Message|InlineQuery|ChosenInlineResult|null
+     * @return object|null
      */
-    public function getUpdateContent(): CallbackQuery|Message|InlineQuery|ChosenInlineResult|null
+    public function getUpdateContent(): ?object
     {
         if ($update_type = $this->getUpdateType()) {
             // Instead of just getting the property as an array,
             // use the __call method to get the correct Entity object.
-            $method = 'get' . str_replace('_', '', ucwords($update_type, '_'));
+            $method = 'get' . ucfirst($update_type);
             return $this->$method();
         }
 

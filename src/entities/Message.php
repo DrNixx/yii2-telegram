@@ -36,6 +36,7 @@ use onix\telegram\entities\topics\ForumTopicEdited;
 use onix\telegram\entities\topics\ForumTopicReopened;
 use onix\telegram\entities\topics\GeneralForumTopicHidden;
 use onix\telegram\entities\topics\GeneralForumTopicUnhidden;
+use onix\telegram\entities\managedBot\ManagedBotCreated;
 
 /**
  * Class Message
@@ -209,6 +210,7 @@ use onix\telegram\entities\topics\GeneralForumTopicUnhidden;
  * @property-read PollOptionAdded $pollOptionAdded Optional. Service message: an option was added to a poll
  * @property-read PollOptionDeleted $pollOptionDeleted Optional. Service message: an option was deleted from a poll
  * @property-read int $replyToPollOptionId Optional. Identifier of the poll option to which the message is a reply
+ * @property-read ManagedBotCreated $managedBotCreated Optional. Service message: a bot was created by the user
 
  * @property-read InlineKeyboard $replyMarkup Optional. Inline keyboard attached to the message. login_url buttons are
  * represented as ordinary url buttons.
@@ -332,6 +334,7 @@ class Message extends Entity
             'pollOptionDeleted',
             'replyToPollOptionId',
             'replyMarkup',
+            'managedBotCreated',
             'editedMessageId'
         ];
     }
@@ -417,6 +420,7 @@ class Message extends Entity
             'pollOptionAdded' => PollOptionAdded::class,
             'pollOptionDeleted' => PollOptionDeleted::class,
             'replyMarkup' => InlineKeyboard::class,
+            'managedBotCreated' => ManagedBotCreated::class,
         ];
     }
 

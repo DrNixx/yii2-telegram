@@ -3,6 +3,7 @@
 namespace onix\telegram\entities;
 
 use Yii;
+use onix\telegram\entities\managedBot\KeyboardButtonRequestManagedBot;
 
 /**
  * Class KeyboardButton
@@ -28,6 +29,9 @@ use Yii;
  * @property string $iconCustomEmojiId Optional. Unique identifier of the custom emoji shown before the button text
  * @property string $style Optional. Style of the button, can be "danger", "success", "primary"
 
+ * @property KeyboardButtonRequestManagedBot $requestManagedBot Optional. If specified, the user will be asked to
+ * create and share a bot that will be managed by the current bot. Available in private chats only
+ *
  * @property WebAppInfo $webApp Optional. If specified, the described Web App will be launched when the
  * button is pressed. The Web App will be able to send a “web_app_data” service message. Available in private chats only.
  */
@@ -38,12 +42,13 @@ class KeyboardButton extends Entity
      */
     public function attributes(): array
     {
-        return ['text', 'requestContact', 'requestLocation', 'requestPoll', 'webApp', 'iconCustomEmojiId', 'style'];
+        return ['text', 'requestContact', 'requestLocation', 'requestPoll', 'requestManagedBot', 'webApp', 'iconCustomEmojiId', 'style'];
     }
 
     public function subEntities(): array
     {
         return [
+            'requestManagedBot' => KeyboardButtonRequestManagedBot::class,
             'webApp' => WebAppInfo::class,
         ];
     }
