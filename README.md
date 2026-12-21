@@ -2,19 +2,19 @@ Telegram Extension for Yii 2
 ============================
 The Telegram integration for the Yii framework
 
-Установка
----------
+Installation
+------------
 
 ```bash
 composer require drnixx/yii2-telegram
 ```
 
-Требования: PHP >= 8.2, Yii2 ~2.0, yii2-mongodb ~3.0, yii2-httpclient ~2.0, ext-json, ext-curl, ext-mongodb.
+Requirements: PHP >= 8.2, Yii2 ~2.0, yii2-mongodb ~3.0, yii2-httpclient ~2.0, ext-json, ext-curl, ext-mongodb.
 
-Конфигурация
-------------
+Configuration
+-------------
 
-Пример конфигурации приложения (`config/web.php` / `config/main.php`):
+Example application configuration (`config/web.php` / `config/main.php`):
 
 ```php
 'components' => [
@@ -27,23 +27,23 @@ composer require drnixx/yii2-telegram
     ],
     'tgRequest' => [
         'class' => \onix\telegram\Request::class,
-        // Можно передать настроенный экземпляр клиента (typed property, массив-конфиг не поддерживается):
+        // A configured client instance can be passed (typed property, array-config is not supported):
         // 'client' => new \yii\httpclient\Client(['transport' => 'yii\httpclient\CurlTransport']),
     ],
 ],
 ```
 
-Пояснения:
+Notes:
 
-- `Request::$client` — публичное свойство типа `?yii\httpclient\Client`. Если не задано, `Request::init()` создаёт клиент с `CurlTransport`. Заглушка транспорта (`FakeTransport`) используется только в тестах.
-- `Telegram::$storage` — `?onix\telegram\storage\StorageInterface`; если не задано, используется `onix\telegram\storage\DbStorage`. `Request::$storage` — аналогично (для лимитера и поиска чатов).
-- Компонент `tgRequest` остаётся общим (shared) для экземпляров `Telegram` — поведение сохранено для обратной совместимости; для мульти-ботов создавайте отдельные экземпляры `Telegram`/`Request` вручную (per-instance `Request` в этой версии не включён).
-- `Telegram::init()` проверяет, что `tgRequest` является экземпляром `onix\telegram\Request`, иначе бросает `yii\base\InvalidConfigException`.
+- `Request::$client` — public property of type `?yii\httpclient\Client`. If not set, `Request::init()` creates a client with `CurlTransport`. The transport stub (`FakeTransport`) is used only in tests.
+- `Telegram::$storage` — `?onix\telegram\storage\StorageInterface`; if not set, `onix\telegram\storage\DbStorage` is used. `Request::$storage` — similarly (for the limiter and chat search).
+- The `tgRequest` component remains shared across `Telegram` instances — behavior preserved for backward compatibility; for multi-bot setups, create separate `Telegram`/`Request` instances manually (per-instance `Request` is not enabled in this version).
+- `Telegram::init()` verifies that `tgRequest` is an instance of `onix\telegram\Request`, otherwise throws `yii\base\InvalidConfigException`.
 
-Вебхук / контроллер
-------------------
+Webhook / controller
+-------------------
 
-Пример (как в `src/controllers/TelegramController.php`):
+Example (as in `src/controllers/TelegramController.php`):
 
 ```php
 'controllerMap' => [
@@ -54,8 +54,8 @@ composer require drnixx/yii2-telegram
 ],
 ```
 
-Консольные команды
------------------
+Console commands
+----------------
 
 ```bash
 php yii telegram/webhook-info
@@ -64,33 +64,33 @@ php yii telegram/delete-webhook
 php yii telegram/get-updates
 ```
 
-Хранение
---------
+Storage
+-------
 
-MongoDB-модели в `src/models/`, репозитории в `src/storage/` (`StorageInterface`, `DbStorage`, `ConversationRepository`, `RequestLimiterRepository`, `PollRepository`, `ChatRepository`, `MessageRepository`, `UpdateRepository`). Статические методы `onix\telegram\Storage::*` сохранены как BC-фасад с `@deprecated` — для нового кода рекомендуется `StorageInterface`/`DbStorage`.
+MongoDB models in `src/models/`, repositories in `src/storage/` (`StorageInterface`, `DbStorage`, `ConversationRepository`, `RequestLimiterRepository`, `PollRepository`, `ChatRepository`, `MessageRepository`, `UpdateRepository`). The static methods `onix\telegram\Storage::*` are kept as a BC-facade with `@deprecated` — for new code, `StorageInterface`/`DbStorage` is recommended.
 
-Расширение и события
--------------------
+Extensions and events
+---------------------
 
-- `Request::EVENT_AFTER_SEND` (`onix\telegram\AfterSendEvent`, свойство `response: ?ServerResponse`) — вызывается после успешного ответа API; `Telegram` подписывается на него для сохранения опросов.
+- `Request::EVENT_AFTER_SEND` (`onix\telegram\AfterSendEvent`, property `response: ?ServerResponse`) — fired after a successful API response; `Telegram` subscribes to it to save polls.
 - `Telegram::setCommandConfig()`, `CommandRegistry`, `UpdateRouter`, `UpdateDeduplicator`, `UpdateService`, `AdminManager`, `WebhookManager`, `RequestLimiterGuard`, `ApiSpec`.
 
-Устаревшее / изменения BC
-------------------------
+Deprecated / BC changes
+-----------------------
 
-- `Telegram::addCommandsNamepaces()` — `@deprecated`, использовать `addCommandsNamespaces()`.
-- `Request::kickChatMember()` / `getChatMembersCount()` — `@deprecated` (см. `banChatMember` / `getChatMemberCount`).
-- `CleanupCommand` (/cleanup) больше не выполняет SQL-очистку (SQL-хранилище удалено); команда оставлена для BC и сообщает, что очистка для MongoDB не поддерживается.
-- `Request::downloadFile()` отклоняет небезопасные пути (`..`, абсолютные пути, пустые сегменты) исключением `TelegramException`.
-- `Request::execute()` при ошибке логирует причину и возвращает `null` (в `send()` это превращается в `TelegramException` с причиной).
+- `Telegram::addCommandsNamepaces()` — `@deprecated`, use `addCommandsNamespaces()`.
+- `Request::kickChatMember()` / `getChatMembersCount()` — `@deprecated` (see `banChatMember` / `getChatMemberCount`).
+- `CleanupCommand` (/cleanup) no longer performs SQL cleanup (SQL storage has been removed); the command is kept for BC and reports that cleanup is not supported for MongoDB.
+- `Request::downloadFile()` rejects unsafe paths (`..`, absolute paths, empty segments) with a `TelegramException`.
+- `Request::execute()` logs the cause on error and returns `null` (in `send()` this becomes a `TelegramException` with the cause).
 
-Тестирование и проверки
-----------------------
+Testing and checks
+------------------
 
 ```bash
-php vendor/bin/codecept run unit   # требует доступную MongoDB (см. config/test.php)
+php vendor/bin/codecept run unit   # requires an available MongoDB (see config/test.php)
 php vendor/bin/phpcs --standard=phpcs.xml.dist src config tests
 php vendor/bin/phpstan analyse --memory-limit=1G
 ```
 
-Часть unit-тестов использует MongoDB-фикстуры, а новые сервисы покрыты тестами без БД (`InMemoryStorage`, `FakeTransport`).
+Part of the unit tests use MongoDB fixtures, while the new services are covered by tests without a DB (`InMemoryStorage`, `FakeTransport`).

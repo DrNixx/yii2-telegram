@@ -8,47 +8,47 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- `StorageInterface`, `DbStorage` и репозитории (`src/storage/`): `ConversationRepository`, `RequestLimiterRepository`, `PollRepository`, `ChatRepository`, `MessageRepository`, `UpdateRepository`.
+- `StorageInterface`, `DbStorage` and repositories (`src/storage/`): `ConversationRepository`, `RequestLimiterRepository`, `PollRepository`, `ChatRepository`, `MessageRepository`, `UpdateRepository`.
 - `UpdateRouter`, `UpdateDeduplicator`, `UpdateService`, `CommandRegistry`, `AdminManager`, `WebhookManager`, `RequestLimiterGuard`, `ApiSpec`.
-- `AfterSendEvent` и `Request::EVENT_AFTER_SEND`.
-- Инжектируемые `Request::$client` и `Telegram::$storage` / `Request::$storage`.
-- Тесты (`tests/unit/...`), `tests/_support/FakeTransport`, `InMemoryStorage`.
+- `AfterSendEvent` and `Request::EVENT_AFTER_SEND`.
+- Injectable `Request::$client` and `Telegram::$storage` / `Request::$storage`.
+- Tests (`tests/unit/...`), `tests/_support/FakeTransport`, `InMemoryStorage`.
 
 ### Changed
 
-- Типы и `::class` в `Telegram`.
-- Валидация `tgRequest` в `Telegram::init()`.
-- `setUpRequestParams(string $action, ...)` и сброс `_current_action` через `try/finally`.
-- `Request::execute()` логирование ошибок.
-- `Storage` стал `@deprecated`-фасадом.
-- Кэширование команд в `CommandRegistry`.
-- `ApiSpec` вместо дублирующих массивов в `Request`.
-- Сохранение poll перенесено из `Request::send()` в событие `afterSend`.
+- Types and `::class` in `Telegram`.
+- `tgRequest` validation in `Telegram::init()`.
+- `setUpRequestParams(string $action, ...)` and `_current_action` reset via `try/finally`.
+- `Request::execute()` error logging.
+- `Storage` is now a `@deprecated` facade.
+- Command caching in `CommandRegistry`.
+- `ApiSpec` instead of duplicated arrays in `Request`.
+- Poll saving moved from `Request::send()` to the `afterSend` event.
 
 ### Fixed
 
-- `Request::__call()` не типизирован (совместимость с `BaseObject::__call`).
-- `Request::downloadFile()` защита от path traversal.
-- `Request::sendToActiveChats()` использует `$row->_id`.
-- `Storage::chatSearch()` переписан под MongoDB без SQL JOIN.
-- Исправлены `if.alwaysTrue`/nullable-ошибки вставок в Storage.
-- `Typed` PHPDoc сущностей и моделей (PHPStan level 8 — 0 ошибок).
-- `CleanupCommand` заменён на заглушку.
-- `Keyboard`/`ServerResponse`/`Entity` исправления.
-- `ChatJoinRequest` дата и др.
+- `Request::__call()` is not typed (compatibility with `BaseObject::__call`).
+- `Request::downloadFile()` path traversal protection.
+- `Request::sendToActiveChats()` uses `$row->_id`.
+- `Storage::chatSearch()` rewritten for MongoDB without SQL JOIN.
+- Fixed `if.alwaysTrue`/nullable-error insert issues in Storage.
+- Typed PHPDoc for entities and models (PHPStan level 8 — 0 errors).
+- `CleanupCommand` replaced with a stub.
+- `Keyboard`/`ServerResponse`/`Entity` fixes.
+- `ChatJoinRequest` date and others.
 
 ### Deprecated
 
-- `Storage::*` статические методы.
+- `Storage::*` static methods.
 - `Telegram::addCommandsNamepaces()`.
 - `Request::kickChatMember()`, `Request::getChatMembersCount()`.
 
 ### Removed
 
-- `Request::generateGeneralFakeServerResponse()` и ветка `YII_ENV_TEST` в `Request::send()`.
-- SQL-логика `CleanupCommand`.
-- `Storage::$_actions` и дубли массивов (переехали в `ApiSpec`).
+- `Request::generateGeneralFakeServerResponse()` and the `YII_ENV_TEST` branch in `Request::send()`.
+- SQL logic in `CleanupCommand`.
+- `Storage::$_actions` and duplicated arrays (moved to `ApiSpec`).
 
 ### Note
 
-Per-instance `Request` (план 4.4) не реализован — сохранён общий компонент `tgRequest` для BC.
+Per-instance `Request` (plan 4.4) is not implemented — the shared `tgRequest` component is kept for BC.
