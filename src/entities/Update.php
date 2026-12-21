@@ -87,6 +87,7 @@ use onix\telegram\entities\reaction\MessageReactionUpdated;
  * @property-read SentGuestMessage|null $guestMessage Optional. A guest message was sent by the bot
  *
  * @property-read BotSubscriptionUpdated|null $subscription Optional. The bot's subscription was updated
+ * @property-read MessageGenerationStopped|null $stoppedMessageGeneration Optional. Message generation was stopped
  */
 class Update extends Entity
 {
@@ -122,6 +123,7 @@ class Update extends Entity
             'managedBot',
             'guestMessage',
             'subscription',
+            'stoppedMessageGeneration',
         ];
     }
 
@@ -156,6 +158,7 @@ class Update extends Entity
             'managedBot' => ManagedBotUpdated::class,
             'guestMessage' => SentGuestMessage::class,
             'subscription' => BotSubscriptionUpdated::class,
+            'stoppedMessageGeneration' => MessageGenerationStopped::class,
         ];
     }
 

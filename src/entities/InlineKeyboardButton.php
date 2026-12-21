@@ -36,6 +36,7 @@ use Yii;
  * @property bool $pay Optional. Specify True, to send a Pay button.
  * @property string $iconCustomEmojiId Optional. Unique identifier of the custom emoji shown before the button text
  * @property string $style Optional. Style of the button, can be "danger", "success", "primary"
+ * @property bool $disabled Optional. Pass True to disable the button
  */
 class InlineKeyboardButton extends KeyboardButton
 {
@@ -55,7 +56,8 @@ class InlineKeyboardButton extends KeyboardButton
             'callbackGame',
             'pay',
             'iconCustomEmojiId',
-            'style'
+            'style',
+            'disabled'
         ];
     }
 
@@ -126,6 +128,10 @@ class InlineKeyboardButton extends KeyboardButton
      */
     public function validateParams($attribute): void
     {
+        if (!empty($this->disabled)) {
+            return;
+        }
+
         $num_params = 0;
 
         foreach (self::$_uniqueParams as $param => $allowEmpty) {

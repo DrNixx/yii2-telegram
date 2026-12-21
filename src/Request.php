@@ -487,7 +487,8 @@ use yii\httpclient\Client;
  * On success, the sent Message is returned.
  *
  * @method ServerResponse sendRichMessageDraft(array<string, mixed> $data) Use this method to stream a partial
- * rich message while it is being generated. Returns True on success.
+ * rich message while it is being generated. Accepts ephemeral_message_parameters and can_stop.
+ * Returns True on success.
  *
  * @method ServerResponse answerChatJoinRequestQuery(array<string, mixed> $data) Use this method to answer a chat
  * join request query. Returns True on success.
@@ -496,19 +497,24 @@ use yii\httpclient\Client;
  * to a user who sent a join request. Returns True on success.
  *
  * @method ServerResponse editEphemeralMessageText(array<string, mixed> $data) Use this method to edit an ephemeral
- * text message. On success, the edited Message is returned.
+ * text message. Accepts ephemeral_message_parameters, keep_on_stop and replace_callback_query_message.
+ * On success, the edited Message is returned.
  *
  * @method ServerResponse editEphemeralMessageMedia(array<string, mixed> $data) Use this method to edit an ephemeral
- * media message. On success, the edited Message is returned.
+ * media message. Accepts ephemeral_message_parameters, keep_on_stop and replace_callback_query_message.
+ * On success, the edited Message is returned.
  *
  * @method ServerResponse editEphemeralMessageCaption(array<string, mixed> $data) Use this method to edit an ephemeral
- * message caption. On success, the edited Message is returned.
+ * message caption. Accepts ephemeral_message_parameters, keep_on_stop and replace_callback_query_message.
+ * On success, the edited Message is returned.
  *
  * @method ServerResponse editEphemeralMessageReplyMarkup(array<string, mixed> $data) Use this method to edit an
- * ephemeral message reply markup. On success, the edited Message is returned.
+ * ephemeral message reply markup. Accepts ephemeral_message_parameters, keep_on_stop and
+ * replace_callback_query_message. On success, the edited Message is returned.
  *
  * @method ServerResponse deleteEphemeralMessage(array<string, mixed> $data) Use this method to delete an ephemeral
- * message. Returns True on success.
+ * message. Accepts ephemeral_message_parameters, keep_on_stop and replace_callback_query_message.
+ * Returns True on success.
  */
 class Request extends Component
 {

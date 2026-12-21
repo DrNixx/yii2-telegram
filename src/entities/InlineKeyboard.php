@@ -8,6 +8,7 @@ namespace onix\telegram\entities;
  * @link https://core.telegram.org/bots/api#inlinekeyboardmarkup
  *
  * @property-read InlineKeyboardButton[][] $inlineKeyboard Array of button rows, each represented by an Array
+ * @property-read bool $forceReply Optional. Shows reply interface to the user
  */
 class InlineKeyboard extends Keyboard
 {
@@ -16,6 +17,6 @@ class InlineKeyboard extends Keyboard
      */
     public function attributes(): array
     {
-        return ['resizeKeyboard', 'oneTimeKeyboard', 'selective', 'keyboard', 'inlineKeyboard'];
+        return ['resizeKeyboard', 'oneTimeKeyboard', 'selective', 'keyboard', 'inlineKeyboard', 'forceReply'];
     }
 }
