@@ -262,7 +262,7 @@ class UpdateRepository
         $repo->assign($entity);
         $repo->chatId = $entity->chat->id;
         $repo->userId = $entity->from->id;
-        $repo->date = $entity->date;
+        $repo->date = self::getTimestamp($entity->date) ?? new UTCDateTime();
 
         $result = $repo->save();
         if (!$result) {

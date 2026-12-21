@@ -82,7 +82,7 @@ class InMemoryStorage implements StorageInterface
         return true;
     }
 
-    public function getTelegramRequestCount(?int $chat_id = null, ?string $inline_message_id = null): array
+    public function getTelegramRequestCount(int|string|null $chat_id = null, ?string $inline_message_id = null): array
     {
         if ($this->requestCountResponses !== []) {
             return array_shift($this->requestCountResponses);

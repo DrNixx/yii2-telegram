@@ -71,7 +71,7 @@ class DbStorage implements StorageInterface
         return $this->_requestLimiter->insertTelegramRequest($method, $data);
     }
 
-    public function getTelegramRequestCount(?int $chat_id = null, ?string $inline_message_id = null): array
+    public function getTelegramRequestCount(int|string|null $chat_id = null, ?string $inline_message_id = null): array
     {
         return $this->_requestLimiter->getTelegramRequestCount($chat_id, $inline_message_id);
     }

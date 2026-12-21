@@ -121,4 +121,21 @@ class MessageTest extends Unit
         $message = self::getFakeMessageObject(['text' => 'some text']);
         self::assertSame('text', $message->getType());
     }
+
+    public function testNonCommandMessagesDoNotTriggerDeprecations()
+    {
+        set_error_handler(static function (int $errno, string $errstr): never {
+            throw new \ErrorException($errstr, 0, $errno);
+        });
+
+        try {
+            foreach ([null, 'some text'] as $text) {
+                $message = self::getFakeMessageObject(['text' => $text]);
+                self::assertNull($message->getCommand());
+                self::assertNotSame('command', $message->getType());
+            }
+        } finally {
+            restore_error_handler();
+        }
+    }
 }

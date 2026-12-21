@@ -4,6 +4,7 @@ namespace onix\telegram\models;
 
 use onix\telegram\entities\ChatInviteLink;
 use onix\telegram\entities\ChatJoinRequest as ChatJoinRequestEntity;
+use MongoDB\BSON\UTCDateTime;
 
 /**
  * Represents Repo for onix\telegram\entities\ChatJoinRequest
@@ -18,7 +19,7 @@ use onix\telegram\entities\ChatJoinRequest as ChatJoinRequestEntity;
  * float type are safe for storing this identifier. The bot can use this identifier for 5 minutes to send messages
  * until the join request is processed, assuming no other administrator contacted the user.
  *
- * @property int $date Date the request was sent in Unix time
+ * @property UTCDateTime $date Date the request was sent
  * @property string $bio Optional. Bio of the user.
  * @property ChatInviteLink $inviteLink Optional. Chat invite link that was used by the user to send the join request
  */

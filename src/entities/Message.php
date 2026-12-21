@@ -163,8 +163,8 @@ use onix\telegram\entities\topics\GeneralForumTopicUnhidden;
  *
  * @property object $editedMessageId
  *
- * @property-read string $command
- * @property-read string $fullCommand
+ * @property-read string|null $command
+ * @property-read string|null $fullCommand
  * @property-read string $messageText
  */
 class Message extends Entity
@@ -349,7 +349,7 @@ class Message extends Entity
     public function getCommand(): ?string
     {
         $full_command = $this->fullCommand;
-        if (!str_starts_with($full_command, '/')) {
+        if ($full_command === null || !str_starts_with($full_command, '/')) {
             return null;
         }
         $full_command = substr($full_command, 1);
@@ -446,7 +446,7 @@ class Message extends Entity
             'reply_markup',
         ];
 
-        $is_command = strlen($this->command) > 0;
+        $is_command = (string) $this->getCommand() !== '';
         foreach ($types as $type) {
             if ($this->getAttribute($type) !== null) {
                 if ($is_command && $type === 'text') {

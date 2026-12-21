@@ -35,7 +35,7 @@ interface StorageInterface
     /**
      * @return array<string, int>
      */
-    public function getTelegramRequestCount(?int $chat_id = null, ?string $inline_message_id = null): array;
+    public function getTelegramRequestCount(int|string|null $chat_id = null, ?string $inline_message_id = null): array;
 
     public function entityToJson(?Entity $entity, mixed $default = null): mixed;
 

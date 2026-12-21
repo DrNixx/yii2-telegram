@@ -45,7 +45,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 
-- `Request::generateGeneralFakeServerResponse()` and the `YII_ENV_TEST` branch in `Request::send()`.
+- **BC break:** `Request::generateGeneralFakeServerResponse()` and the `YII_ENV_TEST` branch in `Request::send()`. Under `YII_ENV_TEST` requests are no longer faked — inject a fake transport via `Request::$client` (see `tests/_support/FakeTransport`) in application tests.
 - SQL logic in `CleanupCommand`.
 - `Storage::$_actions` and duplicated arrays (moved to `ApiSpec`).
 

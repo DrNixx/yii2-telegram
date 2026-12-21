@@ -58,7 +58,7 @@ class WhoisCommand extends AdminCommand
             $data['reply_to_message_id'] = $message->messageId;
         }
 
-        if ($command !== 'whois') {
+        if ($command !== null && $command !== 'whois') {
             $text = substr($command, 5);
 
             //We need that '-' now, bring it back

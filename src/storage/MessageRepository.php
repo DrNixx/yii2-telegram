@@ -325,7 +325,12 @@ class MessageRepository
             $chat_id = $message->chat->id;
             $message_id = $message->messageId;
 
-            $this->messageRequestInsert($message);
+            // Do not overwrite an already stored message with the callback's copy:
+            // edits are delivered (and stored) separately via edited_message updates.
+            $is_message = MessageRepo::find()->where(['chatId' => $chat_id, 'id' => $message_id])->exists();
+            if (!$is_message) {
+                $this->messageRequestInsert($message);
+            }
         }
 
         $repo->assign($entity);

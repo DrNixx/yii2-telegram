@@ -757,10 +757,11 @@ class Telegram extends Component
             $this->update = $newUpdate($command);
 
             $message = $this->update->message;
-            if ($message === null) {
+            $command_name = $message?->command;
+            if ($command_name === null) {
                 continue;
             }
-            $this->executeCommand($message->command);
+            $this->executeCommand($command_name);
         }
     }
 

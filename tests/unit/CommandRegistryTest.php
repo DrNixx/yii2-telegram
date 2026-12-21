@@ -6,6 +6,7 @@ namespace onix\telegram\tests\unit;
 
 use Codeception\Test\Unit;
 use onix\telegram\CommandRegistry;
+use onix\telegram\entities\Update;
 use onix\telegram\Telegram;
 
 class CommandRegistryTest extends Unit
@@ -81,5 +82,66 @@ class CommandRegistryTest extends Unit
             $tg->commandsNamespaces = $original;
             $registry->reset();
         }
+    }
+
+    public function testAdminCommandsAreFilteredPerUpdate(): void
+    {
+        $tg = new Telegram([
+            'api_key' => '123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11',
+            'bot_username' => 'testbot',
+        ]);
+        $tg->enableAdmin(42);
+        $registry = new CommandRegistry($tg);
+
+        $this->setCurrentUpdate($tg, $this->messageUpdate(1, 42));
+        $this->assertNotNull($registry->getCommandObject('sendtoall'), 'admin must see admin commands');
+
+        $this->setCurrentUpdate($tg, $this->messageUpdate(2, 7));
+        $this->assertNull($registry->getCommandObject('sendtoall'), 'non-admin must not get cached admin commands');
+        $this->assertArrayNotHasKey('sendtoall', $registry->getCommandsList());
+
+        $this->setCurrentUpdate($tg, $this->messageUpdate(3, 42));
+        $this->assertNotNull($registry->getCommandObject('sendtoall'), 'admin commands return for the next admin update');
+    }
+
+    public function testCommandObjectsAreBoundToCurrentUpdate(): void
+    {
+        $tg = new Telegram([
+            'api_key' => '123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11',
+            'bot_username' => 'testbot',
+        ]);
+        $registry = new CommandRegistry($tg);
+
+        $first = $this->messageUpdate(1, 7);
+        $this->setCurrentUpdate($tg, $first);
+        $command = $registry->getCommandObject('genericmessage');
+        $this->assertNotNull($command);
+        $this->assertSame($first, $command->getUpdate());
+
+        $second = $this->messageUpdate(2, 8);
+        $this->setCurrentUpdate($tg, $second);
+        $command = $registry->getCommandObject('genericmessage');
+        $this->assertNotNull($command);
+        $this->assertSame($second, $command->getUpdate());
+    }
+
+    private function messageUpdate(int $updateId, int $userId): Update
+    {
+        return new Update([
+            'update_id' => $updateId,
+            'message' => [
+                'message_id' => $updateId,
+                'from' => ['id' => $userId, 'first_name' => 'User'],
+                'date' => 1,
+                'chat' => ['id' => $userId, 'type' => 'private'],
+                'text' => '/sendtoall',
+            ],
+        ]);
+    }
+
+    private function setCurrentUpdate(Telegram $tg, Update $update): void
+    {
+        $property = new \ReflectionProperty(Telegram::class, 'update');
+        $property->setValue($tg, $update);
     }
 }

@@ -6,6 +6,7 @@ use onix\telegram\commands\AdminCommand;
 use onix\telegram\commands\CallbackQueryHandler;
 use onix\telegram\commands\Command;
 use onix\telegram\commands\system\CallbackqueryCommand;
+use onix\telegram\entities\Update;
 use yii\base\InvalidConfigException;
 
 /**
@@ -35,6 +36,12 @@ class CommandRegistry
     private array $_commandsConfig = [];
 
     private bool $_loaded = false;
+
+    /**
+     * Update the command objects were built for. Command objects (and the admin filter)
+     * depend on the current update, so they are rebuilt whenever it changes.
+     */
+    private ?Update $_loadedUpdate = null;
 
     public function __construct(Telegram $telegram)
     {
@@ -66,7 +73,7 @@ class CommandRegistry
      */
     public function getCommandsList(): array
     {
-        if (!$this->_loaded) {
+        if (!$this->isLoadedForCurrentUpdate()) {
             $this->loadCommands();
         }
 
@@ -75,11 +82,7 @@ class CommandRegistry
 
     public function getCommandObject(string $command): ?Command
     {
-        if (isset($this->_commands[$command])) {
-            return $this->_commands[$command];
-        }
-
-        if (!$this->_loaded) {
+        if (!$this->isLoadedForCurrentUpdate()) {
             $this->loadCommands();
         }
 
@@ -117,6 +120,11 @@ class CommandRegistry
         $this->_namespacesKey = null;
         $this->_commands = [];
         $this->_loaded = false;
+    }
+
+    private function isLoadedForCurrentUpdate(): bool
+    {
+        return $this->_loaded && $this->_loadedUpdate === $this->_telegram->getCurrentUpdate();
     }
 
     private function loadCommands(): void
@@ -168,10 +176,19 @@ class CommandRegistry
         }
 
         $this->_commands = [];
+        $update = $this->_telegram->getCurrentUpdate();
+        $isAdmin = null;
 
         foreach ($commandClasses as $commandName => $commandClass) {
+            if (is_subclass_of($commandClass, AdminCommand::class)) {
+                $isAdmin ??= $this->_telegram->isAdmin();
+                if (!$isAdmin) {
+                    continue;
+                }
+            }
+
             try {
-                $command = \Yii::createObject($commandClass, ['telegram' => $this->_telegram, 'update' => $this->_telegram->getCurrentUpdate()]);
+                $command = \Yii::createObject(['class' => $commandClass, 'telegram' => $this->_telegram, 'update' => $update]);
                 $this->_commands[$commandName] = $command;
                 \Yii::debug(['add command', $commandClass], 'telegram');
             } catch (InvalidConfigException) {
@@ -190,6 +207,7 @@ class CommandRegistry
         }
 
         $this->_loaded = true;
+        $this->_loadedUpdate = $update;
     }
 
     /**
@@ -201,10 +219,6 @@ class CommandRegistry
             $class = new \ReflectionClass($commandClass);
 
             if (!$class->isAbstract()) {
-                if ($class->isSubclassOf(AdminCommand::class)) {
-                    return $this->_telegram->isAdmin() ? $commandClass : null;
-                }
-
                 return $commandClass;
             }
         }

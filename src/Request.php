@@ -378,15 +378,23 @@ class Request extends Component
     }
 
     /**
-     * Get the storage implementation, creating the default one if needed.
+     * Get the storage implementation.
+     *
+     * Falls back to the storage of the bound Telegram component, so a storage configured
+     * on `telegram` is shared by the limiter and sendToActiveChats(); otherwise a default
+     * DbStorage is created.
      */
     public function getStorage(): StorageInterface
     {
-        if ($this->storage === null) {
-            $this->storage = new DbStorage();
+        if ($this->storage !== null) {
+            return $this->storage;
         }
 
-        return $this->storage;
+        if (isset($this->telegram)) {
+            return $this->telegram->getStorage();
+        }
+
+        return $this->storage = new DbStorage();
     }
 
     /**
@@ -656,9 +664,12 @@ class Request extends Component
 
         $base_dir = Yii::getAlias($this->telegram->downloadPath);
         $real_base = realpath($base_dir);
-        $file_path = $base_dir . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, $segments);
+        // Build the target from the canonical base dir (if it exists) so symlinks and
+        // mixed separators in downloadPath do not break the containment check below.
+        $base = $real_base !== false ? $real_base : rtrim($base_dir, '/\\');
+        $file_path = $base . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, $segments);
 
-        if ($real_base !== false && !str_starts_with($file_path, $real_base . DIRECTORY_SEPARATOR)) {
+        if (!str_starts_with($file_path, $base . DIRECTORY_SEPARATOR)) {
             throw new TelegramException('Invalid file path!');
         }
 

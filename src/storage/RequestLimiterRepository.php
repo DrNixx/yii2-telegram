@@ -42,13 +42,13 @@ class RequestLimiterRepository
     /**
      * Get Telegram API request count for current chat / message
      *
-     * @param int|null $chat_id
+     * @param int|string|null $chat_id Chat id or @channel username
      * @param string|null $inline_message_id
      *
      * @return array<string, int> Array containing TOTAL and CURRENT fields or false on invalid arguments
      * @throws MongoDbException
      */
-    public function getTelegramRequestCount(?int $chat_id = null, ?string $inline_message_id = null): array
+    public function getTelegramRequestCount(int|string|null $chat_id = null, ?string $inline_message_id = null): array
     {
         $date = new UTCDateTime();
         $date_minute = new UTCDateTime($date->toDateTime()->modify('-1 minute'));
