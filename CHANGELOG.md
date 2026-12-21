@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `AfterSendEvent` and `Request::EVENT_AFTER_SEND`.
 - Injectable `Request::$client` and `Telegram::$storage` / `Request::$storage`.
 - Tests (`tests/unit/...`), `tests/_support/FakeTransport`, `InMemoryStorage`.
+- Bot API compatibility matrix (`docs/bot-api-compatibility.md`) and version target snapshots (`tests/_data/api-spec/`, `ApiCompatibilityTest`).
 
 ### Changed
 

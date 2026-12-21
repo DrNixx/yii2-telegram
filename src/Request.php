@@ -40,6 +40,9 @@ use yii\httpclient\Client;
  * @method ServerResponse getMe() A simple method for testing your bot's auth token.
  * Requires no parameters. Returns basic information about the bot in form of a User object.
  *
+ * @method ServerResponse sendMessage(array<string, mixed> $data) Use this method to send text messages.
+ * On success, the sent Message is returned.
+ *
  * @method ServerResponse forwardMessage(array<string, mixed> $data) Use this method to forward messages of any kind.
  * On success, the sent Message is returned.
  *
