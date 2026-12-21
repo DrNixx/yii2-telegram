@@ -94,6 +94,8 @@ final class ApiSpec
         'setUserEmojiStatus',
         'savePreparedInlineMessage',
         'getAvailableGifts',
+        'getUserGifts',
+        'getChatGifts',
         'sendGift',
         'verifyUser',
         'verifyChat',

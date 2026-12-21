@@ -339,6 +339,12 @@ use yii\httpclient\Client;
  * @method ServerResponse getAvailableGifts(array<string, mixed> $data) Returns the list of gifts that can be sent
  * by the bot to users. Requires no parameters. Returns a Gifts object.
  *
+ * @method ServerResponse getUserGifts(array<string, mixed> $data) Use this method to get a list of gifts received
+ * and owned by a user. Returns an OwnedGifts object.
+ *
+ * @method ServerResponse getChatGifts(array<string, mixed> $data) Use this method to get a list of gifts received
+ * and owned by a chat. Returns an OwnedGifts object.
+ *
  * @method ServerResponse sendGift(array<string, mixed> $data) Sends a gift to the given user. The gift can't be
  * converted to Telegram Stars by the user. Returns True on success.
  *
