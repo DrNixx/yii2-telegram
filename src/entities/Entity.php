@@ -33,7 +33,7 @@ abstract class Entity extends Model implements \JsonSerializable
      *
      * @param array<string, mixed> $config
      */
-    public function __construct($config)
+    public function __construct(array $config)
     {
         parent::__construct($config);
     }
