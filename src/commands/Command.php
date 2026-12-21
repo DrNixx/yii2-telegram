@@ -222,7 +222,7 @@ abstract class Command extends BaseObject
                 return $this->request->emptyResponse();
             }
 
-            $user = $message->getAttribute('from');
+            $user = $message->__get('from');
             if ($user instanceof User) {
                 return $this->request->sendMessage([
                     'chat_id' => $user->id,
@@ -439,7 +439,7 @@ abstract class Command extends BaseObject
         }
 
         if ($message instanceof Message) {
-            $chat = $message->getAttribute('chat');
+            $chat = $message->__get('chat');
             if ($chat instanceof Chat && !$chat->isPrivateChat()) {
                 // Delete the falsely called command message.
                 $this->request->deleteMessage([
@@ -507,7 +507,7 @@ abstract class Command extends BaseObject
                 continue;
             }
 
-            $from = $message->getAttribute('from');
+            $from = $message->__get('from');
             if ($from instanceof User) {
                 return $this->request->sendMessage(ArrayHelper::merge([
                     'chat_id' => $from->id,

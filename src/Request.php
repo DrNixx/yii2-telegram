@@ -830,7 +830,7 @@ class Request extends BaseObject
         if ($response->isOk()) {
             $message = $response->result;
             if ($message instanceof Message) {
-                $poll = $message->getAttribute('poll');
+                $poll = $message->__get('poll');
                 if ($poll instanceof Poll) {
                     Storage::pollRequestInsert($poll);
                 }

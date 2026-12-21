@@ -59,8 +59,8 @@ abstract class SystemCommand extends Command
             return null;
         }
 
-        $user = $message->getAttribute('from');
-        $chat = $message->getAttribute('chat');
+        $user = $message->__get('from');
+        $chat = $message->__get('chat');
         if (!$user instanceof User || !$chat instanceof Chat) {
             return null;
         }

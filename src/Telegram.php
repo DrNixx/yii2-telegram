@@ -597,12 +597,12 @@ class Telegram extends Component
             ];
 
             foreach ($update_props as $prop) {
-                $object = $this->update->getAttribute($prop);
+                $object = $this->update->__get($prop);
                 if (!$object instanceof Entity) {
                     continue;
                 }
 
-                $from = $object->getAttribute('from');
+                $from = $object->__get('from');
                 if ($from instanceof User) {
                     $user_id = $from->id;
                     break;
