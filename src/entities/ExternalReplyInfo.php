@@ -34,6 +34,7 @@ use onix\telegram\entities\Story;
  * @property-read Sticker|null $sticker Optional. Message is a sticker
  * @property-read Story|null $story Optional. Message is a forwarded story
  * @property-read Video|null $video Optional. Message is a video
+ * @property-read LivePhoto|null $livePhoto Optional. Message is a live photo
  * @property-read VideoNote|null $videoNote Optional. Message is a video note
  * @property-read Voice|null $voice Optional. Message is a voice message
  * @property-read Game|null $game Optional. Message is a game
@@ -67,6 +68,7 @@ class ExternalReplyInfo extends Entity
             'sticker',
             'story',
             'video',
+            'livePhoto',
             'videoNote',
             'voice',
             'game',
@@ -95,6 +97,7 @@ class ExternalReplyInfo extends Entity
             'sticker' => Sticker::class,
             'story' => Story::class,
             'video' => Video::class,
+            'livePhoto' => LivePhoto::class,
             'videoNote' => VideoNote::class,
             'voice' => Voice::class,
             'game' => Game::class,

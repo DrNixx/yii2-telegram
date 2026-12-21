@@ -101,6 +101,7 @@ use onix\telegram\entities\managedBot\ManagedBotCreated;
  * @property-read Sticker $sticker Optional. Message is a sticker, information about the sticker
  * @property-read Story $story Optional. Message is a forwarded story
  * @property-read Video $video Optional. Message is a video, information about the video
+ * @property-read LivePhoto $livePhoto Optional. Message is a live photo, information about the photo and video
  * @property-read Voice $voice Optional. Message is a voice message, information about the file
  * @property-read VideoNote $videoNote Optional. Message is a video note message, information about the video
  * @property-read string $caption Optional. Caption for the document, photo or video, 0-200 characters
@@ -263,6 +264,7 @@ class Message extends Entity
             'sticker',
             'story',
             'video',
+            'livePhoto',
             'videoNote',
             'voice',
             'caption',
@@ -370,6 +372,7 @@ class Message extends Entity
             'sticker' => Sticker::class,
             'story' => Story::class,
             'video' => Video::class,
+            'livePhoto' => LivePhoto::class,
             'voice' => Voice::class,
             'videoNote' => VideoNote::class,
             'contact' => Contact::class,

@@ -15,6 +15,7 @@ class PaidMediaFactory extends \onix\telegram\entities\Factory
             'preview' => PaidMediaPreview::class,
             'photo' => PaidMediaPhoto::class,
             'video' => PaidMediaVideo::class,
+            'live_photo' => PaidMediaLivePhoto::class,
         ];
 
         if (!isset($type[$data['type'] ?? ''])) {

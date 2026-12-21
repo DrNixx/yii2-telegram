@@ -65,6 +65,9 @@ use yii\httpclient\Client;
  * support mp4 videos (other formats may be sent as Document). On success, the sent Message is returned.
  * Bots can currently send video files of up to 50 MB in size, this limit may be changed in the future.
  *
+ * @method ServerResponse sendLivePhoto(array<string, mixed> $data) Use this method to send live photos.
+ * On success, the sent Message is returned.
+ *
  * @method ServerResponse sendAnimation(array<string, mixed> $data) Use this method to send animation files
  * (GIF or H.264/MPEG-4 AVC video without sound). On success, the sent Message is returned. Bots can currently
  * send animation files of up to 50 MB in size, this limit may be changed in the future.
