@@ -2,6 +2,7 @@
 
 namespace onix\telegram\entities\gifts;
 
+use onix\telegram\entities\Chat;
 use onix\telegram\entities\Entity;
 use onix\telegram\entities\Sticker;
 
@@ -21,6 +22,7 @@ use onix\telegram\entities\Sticker;
  * @property-read bool $hasColors Optional. True, if the gift can be upgraded to a unique gift
  * @property-read int $totalCount Optional. The total number of gifts that can be sent
  * @property-read int $remainingCount Optional. The number of remaining gifts that can be sent
+ * @property-read Chat|null $publisherChat Optional. The chat that published the gift
  */
 class Gift extends Entity
 {
@@ -38,6 +40,7 @@ class Gift extends Entity
             'hasColors',
             'totalCount',
             'remainingCount',
+            'publisherChat',
         ];
     }
 
@@ -48,6 +51,7 @@ class Gift extends Entity
     {
         return [
             'sticker' => Sticker::class,
+            'publisherChat' => Chat::class,
         ];
     }
 }

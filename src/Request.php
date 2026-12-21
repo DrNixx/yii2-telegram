@@ -363,6 +363,12 @@ use yii\httpclient\Client;
  * @method ServerResponse getMyStarBalance(array<string, mixed> $data) A method to get the current Telegram Stars
  * balance of the bot. Returns a StarAmount object.
  *
+ * @method ServerResponse approveSuggestedPost(array<string, mixed> $data) Use this method to approve a suggested
+ * post in a direct messages chat. Returns True on success.
+ *
+ * @method ServerResponse declineSuggestedPost(array<string, mixed> $data) Use this method to decline a suggested
+ * post in a direct messages chat. Returns True on success.
+ *
  *
  */
 class Request extends Component

@@ -5,6 +5,13 @@ namespace onix\telegram\entities;
 use onix\telegram\entities\checklist\Checklist;
 use onix\telegram\entities\checklist\ChecklistTasksAdded;
 use onix\telegram\entities\checklist\ChecklistTasksDone;
+use onix\telegram\entities\directMessages\DirectMessagesTopic;
+use onix\telegram\entities\suggestedPost\SuggestedPostApprovalFailed;
+use onix\telegram\entities\suggestedPost\SuggestedPostApproved;
+use onix\telegram\entities\suggestedPost\SuggestedPostDeclined;
+use onix\telegram\entities\suggestedPost\SuggestedPostInfo;
+use onix\telegram\entities\suggestedPost\SuggestedPostPaid;
+use onix\telegram\entities\suggestedPost\SuggestedPostRefunded;
 use onix\telegram\entities\games\Game;
 use onix\telegram\entities\payments\DirectMessagePriceChanged;
 use onix\telegram\entities\giveaway\Giveaway;
@@ -178,6 +185,19 @@ use onix\telegram\entities\topics\GeneralForumTopicUnhidden;
  * @property-read VideoChatParticipantsInvited $videoChatParticipantsInvited Optional. Service message: new participants invited to a voice chat
  *
  * @property-read WebAppData $webAppData Optional. Service message: data sent by a Web App
+ * @property-read ExternalReplyInfo $externalReply Optional. Information about the message that this message is
+ * a reply to
+ * @property-read DirectMessagesTopic $directMessagesTopic Optional. Information about the direct messages chat
+ * topic of the message
+ * @property-read int $replyToChecklistTaskId Optional. Identifier of the checklist task to which the message is a reply
+ * @property-read SuggestedPostInfo $suggestedPostInfo Optional. Information about the suggested post
+ * @property-read SuggestedPostApproved $suggestedPostApproved Optional. Service message: a suggested post was approved
+ * @property-read SuggestedPostApprovalFailed $suggestedPostApprovalFailed Optional. Service message: a suggested post
+ * approval has failed
+ * @property-read SuggestedPostDeclined $suggestedPostDeclined Optional. Service message: a suggested post was declined
+ * @property-read SuggestedPostPaid $suggestedPostPaid Optional. Service message: a suggested post was paid
+ * @property-read SuggestedPostRefunded $suggestedPostRefunded Optional. Service message: a payment for a suggested
+ * post was refunded
  *
  * @property-read InlineKeyboard $replyMarkup Optional. Inline keyboard attached to the message. login_url buttons are
  * represented as ordinary url buttons.
@@ -284,6 +304,15 @@ class Message extends Entity
             'videoChatEnded',
             'videoChatParticipantsInvited',
             'webAppData',
+            'externalReply',
+            'directMessagesTopic',
+            'replyToChecklistTaskId',
+            'suggestedPostInfo',
+            'suggestedPostApproved',
+            'suggestedPostApprovalFailed',
+            'suggestedPostDeclined',
+            'suggestedPostPaid',
+            'suggestedPostRefunded',
             'replyMarkup',
             'editedMessageId'
         ];
@@ -355,6 +384,14 @@ class Message extends Entity
             'videoChatEnded' => VideoChatEnded::class,
             'videoChatParticipantsInvited' => VideoChatParticipantsInvited::class,
             'webAppData' => WebAppData::class,
+            'externalReply' => ExternalReplyInfo::class,
+            'directMessagesTopic' => DirectMessagesTopic::class,
+            'suggestedPostInfo' => SuggestedPostInfo::class,
+            'suggestedPostApproved' => SuggestedPostApproved::class,
+            'suggestedPostApprovalFailed' => SuggestedPostApprovalFailed::class,
+            'suggestedPostDeclined' => SuggestedPostDeclined::class,
+            'suggestedPostPaid' => SuggestedPostPaid::class,
+            'suggestedPostRefunded' => SuggestedPostRefunded::class,
             'messageAutoDeleteTimerChanged' => MessageAutoDeleteTimerChanged::class,
             'replyMarkup' => InlineKeyboard::class,
         ];

@@ -102,6 +102,8 @@ final class ApiSpec
         'sendChecklist',
         'editMessageChecklist',
         'getMyStarBalance',
+        'approveSuggestedPost',
+        'declineSuggestedPost',
     ];
 
     /** @var string[] */

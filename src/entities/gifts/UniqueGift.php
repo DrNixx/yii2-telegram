@@ -2,6 +2,7 @@
 
 namespace onix\telegram\entities\gifts;
 
+use onix\telegram\entities\Chat;
 use onix\telegram\entities\Entity;
 
 /**
@@ -16,12 +17,13 @@ use onix\telegram\entities\Entity;
  * @property-read UniqueGiftModel $model Model of the gift
  * @property-read UniqueGiftSymbol $symbol Symbol of the gift
  * @property-read UniqueGiftBackdrop $backdrop Backdrop of the gift
+ * @property-read Chat|null $publisherChat Optional. The chat that published the gift
  */
 class UniqueGift extends Entity
 {
     public function attributes(): array
     {
-        return ['giftId', 'baseName', 'name', 'number', 'model', 'symbol', 'backdrop'];
+        return ['giftId', 'baseName', 'name', 'number', 'model', 'symbol', 'backdrop', 'publisherChat'];
     }
 
     protected function subEntities(): array
@@ -30,6 +32,7 @@ class UniqueGift extends Entity
             'model' => UniqueGiftModel::class,
             'symbol' => UniqueGiftSymbol::class,
             'backdrop' => UniqueGiftBackdrop::class,
+            'publisherChat' => Chat::class,
         ];
     }
 }
