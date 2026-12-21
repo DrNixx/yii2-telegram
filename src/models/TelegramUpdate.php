@@ -15,7 +15,7 @@ use yii\helpers\ArrayHelper;
  * @property int|null $messageId New incoming message of any kind - text, photo, sticker, etc.
  * @property object|null $editedMessageId New version of a message that is known to the bot and was edited
  * @property int|null $channelPostId New incoming channel post of any kind - text, photo, sticker, etc.
- * @property int|null $editedChannelPostId New version of a channel post that is known to the bot and was edited
+ * @property object|null $editedChannelPostId New version of a channel post that is known to the bot and was edited
  * @property object|null $messageReactionId A reaction to a message was changed by a user.
  * The bot must be an administrator in the chat and must explicitly specify "message_reaction" in the list
  * of allowed_updates to receive these updates. The update isn't received for reactions set by bots.
@@ -25,17 +25,17 @@ use yii\helpers\ArrayHelper;
  * "message_reaction_count" in the list of allowed_updates to receive these updates. The updates are grouped
  * and can be sent with delay up to a few minutes.
  *
- * @property int|null $inlineQueryId New incoming inline query
+ * @property string|null $inlineQueryId New incoming inline query
  * @property string|null $chosenInlineResultId The result of an inline query that was chosen by a user and sent
  * to their chat partner
  *
  * @property string|null $callbackQueryId New incoming callback query
- * @property int|null $shippingQueryId New incoming shipping query. Only for invoices with flexible price
- * @property int|null $preCheckoutQueryId New incoming pre-checkout query. Contains full information about checkout
- * @property int|null $pollId New poll state. Bots receive only updates about polls,
+ * @property string|null $shippingQueryId New incoming shipping query. Only for invoices with flexible price
+ * @property string|null $preCheckoutQueryId New incoming pre-checkout query. Contains full information about checkout
+ * @property string|null $pollId New poll state. Bots receive only updates about polls,
  * which are sent or stopped by the bot
  *
- * @property int|null $pollAnswerId A user changed their answer in a non-anonymous poll. Bots receive
+ * @property object|null $pollAnswerId A user changed their answer in a non-anonymous poll. Bots receive
  * new votes only in polls that were sent by the bot itself.
  *
  * @property object|null $myChatMemberId The bot's chat member status was updated in a chat. For private chats,

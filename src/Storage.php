@@ -451,7 +451,7 @@ class Storage
      *
      * @return ChatRepo[]|bool
      */
-    public static function chatSearch($select_chats_params): array|bool
+    public static function chatSearch(array $select_chats_params): array|bool
     {
         // Set defaults for omitted values.
         $select = ArrayHelper::merge([
@@ -466,66 +466,57 @@ class Storage
             'language' => null,
         ], $select_chats_params);
 
-        if (!$select['groups'] && !$select['users'] && !$select['supergroups'] && !$select['channels']) {
-            return false;
-        }
-
-        $query = ChatRepo::find('chat');
-        if ($select['users']) {
-            $query->leftJoin(['user' => TelegramUserRepo::tableName()], 'user.id = chat.id');
-        }
-
-        $chat_or_user = [];
+        $chat_types = [];
 
         if ($select['groups']) {
-            $chat_or_user[] = ['chat.type' => 'group'];
+            $chat_types[] = 'group';
         }
 
         if ($select['supergroups']) {
-            $chat_or_user[] = ['chat.type' => 'supergroup'];
+            $chat_types[] = 'supergroup';
         }
 
         if ($select['channels']) {
-            $chat_or_user[] = ['chat.type' => 'channel'];
+            $chat_types[] = 'channel';
         }
 
         if ($select['users']) {
-            $chat_or_user[] = ['chat.type' => 'private'];
+            $chat_types[] = 'private';
         }
 
-        if (count($chat_or_user) > 0) {
-            if (count($chat_or_user) > 1) {
-                $query->andWhere(ArrayHelper::merge(['or'], $chat_or_user));
-            } else {
-                $query->andWhere($chat_or_user);
-            }
+        if ($chat_types === []) {
+            return false;
+        }
+
+        $query = ChatRepo::find();
+
+        if (count($chat_types) === 1) {
+            $query->andWhere(['type' => $chat_types[0]]);
+        } else {
+            $query->andWhere(['type' => $chat_types]);
         }
 
         if ($select['date_from'] !== null) {
-            $query->andWhere(['=>', 'chat.updated_at', $select['date_from']]);
+            $query->andWhere(['>=', 'updated_at', $select['date_from']]);
         }
 
         if ($select['date_to'] !== null) {
-            $query->andWhere(['<=>', 'chat.updated_at', $select['date_to']]);
+            $query->andWhere(['<=', 'updated_at', $select['date_to']]);
         }
 
         if ($select['chat_id'] !== null) {
-            $query->andWhere(['chat.id' => $select['chat_id']]);
+            $query->andWhere(['_id' => $select['chat_id']]);
         }
 
         if ($select['text'] !== null) {
-            $text_like = strtolower($select['text']);
+            $text = (string) $select['text'];
+            $conditions = [['like', 'title', $text]];
             if ($select['users']) {
-                $query->andWhere([
-                    'or',
-                    ['ilike', 'chat.title', $text_like],
-                    ['ilike', 'user.first_name', $text_like],
-                    ['ilike', 'user.last_name', $text_like],
-                    ['ilike', 'user.username', $text_like],
-                ]);
-            } else {
-                $query->andWhere(['ilike', 'chat.title', $text_like]);
+                $conditions[] = ['like', 'username', $text];
+                $conditions[] = ['like', 'firstName', $text];
+                $conditions[] = ['like', 'lastName', $text];
             }
+            $query->andWhere(array_merge(['or'], $conditions));
         }
 
         $result = [];
@@ -542,13 +533,13 @@ class Storage
      * Insert chat
      *
      * @param Chat $chat
-     * @param string|null $migrate_to_chat_id
+     * @param int|string|null $migrate_to_chat_id
      *
      * @return bool If the insert was successful
      *
      * @throws TelegramException
      */
-    public static function chatInsert(Chat $chat, ?string $migrate_to_chat_id = null): bool
+    public static function chatInsert(Chat $chat, int|string|null $migrate_to_chat_id = null): bool
     {
         $chat_id = $chat->id;
         $old_id = null;

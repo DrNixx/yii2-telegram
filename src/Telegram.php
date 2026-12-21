@@ -450,6 +450,9 @@ class Telegram extends Component
         $update_type = $this->update->getUpdateType();
         if ($update_type === 'message') {
             $message = $this->update->message;
+            if ($message === null) {
+                return $this->_requestInstance->emptyResponse();
+            }
             $type = $message->getType();
 
             // Let's check if the message object has the type field we're looking for...
@@ -901,7 +904,11 @@ class Telegram extends Component
         foreach ($commands as $command) {
             $this->update = $newUpdate($command);
 
-            $this->executeCommand($this->update->message->command);
+            $message = $this->update->message;
+            if ($message === null) {
+                continue;
+            }
+            $this->executeCommand($message->command);
         }
     }
 
