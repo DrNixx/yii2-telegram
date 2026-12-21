@@ -346,6 +346,19 @@ class UpdateRepository
             $repo->managedBotId = $managed_bot->bot->id;
         } elseif ($data = $update->messageReaction) {
             $repo->messageReactionId = $this->messageReactionUpdatedRequestInsert($data);
+        } elseif ($guest_message = $update->guestMessage) {
+            $repo->guestMessageInlineMessageId = $guest_message->inlineMessageId;
+        } elseif ($subscription = $update->subscription) {
+            $repo->subscriptionUserId = $subscription->user->id;
+        } elseif ($stopped = $update->stoppedMessageGeneration) {
+            if ($stopped->chat) {
+                $repo->chatId = $stopped->chat->id;
+            }
+            $repo->messageId = $stopped->messageId;
+        } elseif ($widget_query = $update->widgetQuery) {
+            $repo->widgetQueryId = $widget_query->id;
+        } elseif ($shared_widget_query = $update->sharedWidgetQuery) {
+            $repo->sharedWidgetQueryId = $shared_widget_query->id;
         } elseif ($data = $update->messageReactionCount) {
             $repo->messageReactionCountId = $this->messageReactionCountUpdatedRequestInsert($data);
         } else {

@@ -10,6 +10,8 @@ use onix\telegram\entities\business\BusinessConnection;
 use onix\telegram\entities\business\BusinessMessagesDeleted;
 use onix\telegram\entities\gifts\Gift;
 use onix\telegram\entities\managedBot\ManagedBotUpdated;
+use onix\telegram\entities\guest\SentGuestMessage;
+use onix\telegram\entities\widget\WidgetQuery;
 use yii\helpers\Json;
 
 class UpdateTest extends Unit
@@ -79,6 +81,26 @@ class UpdateTest extends Unit
 
         self::assertInstanceOf(BusinessMessagesDeleted::class, $update->deletedBusinessMessages);
         self::assertSame([1, 2], $update->deletedBusinessMessages->messageIds);
+    }
+
+    public function testGuestMessageFixture()
+    {
+        $json = file_get_contents(codecept_data_dir() . 'updates/guest_message.json');
+        self::assertNotFalse($json);
+        $update = new Update(Json::decode($json, true));
+
+        self::assertInstanceOf(SentGuestMessage::class, $update->guestMessage);
+        self::assertSame('inline-1', $update->guestMessage->inlineMessageId);
+    }
+
+    public function testWidgetQueryFixture()
+    {
+        $json = file_get_contents(codecept_data_dir() . 'updates/widget_query.json');
+        self::assertNotFalse($json);
+        $update = new Update(Json::decode($json, true));
+
+        self::assertInstanceOf(WidgetQuery::class, $update->widgetQuery);
+        self::assertSame('wq-1', $update->widgetQuery->id);
     }
 
     public function testManagedBotFixture()

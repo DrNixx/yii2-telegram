@@ -56,6 +56,10 @@ use yii\helpers\ArrayHelper;
  * @property string|null $businessConnectionId Unique identifier of the business connection
  * @property string|null $deletedBusinessMessagesId Unique identifier of the business connection for deleted messages
  * @property int|null $managedBotId Identifier of the managed bot
+ * @property string|null $guestMessageInlineMessageId Identifier of the sent inline message
+ * @property int|null $subscriptionUserId Identifier of the user whose subscription was updated
+ * @property string|null $widgetQueryId Unique identifier of the widget query
+ * @property string|null $sharedWidgetQueryId Unique identifier of the shared widget query
  *
  * @property-read int $id Update's unique identifier
  */
@@ -87,6 +91,10 @@ class TelegramUpdate extends TelegramActiveRecord
         'businessConnection' => 'businessConnectionId',
         'deletedBusinessMessages' => 'deletedBusinessMessagesId',
         'managedBot' => 'managedBotId',
+        'guestMessage' => 'guestMessageInlineMessageId',
+        'subscription' => 'subscriptionUserId',
+        'widgetQuery' => 'widgetQueryId',
+        'sharedWidgetQuery' => 'sharedWidgetQueryId',
     ];
 
     /**
@@ -125,7 +133,15 @@ class TelegramUpdate extends TelegramActiveRecord
             [
                 [
                     'managedBotId',
+                    'subscriptionUserId',
                 ], 'integer'
+            ],
+            [
+                [
+                    'guestMessageInlineMessageId',
+                    'widgetQueryId',
+                    'sharedWidgetQueryId',
+                ], 'string'
             ],
             [
                 [

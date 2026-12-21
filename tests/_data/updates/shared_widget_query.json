@@ -1,0 +1,8 @@
+{
+  "update_id": 303,
+  "shared_widget_query": {
+    "id": "swq-1",
+    "type": {"type": "button"},
+    "user": {"id": 1, "first_name": "Owner"}
+  }
+}

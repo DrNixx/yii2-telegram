@@ -31,14 +31,14 @@ $actions = array_merge($v9['actions'], [
 
 return [
     'version' => '10.0-10.4',
-    'completed' => false,
+    'completed' => true,
     'actions' => $actions,
     'entities' => [
         'onix\telegram\entities\guest\SentGuestMessage',
         'onix\telegram\entities\poll\PollMedia',
         'onix\telegram\entities\poll\InputPollMedia',
-        'onix\telegram\entities\livePhoto\LivePhoto',
-        'onix\telegram\entities\livePhoto\InputMediaLivePhoto',
+        'onix\telegram\entities\LivePhoto',
+        'onix\telegram\entities\inputMedia\InputMediaLivePhoto',
         'onix\telegram\entities\rich\RichMessage',
         'onix\telegram\entities\rich\RichText',
         'onix\telegram\entities\rich\RichBlock',

@@ -1,0 +1,7 @@
+{
+  "update_id": 304,
+  "stopped_message_generation": {
+    "chat": {"id": 1, "type": "private"},
+    "message_id": 5
+  }
+}

@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Bot API 10.0-10.4
+
+- Guest mode (`SentGuestMessage`, `answerGuestQuery`, `Message` guest fields, `User.supportsGuestQueries`), chat management methods, managed access settings.
+- Poll media (`PollMedia`, `InputPollMedia`, `InputPollOptionMedia`, `InputMediaSticker/Location/Venue`, `Link`/`InputMediaLink`).
+- Live photos (`LivePhoto`, `InputMediaLivePhoto`, `PaidMediaLivePhoto`, `InputPaidMediaLivePhoto`, `sendLivePhoto`).
+- Rich messages: `RichText*` (20 types), `RichBlock*` (18 types), `RichMessage`, `InputRichMessage`, `InputMessageContent*`, rich buttons/blocks, `Message.richMessage`, `sendRichMessage`, `sendRichMessageDraft`, join request queries.
+- Ephemeral messages (`EphemeralMessageParameters`, `Message.receiverUser`/`ephemeralMessageId`, ephemeral methods), communities (`Community`, `CommunityChatAdded/Removed/Joined`, `ChatFullInfo.community`), `BotSubscriptionUpdated`.
+- Widgets (`Widget`, `WidgetQuery*`, `SharedWidgetQuery`, input widget content, widget methods and updates).
+- TON (`TonWalletCard`, `TonNft*`, `TonWalletTransfer`), chat share themes (`ChatShareTheme*`, `EmojiType*`, `getChatShareThemeBackdrops`), `TextQuote`, `PaidMessagesWaived`, `getUniqueGift`, `deleteBusinessAccountGift`.
+- **BC break (10.3–10.4):** ephemeral methods use `ephemeral_message_parameters`; `StoryAreaPosition` renamed to `AreaPosition` (`StoryAreaPosition` kept as deprecated alias).
+
 ### Added
 
 - `StorageInterface`, `DbStorage` and repositories (`src/storage/`): `ConversationRepository`, `RequestLimiterRepository`, `PollRepository`, `ChatRepository`, `MessageRepository`, `UpdateRepository`.
