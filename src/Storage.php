@@ -66,22 +66,12 @@ class Storage
      * @param int|null $limit Limit the number of messages to fetch
      *
      * @return MessageRepo[] Fetched data or false if not connected
+
+     * @deprecated Use StorageInterface / DbStorage instead.
      */
     public static function selectMessages(?int $limit = null): array
     {
-        $query = MessageRepo::find()->orderBy(['id' => SORT_DESC]);
-        if ($limit !== null) {
-            $query->limit($limit);
-        }
-
-        $result = [];
-        foreach ($query->all() as $model) {
-            if ($model instanceof MessageRepo) {
-                $result[] = $model;
-            }
-        }
-
-        return $result;
+        return (new DbStorage())->selectMessages($limit);
     }
 
     protected static function getRepoError(string $msg, BaseActiveRecord $repo): string
@@ -391,38 +381,12 @@ class Storage
      * @return bool If the insert was successful
      *
      * @throws TelegramException
+
+     * @deprecated Use StorageInterface / DbStorage instead.
      */
     public static function userUpsert(User $user, ?Chat $chat = null): bool
     {
-        $repo = TelegramUserRepo::findOne(['_id' => $user->id]);
-        if ($repo === null) {
-            $repo = new TelegramUserRepo(['_id' => $user->id]);
-        }
-
-        $repo->assign($user);
-
-        if (!$repo->save()) {
-            \Yii::warning(['User save error', $repo->errors], 'telegram');
-            throw new TelegramException(self::getRepoError('User save error', $repo));
-        }
-
-        // Also insert the relationship to the chat into the user_chat table
-        if ($chat) {
-            $userChatRepo = UserChatRepo::findOne(['userId' => $user->id, 'chatId' => $chat->id]);
-            if ($userChatRepo === null) {
-                $userChatRepo = new UserChatRepo([
-                    'userId' => $user->id,
-                    'chatId' => $chat->id
-                ]);
-
-                if (!$userChatRepo->save()) {
-                    \Yii::warning(['User chat save error', $userChatRepo->errors], 'telegram');
-                    throw new TelegramException(self::getRepoError('User chat save error', $userChatRepo));
-                }
-            }
-        }
-
-        return true;
+        return (new DbStorage())->userUpsert($user, $chat);
     }
     //</editor-fold>
 
@@ -433,83 +397,12 @@ class Storage
      * @param array<string, mixed> $select_chats_params
      *
      * @return ChatRepo[]|bool
+
+     * @deprecated Use StorageInterface / DbStorage instead.
      */
     public static function chatSearch(array $select_chats_params): array|bool
     {
-        // Set defaults for omitted values.
-        $select = ArrayHelper::merge([
-            'groups' => true,
-            'supergroups' => true,
-            'channels' => true,
-            'users' => true,
-            'date_from' => null,
-            'date_to' => null,
-            'chat_id' => null,
-            'text' => null,
-            'language' => null,
-        ], $select_chats_params);
-
-        $chat_types = [];
-
-        if ($select['groups']) {
-            $chat_types[] = 'group';
-        }
-
-        if ($select['supergroups']) {
-            $chat_types[] = 'supergroup';
-        }
-
-        if ($select['channels']) {
-            $chat_types[] = 'channel';
-        }
-
-        if ($select['users']) {
-            $chat_types[] = 'private';
-        }
-
-        if ($chat_types === []) {
-            return false;
-        }
-
-        $query = ChatRepo::find();
-
-        if (count($chat_types) === 1) {
-            $query->andWhere(['type' => $chat_types[0]]);
-        } else {
-            $query->andWhere(['type' => $chat_types]);
-        }
-
-        if ($select['date_from'] !== null) {
-            $query->andWhere(['>=', 'updated_at', $select['date_from']]);
-        }
-
-        if ($select['date_to'] !== null) {
-            $query->andWhere(['<=', 'updated_at', $select['date_to']]);
-        }
-
-        if ($select['chat_id'] !== null) {
-            $query->andWhere(['_id' => $select['chat_id']]);
-        }
-
-        if ($select['text'] !== null) {
-            $text = (string) $select['text'];
-            $conditions = [['like', 'title', $text]];
-            if ($select['users']) {
-                $conditions[] = ['like', 'username', $text];
-                $conditions[] = ['like', 'firstName', $text];
-                $conditions[] = ['like', 'lastName', $text];
-            }
-            $query->andWhere(array_merge(['or'], $conditions));
-        }
-
-        $result = [];
-        foreach ($query->all() as $model) {
-            if ($model instanceof ChatRepo) {
-                $result[] = $model;
-            }
-        }
-
-        return $result;
+        return (new DbStorage())->chatSearch($select_chats_params);
     }
 
     /**
@@ -521,34 +414,12 @@ class Storage
      * @return bool If the insert was successful
      *
      * @throws TelegramException
+
+     * @deprecated Use StorageInterface / DbStorage instead.
      */
     public static function chatInsert(Chat $chat, int|string|null $migrate_to_chat_id = null): bool
     {
-        $chat_id = $chat->id;
-        $old_id = null;
-        $chat_type = $chat->type;
-
-        if ($migrate_to_chat_id !== null) {
-            $chat_type = 'supergroup';
-            $old_id = $chat_id;
-            $chat_id = $migrate_to_chat_id;
-        }
-
-        $repo = ChatRepo::findOne(['_id' => $chat_id]);
-        if ($repo === null) {
-            $repo = new ChatRepo(['_id' => $chat_id]);
-        }
-
-        $repo->assign($chat);
-        $repo->type = $chat_type;
-        $repo->oldId = $old_id;
-
-        if (!$repo->save()) {
-            \Yii::warning(['Chat save error', $repo->errors], 'telegram');
-            throw new TelegramException(self::getRepoError('User chat save error', $repo));
-        }
-
-        return true;
+        return (new DbStorage())->chatInsert($chat, $migrate_to_chat_id);
     }
     //</editor-fold>
 
@@ -631,120 +502,12 @@ class Storage
      * @return bool If the insert was successful
      *
      * @throws TelegramException
+
+     * @deprecated Use StorageInterface / DbStorage instead.
      */
     public static function messageRequestInsert(Message $entity): bool
     {
-        $date = self::getTimestamp($entity->date);
-
-        // Insert chat, update chat id in case it migrated
-        $chat = $entity->chat;
-        self::chatInsert($chat, $entity->migrateToChatId);
-
-        $sender_chat = $entity->__get('senderChat');
-        if ($sender_chat instanceof Chat) {
-            self::chatInsert($sender_chat);
-            $sender_chat_id = $sender_chat->id;
-        } else {
-            $sender_chat_id = null;
-        }
-
-        // Insert user and the relation with the chat
-        $user = $entity->__get('from');
-        if ($user instanceof User) {
-            self::userUpsert($user, $chat);
-        }
-
-        // Insert the forwarded message user in users table
-        $forward_date = $entity->forwardDate ? self::getTimestamp($entity->forwardDate) : null;
-
-        $forward_from = $entity->__get('forwardFrom');
-        if ($forward_from instanceof User) {
-            self::userUpsert($forward_from);
-            $forward_from_id = $forward_from->id;
-        } else {
-            $forward_from_id = null;
-        }
-
-        $forward_from_chat = $entity->__get('forwardFromChat');
-        if ($forward_from_chat instanceof Chat) {
-            self::chatInsert($forward_from_chat);
-            $forward_from_chat_id = $forward_from_chat->id;
-        } else {
-            $forward_from_chat_id = null;
-        }
-
-        $via_bot_id = null;
-        $via_bot = $entity->__get('viaBot');
-        if ($via_bot instanceof User) {
-            self::userUpsert($via_bot);
-            $via_bot_id = $via_bot->id;
-        }
-
-        // New and left chat member
-        $new_chat_members_ids = null;
-        $left_chat_member_id  = null;
-
-        $new_chat_members = $entity->__get('newChatMembers');
-        if (is_array($new_chat_members) && $new_chat_members !== []) {
-            foreach ($new_chat_members as $new_chat_member) {
-                if ($new_chat_member instanceof User) {
-                    // Insert the new chat user
-                    self::userUpsert($new_chat_member, $chat);
-                    $new_chat_members_ids[] = $new_chat_member->id;
-                }
-            }
-        } else {
-            $left_chat_member = $entity->__get('leftChatMember');
-            if ($left_chat_member instanceof User) {
-                // Insert the left chat user
-                self::userUpsert($left_chat_member, $chat);
-                $left_chat_member_id = $left_chat_member->id;
-            }
-        }
-
-        $user_id = $user instanceof User ? $user->id : null;
-        $chat_id = $chat->id;
-
-        $reply_to_message_id = null;
-        $reply_to_chat_id    = null;
-        $reply_to_message    = $entity->__get('replyToMessage');
-        if ($reply_to_message instanceof Message) {
-            $reply_to_message_id = $reply_to_message->messageId;
-            // please notice that, as explained in the documentation, reply_to_message don't contain other
-            // reply_to_message field so recursion deep is 1
-            self::messageRequestInsert($reply_to_message);
-            $reply_to_chat_id = $reply_to_message->chat->id;
-        }
-
-        $repo = MessageRepo::findOne(['chatId' => $chat_id, 'id' => $entity->messageId]);
-        if ($repo === null) {
-            $repo = new MessageRepo(['chatId' => $chat_id, 'id' => $entity->messageId]);
-        }
-
-        $repo->assign($entity);
-        if ($user_id !== null) {
-            $repo->userId = $user_id;
-        }
-        $repo->date = $date;
-        if ($sender_chat_id !== null) {
-            $repo->senderChatId = $sender_chat_id;
-        }
-        $repo->forwardFrom = $forward_from_id;
-        $repo->forwardFromChat = $forward_from_chat_id;
-        $repo->forwardDate = $forward_date;
-        $repo->replyToChat = $reply_to_chat_id;
-        $repo->replyToMessage = $reply_to_message_id;
-        $repo->viaBot = $via_bot_id;
-        $repo->editDate = self::getTimestamp($entity->editDate);
-        $repo->newChatMembers = $new_chat_members_ids;
-        $repo->leftChatMember = $left_chat_member_id;
-
-        if (!$repo->save()) {
-            \Yii::warning(['Message save error', $repo->errors], 'telegram');
-            throw new TelegramException(self::getRepoError('Message save error', $repo));
-        }
-
-        return true;
+        return (new DbStorage())->messageRequestInsert($entity);
     }
 
     /**
@@ -756,39 +519,12 @@ class Storage
      *
      * @throws TelegramException
      * @throws \Exception
+
+     * @deprecated Use StorageInterface / DbStorage instead.
      */
     public static function editedMessageRequestInsert(EditedMessage|EditedChannelPost $entity): bool
     {
-        $date = self::getTimestamp($entity->date);
-        $edit_date = self::getTimestamp($entity->editDate);
-
-        // Insert chat
-        $chat = $entity->chat;
-        self::chatInsert($chat);
-
-        // Insert user and the relation with the chat
-        $user = $entity->__get('from');
-        if ($user instanceof User) {
-            self::userUpsert($user, $chat);
-        }
-
-        $user_id = $user instanceof User ? $user->id : null;
-
-        $repo = new EditedMessageRepo();
-        $repo->assign($entity);
-        $repo->chatId = $chat->id;
-        $repo->userId = $user_id;
-        $repo->date = $date;
-        $repo->editDate = $edit_date ?? $date;
-
-        if (!$repo->insert()) {
-            \Yii::warning(['Edited Message save error', $repo->errors], 'telegram');
-            throw new TelegramException(self::getRepoError('Edited Message save error', $repo));
-        }
-
-        $entity->editedMessageId = $repo->_id;
-
-        return true;
+        return (new DbStorage())->editedMessageRequestInsert($entity);
     }
 
     /**
@@ -799,34 +535,12 @@ class Storage
      * @return bool If the insert was successful
      *
      * @throws TelegramException
+
+     * @deprecated Use StorageInterface / DbStorage instead.
      */
     public static function inlineQueryRequestInsert(InlineQuery $entity): bool
     {
-        $user_id = null;
-
-        $user = $entity->__get('from');
-        if ($user instanceof User) {
-            $user_id = $user->id;
-            self::userUpsert($user);
-        }
-
-        $repo = InlineQueryRepo::findOne(['_id' => $entity->id]);
-        if ($repo === null) {
-            $repo = new InlineQueryRepo(['_id' => $entity->id]);
-        }
-
-        $repo->assign($entity);
-        if ($user_id !== null) {
-            $repo->userId = $user_id;
-        }
-
-
-        if (!$repo->save()) {
-            \Yii::warning(['Inline query save error', $repo->errors], 'telegram');
-            throw new TelegramException(self::getRepoError('Inline query save error', $repo));
-        }
-
-        return true;
+        return (new DbStorage())->inlineQueryRequestInsert($entity);
     }
 
     /**
@@ -837,28 +551,12 @@ class Storage
      * @return string ID if the insert was successful
      *
      * @throws TelegramException
+
+     * @deprecated Use StorageInterface / DbStorage instead.
      */
     public static function chosenInlineResultRequestInsert(ChosenInlineResult $entity): string
     {
-        $user_id = null;
-
-        $user = $entity->__get('from');
-        if ($user instanceof User) {
-            $user_id = $user->id;
-            self::userUpsert($user);
-        }
-
-        $repo = new ChosenInlineResultRepo();
-        $repo->assign($entity);
-        $repo->_id = $entity->resultId;
-        $repo->userId = $user_id;
-
-        if (!$repo->save()) {
-            \Yii::warning(['Inline result save error', $repo->errors], 'telegram');
-            throw new TelegramException(self::getRepoError('Inline result save error', $repo));
-        }
-
-        return $repo->_id;
+        return (new DbStorage())->chosenInlineResultRequestInsert($entity);
     }
 
     /**
@@ -869,43 +567,12 @@ class Storage
      * @return string ID if the insert was successful
      *
      * @throws TelegramException
+
+     * @deprecated Use StorageInterface / DbStorage instead.
      */
     public static function callbackQueryRequestInsert(CallbackQuery $entity): string
     {
-        $repo = CallbackQueryRepo::findOne(['_id' => $entity->id]);
-        if ($repo === null) {
-            $repo = new CallbackQueryRepo(['_id' => $entity->id]);
-        }
-
-        $user_id = null;
-
-        $user = $entity->__get('from');
-        if ($user instanceof User) {
-            $user_id = $user->id;
-            self::userUpsert($user);
-        }
-
-        $chat_id    = null;
-        $message_id = null;
-        $message = $entity->__get('message');
-        if ($message instanceof Message) {
-            $chat_id = $message->chat->id;
-            $message_id = $message->messageId;
-
-            self::messageRequestInsert($message);
-        }
-
-        $repo->assign($entity);
-        $repo->userId = $user_id;
-        $repo->chatId = $chat_id;
-        $repo->messageId = $message_id;
-
-        if (!$repo->save()) {
-            \Yii::warning(['Callback query save error', $repo->errors], 'telegram');
-            throw new TelegramException(self::getRepoError('Callback query save error', $repo));
-        }
-
-        return $repo->_id;
+        return (new DbStorage())->callbackQueryRequestInsert($entity);
     }
 
     /**
@@ -916,30 +583,12 @@ class Storage
      * @return bool If the insert was successful
      *
      * @throws TelegramException
+
+     * @deprecated Use StorageInterface / DbStorage instead.
      */
     public static function shippingQueryRequestInsert(ShippingQuery $entity): bool
     {
-        $repo = ShippingQueryRepo::findOne(['_id' => $entity->id]);
-        if ($repo === null) {
-            $repo = new ShippingQueryRepo(['_id' => $entity->id]);
-        }
-
-        $user_id = null;
-        $user = $entity->__get('from');
-        if ($user instanceof User) {
-            $user_id = $user->id;
-            self::userUpsert($user);
-        }
-
-        $repo->assign($entity);
-        $repo->userId = $user_id;
-
-        if (!$repo->save()) {
-            \Yii::warning(['Shipping query save error', $repo->errors], 'telegram');
-            throw new TelegramException(self::getRepoError('Shipping query save error', $repo));
-        }
-
-        return true;
+        return (new DbStorage())->shippingQueryRequestInsert($entity);
     }
 
     /**
@@ -950,30 +599,12 @@ class Storage
      * @return bool If the insert was successful
      *
      * @throws TelegramException
+
+     * @deprecated Use StorageInterface / DbStorage instead.
      */
     public static function preCheckoutQueryRequestInsert(PreCheckoutQuery $entity): bool
     {
-        $repo = PreCheckoutQueryRepo::findOne(['_id' => $entity->id]);
-        if ($repo === null) {
-            $repo = new PreCheckoutQueryRepo(['_id' => $entity->id]);
-        }
-
-        $user_id = null;
-        $user = $entity->__get('from');
-        if ($user instanceof User) {
-            $user_id = $user->id;
-            self::userUpsert($user);
-        }
-
-        $repo->assign($entity);
-        $repo->userId = $user_id;
-
-        if (!$repo->save()) {
-            \Yii::warning(['PreCheckout query save error', $repo->errors], 'telegram');
-            throw new TelegramException(self::getRepoError('PreCheckout query save error', $repo));
-        }
-
-        return true;
+        return (new DbStorage())->preCheckoutQueryRequestInsert($entity);
     }
 
     /**
@@ -1000,29 +631,12 @@ class Storage
      * @return object ID if the insert was successful
      *
      * @throws TelegramException
+
+     * @deprecated Use StorageInterface / DbStorage instead.
      */
     public static function pollAnswerRequestInsert(PollAnswer $poll_answer): object
     {
-        $user_id = null;
-        $user = $poll_answer->__get('user');
-        if ($user instanceof User) {
-            $user_id = $user->id;
-            self::userUpsert($user);
-        }
-
-        $repo = PollAnswerRepo::findOne(['pollId' => $poll_answer->pollId, 'userId' => $user_id]);
-        if ($repo === null) {
-            $repo = new PollAnswerRepo(['pollId' => $poll_answer->pollId, 'userId' => $user_id]);
-        }
-
-        $repo->assign($poll_answer);
-
-        if (!$repo->save()) {
-            \Yii::warning(['Poll answer save error', $repo->errors], 'telegram');
-            throw new TelegramException(self::getRepoError('Poll answer save error', $repo));
-        }
-
-        return $repo->_id;
+        return (new DbStorage())->pollAnswerRequestInsert($poll_answer);
     }
     //</editor-fold>
 
