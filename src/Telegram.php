@@ -429,7 +429,7 @@ class Telegram extends Component
      */
     protected function getCommandFromType(string $type): string
     {
-        return $this->ucfirstUnicode(str_replace('_', '', $type));
+        return UpdateRouter::getCommandFromType($type);
     }
 
     /**
@@ -465,41 +465,16 @@ class Telegram extends Component
         //This is necessary to "require" all the necessary command files!
         $this->commands_objects = $this->getCommandsList();
 
-        //If all else fails, it's a generic message.
-        $command = self::GENERIC_MESSAGE_COMMAND;
+        $router = new UpdateRouter(fn (string $command): ?Command => $this->getCommandObject($command));
+        $command = $router->resolve($update);
 
-        $update_type = $this->update->getUpdateType();
-        if ($update_type === 'message') {
-            $message = $this->update->message;
-            if ($message === null) {
-                return $this->_requestInstance->emptyResponse();
-            }
-            $type = $message->getType();
-
-            // Let's check if the message object has the type field we're looking for...
-            $command_tmp = $type === 'command' ? ($message->getCommand() ?? '') : $this->getCommandFromType($type);
-            // ...and if a fitting command class is available.
-            $command_obj = $this->getCommandObject($command_tmp);
-
-            // Empty usage string denotes a non-executable command.
-            if (
-                ($command_obj === null && $type === 'command') ||
-                ($command_obj !== null && $command_obj->getUsage() !== '')
-            ) {
-                $command = $command_tmp;
-            }
-        } else {
-            $command = $this->getCommandFromType($update_type ?? '');
-        }
-
-        //Make sure we don't try to process update that was already processed
-        $last_update = $this->getStorage()->telegramUpdateSelect($this->update->updateId);
-        if ($last_update !== null) {
+        $deduplicator = new UpdateDeduplicator($this->getStorage());
+        if ($deduplicator->isDuplicate($update)) {
             \Yii::debug('Duplicate update received, processing aborted!', 'telegram');
             return $this->_requestInstance->emptyResponse();
         }
 
-        $this->getStorage()->insertUpdateRequest($this->update);
+        $deduplicator->register($update);
 
         return $this->executeCommand($command);
     }
@@ -833,20 +808,6 @@ class Telegram extends Component
     protected function ucwordsUnicode(string $str, string $encoding = 'UTF-8'): string
     {
         return mb_convert_case($str, MB_CASE_TITLE, $encoding);
-    }
-
-    /**
-     * Replace function `ucfirst` for UTF-8 characters in the class definition and commands
-     *
-     * @param string $str
-     * @param string $encoding (default = 'UTF-8')
-     *
-     * @return string
-     */
-    protected function ucfirstUnicode(string $str, string $encoding = 'UTF-8'): string
-    {
-        return mb_strtoupper(mb_substr($str, 0, 1, $encoding), $encoding)
-            . mb_strtolower(mb_substr($str, 1, mb_strlen($str), $encoding), $encoding);
     }
 
     /**

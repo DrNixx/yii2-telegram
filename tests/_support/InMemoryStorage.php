@@ -18,6 +18,9 @@ class InMemoryStorage implements StorageInterface
 {
     public int $chatSearchCalls = 0;
 
+    /** @var array<int, TelegramUpdateRepo> */
+    private array $_updates = [];
+
     /** @var ChatRepo[]|bool */
     public array|bool $chats = [];
 
@@ -33,11 +36,19 @@ class InMemoryStorage implements StorageInterface
 
     public function telegramUpdateSelect(?int $id = null): ?TelegramUpdateRepo
     {
-        return null;
+        if ($id !== null) {
+            return $this->_updates[$id] ?? null;
+        }
+
+        return reset($this->_updates) ?: null;
     }
 
     public function insertUpdateRequest(Update $update): bool
     {
+        $repo = new TelegramUpdateRepo();
+        $repo->_id = $update->updateId;
+        $this->_updates[$update->updateId] = $repo;
+
         return true;
     }
 
