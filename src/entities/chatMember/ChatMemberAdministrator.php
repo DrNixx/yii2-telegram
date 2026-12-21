@@ -37,6 +37,8 @@ use yii\helpers\ArrayHelper;
  * forum topics; supergroups only
  *
  * @property-read string $customTitle Custom title for this user
+ * @property-read string|null $tag Optional. Tag of the member
+ * @property-read bool $canManageTags Optional. True, if the administrator can manage tags
  */
 class ChatMemberAdministrator extends ChatMember
 {
@@ -60,6 +62,8 @@ class ChatMemberAdministrator extends ChatMember
             'canPinMessages',
             'canManageTopics',
             'customTitle',
+            'tag',
+            'canManageTags',
         ]);
     }
 }

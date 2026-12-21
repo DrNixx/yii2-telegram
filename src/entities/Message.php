@@ -23,6 +23,7 @@ use onix\telegram\entities\messageOrigin\MessageOrigin;
 use onix\telegram\entities\passport\PassportData;
 use onix\telegram\entities\payments\Invoice;
 use onix\telegram\entities\gifts\Gift;
+use onix\telegram\entities\gifts\GiftInfo;
 use onix\telegram\entities\gifts\UniqueGift;
 use onix\telegram\entities\payments\PaidMediaInfo;
 use onix\telegram\entities\payments\PaidMessagePriceChanged;
@@ -199,6 +200,11 @@ use onix\telegram\entities\topics\GeneralForumTopicUnhidden;
  * @property-read SuggestedPostRefunded $suggestedPostRefunded Optional. Service message: a payment for a suggested
  * post was refunded
  *
+ * @property-read GiftInfo $giftUpgradeSent Optional. Service message: a gift was upgraded to a unique gift
+ * @property-read ChatOwnerLeft $chatOwnerLeft Optional. Service message: the chat owner left the chat
+ * @property-read ChatOwnerChanged $chatOwnerChanged Optional. Service message: the chat owner changed
+ * @property-read string $senderTag Optional. Tag of the sender in the chat
+
  * @property-read InlineKeyboard $replyMarkup Optional. Inline keyboard attached to the message. login_url buttons are
  * represented as ordinary url buttons.
  *
@@ -313,6 +319,10 @@ class Message extends Entity
             'suggestedPostDeclined',
             'suggestedPostPaid',
             'suggestedPostRefunded',
+            'giftUpgradeSent',
+            'chatOwnerLeft',
+            'chatOwnerChanged',
+            'senderTag',
             'replyMarkup',
             'editedMessageId'
         ];
@@ -393,6 +403,9 @@ class Message extends Entity
             'suggestedPostPaid' => SuggestedPostPaid::class,
             'suggestedPostRefunded' => SuggestedPostRefunded::class,
             'messageAutoDeleteTimerChanged' => MessageAutoDeleteTimerChanged::class,
+            'giftUpgradeSent' => GiftInfo::class,
+            'chatOwnerLeft' => ChatOwnerLeft::class,
+            'chatOwnerChanged' => ChatOwnerChanged::class,
             'replyMarkup' => InlineKeyboard::class,
         ];
     }

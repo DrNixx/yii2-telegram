@@ -130,6 +130,10 @@ class ServerResponse extends Entity
             'getChatGifts'                   => OwnedGifts::class,
             'getStarTransactions'            => StarTransactions::class,
             'getMyStarBalance'               => StarAmount::class,
+            'postStory'                      => Story::class,
+            'editStory'                      => Story::class,
+            'repostStory'                    => Story::class,
+            'getUserProfileAudios'           => UserProfileAudios::class,
             //'answerWebAppQuery'               => SentWebAppMessage::class,
         ];
 

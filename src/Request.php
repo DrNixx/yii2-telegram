@@ -375,6 +375,33 @@ use yii\httpclient\Client;
  * @method ServerResponse declineSuggestedPost(array<string, mixed> $data) Use this method to decline a suggested
  * post in a direct messages chat. Returns True on success.
  *
+ * @method ServerResponse postStory(array<string, mixed> $data) Use this method to post a story.
+ * Returns a Story object on success.
+ *
+ * @method ServerResponse editStory(array<string, mixed> $data) Use this method to edit a story.
+ * Returns a Story object on success.
+ *
+ * @method ServerResponse deleteStory(array<string, mixed> $data) Use this method to delete a story.
+ * Returns True on success.
+ *
+ * @method ServerResponse repostStory(array<string, mixed> $data) Use this method to repost a story.
+ * Returns a Story object on success.
+ *
+ * @method ServerResponse sendMessageDraft(array<string, mixed> $data) Use this method to stream a partial message
+ * to be shown while the message is being generated. Returns True on success.
+ *
+ * @method ServerResponse setMyProfilePhoto(array<string, mixed> $data) Changes the profile photo of the bot.
+ * Returns True on success.
+ *
+ * @method ServerResponse removeMyProfilePhoto(array<string, mixed> $data) Removes the profile photo of the bot.
+ * Returns True on success.
+ *
+ * @method ServerResponse getUserProfileAudios(array<string, mixed> $data) Use this method to get a list of profile
+ * audios of a user. Returns a UserProfileAudios object.
+ *
+ * @method ServerResponse setChatMemberTag(array<string, mixed> $data) Use this method to set a tag for a regular
+ * member, administrator, or the creator of a chat. Returns True on success.
+ *
  *
  */
 class Request extends Component

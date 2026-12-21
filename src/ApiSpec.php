@@ -106,6 +106,15 @@ final class ApiSpec
         'getMyStarBalance',
         'approveSuggestedPost',
         'declineSuggestedPost',
+        'postStory',
+        'editStory',
+        'deleteStory',
+        'repostStory',
+        'sendMessageDraft',
+        'setMyProfilePhoto',
+        'removeMyProfilePhoto',
+        'getUserProfileAudios',
+        'setChatMemberTag',
     ];
 
     /** @var string[] */
@@ -135,6 +144,7 @@ final class ApiSpec
     'createNewStickerSet' => ['png_sticker', 'tgs_sticker'],
     'addStickerToSet' => ['png_sticker', 'tgs_sticker'],
     'setStickerSetThumb' => ['thumb'],
+        'setMyProfilePhoto' => ['photo'],
     ];
 
     /** @var string[] */
@@ -175,6 +185,9 @@ final class ApiSpec
         'sendGift',
         'sendChecklist',
         'editMessageChecklist',
+        'sendMessageDraft',
+        'postStory',
+        'editStory',
     ];
 
     /**
