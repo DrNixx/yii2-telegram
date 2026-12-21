@@ -11,6 +11,8 @@ use onix\telegram\entities\Message;
 use onix\telegram\entities\Poll;
 use onix\telegram\entities\ServerResponse;
 use onix\telegram\entities\Update;
+use onix\telegram\storage\DbStorage;
+use onix\telegram\storage\StorageInterface;
 use onix\telegram\exceptions\InvalidBotTokenException;
 use onix\telegram\exceptions\TelegramException;
 use Yii;
@@ -354,6 +356,25 @@ class Request extends BaseObject
      * @var Telegram
      */
     public Telegram $telegram;
+
+    /**
+     * Storage implementation.
+     *
+     * @var StorageInterface|null
+     */
+    public ?StorageInterface $storage = null;
+
+    /**
+     * Get the storage implementation, creating the default one if needed.
+     */
+    public function getStorage(): StorageInterface
+    {
+        if ($this->storage === null) {
+            $this->storage = new DbStorage();
+        }
+
+        return $this->storage;
+    }
 
     /**
      * Get the current action that is being executed
@@ -712,7 +733,7 @@ class Request extends BaseObject
                 if ($message instanceof Message) {
                     $poll = $message->__get('poll');
                     if ($poll instanceof Poll) {
-                        Storage::pollRequestInsert($poll);
+                        $this->getStorage()->pollRequestInsert($poll);
                     }
                 }
             }
@@ -846,7 +867,7 @@ class Request extends BaseObject
     ): array {
         $this->ensureValidAction($callback_function);
 
-        $chats = Storage::chatSearch($select_chats_params);
+        $chats = $this->getStorage()->chatSearch($select_chats_params);
 
         $results = [];
         if (is_array($chats)) {
@@ -909,7 +930,7 @@ class Request extends BaseObject
                         throw new TelegramException('Timed out while waiting for a request spot!');
                     }
 
-                    if (!($requests = Storage::getTelegramRequestCount($chat_id, $inline_message_id))) {
+                    if (!($requests = $this->getStorage()->getTelegramRequestCount($chat_id, $inline_message_id))) {
                         break;
                     }
 
@@ -936,7 +957,7 @@ class Request extends BaseObject
                     usleep((int) ($this->limiter_interval * 1000000));
                 }
 
-                Storage::insertTelegramRequest($action, $data);
+                $this->getStorage()->insertTelegramRequest($action, $data);
             }
         }
     }

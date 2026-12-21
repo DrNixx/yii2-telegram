@@ -1,0 +1,83 @@
+<?php
+
+namespace onix\telegram\tests\support;
+
+use onix\telegram\entities\Entity;
+use onix\telegram\entities\Poll;
+use onix\telegram\entities\Update;
+use onix\telegram\models\Chat as ChatRepo;
+use onix\telegram\models\Conversation as ConversationRepo;
+use onix\telegram\models\TelegramUpdate as TelegramUpdateRepo;
+use onix\telegram\storage\StorageInterface;
+use yii\helpers\Json;
+
+/**
+ * In-memory storage implementation for tests (no database, no network).
+ */
+class InMemoryStorage implements StorageInterface
+{
+    public int $chatSearchCalls = 0;
+
+    /** @var ChatRepo[]|bool */
+    public array|bool $chats = [];
+
+    public function conversationSelect(int $user_id, int $chat_id): ?ConversationRepo
+    {
+        return null;
+    }
+
+    public function conversationInsert(int $user_id, int $chat_id, string $command): bool
+    {
+        return true;
+    }
+
+    public function telegramUpdateSelect(?int $id = null): ?TelegramUpdateRepo
+    {
+        return null;
+    }
+
+    public function insertUpdateRequest(Update $update): bool
+    {
+        return true;
+    }
+
+    public function pollRequestInsert(Poll $entity): bool
+    {
+        return true;
+    }
+
+    public function chatSearch(array $select_chats_params): array|bool
+    {
+        $this->chatSearchCalls++;
+
+        return $this->chats;
+    }
+
+    public function insertTelegramRequest(string $method, array $data): bool
+    {
+        return true;
+    }
+
+    public function getTelegramRequestCount(?int $chat_id = null, ?string $inline_message_id = null): array
+    {
+        return ['LIMIT_PER_SEC_ALL' => 0, 'LIMIT_PER_SEC' => 0, 'LIMIT_PER_MINUTE' => 0];
+    }
+
+    public function entityToJson(?Entity $entity, mixed $default = null): mixed
+    {
+        if ($entity === null) {
+            return $default;
+        }
+
+        return Json::encode($entity);
+    }
+
+    public function entitiesArrayToJson(?array $entities, mixed $default = null): mixed
+    {
+        if ($entities === null) {
+            return $default;
+        }
+
+        return Json::encode($entities);
+    }
+}

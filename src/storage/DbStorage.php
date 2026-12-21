@@ -19,7 +19,6 @@ use onix\telegram\entities\payments\ShippingQuery;
 use onix\telegram\models\Conversation as ConversationRepo;
 use onix\telegram\models\Message as MessageRepo;
 use onix\telegram\models\TelegramUpdate as TelegramUpdateRepo;
-use onix\telegram\Storage;
 use yii\helpers\Json;
 
 class DbStorage implements StorageInterface
@@ -29,19 +28,22 @@ class DbStorage implements StorageInterface
     private ConversationRepository $_conversations;
     private RequestLimiterRepository $_requestLimiter;
     private PollRepository $_polls;
+    private UpdateRepository $_updates;
 
     public function __construct(
         ?ConversationRepository $conversations = null,
         ?RequestLimiterRepository $requestLimiter = null,
         ?ChatRepository $chats = null,
         ?PollRepository $polls = null,
-        ?MessageRepository $messages = null
+        ?MessageRepository $messages = null,
+        ?UpdateRepository $updates = null
     ) {
         $this->_chats = $chats ?? new ChatRepository();
         $this->_conversations = $conversations ?? new ConversationRepository();
         $this->_requestLimiter = $requestLimiter ?? new RequestLimiterRepository();
         $this->_polls = $polls ?? new PollRepository($this->_chats);
         $this->_messages = $messages ?? new MessageRepository($this->_chats);
+        $this->_updates = $updates ?? new UpdateRepository($this->_chats, $this->_messages, $this->_polls);
     }
 
     public function conversationSelect(int $user_id, int $chat_id): ?ConversationRepo
@@ -95,15 +97,14 @@ class DbStorage implements StorageInterface
         return Json::encode($entities);
     }
 
-    // TODO: temporary delegations, to be moved into repositories in next sub-steps.
     public function telegramUpdateSelect(?int $id = null): ?TelegramUpdateRepo
     {
-        return Storage::telegramUpdateSelect($id);
+        return $this->_updates->telegramUpdateSelect($id);
     }
 
     public function insertUpdateRequest(Update $update): bool
     {
-        return Storage::insertUpdateRequest($update);
+        return $this->_updates->insertUpdateRequest($update);
     }
 
     public function chatSearch(array $select_chats_params): array|bool

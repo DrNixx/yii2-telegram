@@ -11,6 +11,8 @@ use onix\telegram\entities\ServerResponse;
 use onix\telegram\entities\Update;
 use onix\telegram\entities\User;
 use onix\telegram\exceptions\TelegramException;
+use onix\telegram\storage\DbStorage;
+use onix\telegram\storage\StorageInterface;
 use yii\base\Component;
 use yii\base\Exception as BaseException;
 use yii\base\InvalidConfigException;
@@ -118,6 +120,13 @@ class Telegram extends Component
     protected ?int $last_update_id = null;
 
     /**
+     * Storage implementation.
+     *
+     * @var StorageInterface|null
+     */
+    public ?StorageInterface $storage = null;
+
+    /**
      * The command to be executed when there's a new message update and nothing more suitable is found
      */
     public const GENERIC_MESSAGE_COMMAND = 'genericmessage';
@@ -126,6 +135,18 @@ class Telegram extends Component
      * The command to be executed by default (when no other relevant commands are applicable)
      */
     public const GENERIC_COMMAND = 'generic';
+
+    /**
+     * Get the storage implementation, creating the default one if needed.
+     */
+    public function getStorage(): StorageInterface
+    {
+        if ($this->storage === null) {
+            $this->storage = new DbStorage();
+        }
+
+        return $this->storage;
+    }
 
     /**
      * Update filter
@@ -335,7 +356,7 @@ class Telegram extends Component
         if (!empty($input)) {
             $response = new ServerResponse($input);
         } else {
-            $last_update = Storage::telegramUpdateSelect();
+            $last_update = $this->getStorage()->telegramUpdateSelect();
             if ($last_update !== null) {
                 //Get last update id from the database
                 $this->last_update_id = $last_update->id;
@@ -472,13 +493,13 @@ class Telegram extends Component
         }
 
         //Make sure we don't try to process update that was already processed
-        $last_update = Storage::telegramUpdateSelect($this->update->updateId);
+        $last_update = $this->getStorage()->telegramUpdateSelect($this->update->updateId);
         if ($last_update !== null) {
             \Yii::debug('Duplicate update received, processing aborted!', 'telegram');
             return $this->_requestInstance->emptyResponse();
         }
 
-        Storage::insertUpdateRequest($this->update);
+        $this->getStorage()->insertUpdateRequest($this->update);
 
         return $this->executeCommand($command);
     }
