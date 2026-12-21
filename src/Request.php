@@ -16,7 +16,6 @@ use onix\telegram\exceptions\TelegramException;
 use Yii;
 use yii\base\Component;
 use yii\base\Exception as BaseException;
-use yii\helpers\ArrayHelper;
 use yii\helpers\Json;
 use yii\httpclient\Client;
 
@@ -363,6 +362,20 @@ class Request extends Component
      * @var StorageInterface|null
      */
     public ?StorageInterface $storage = null;
+
+    private ?RequestLimiterGuard $_limiterGuard = null;
+
+    /**
+     * Get the request limiter guard, creating it if needed.
+     */
+    public function getLimiterGuard(): RequestLimiterGuard
+    {
+        if ($this->_limiterGuard === null || $this->_limiterGuard->getStorage() !== $this->getStorage()) {
+            $this->_limiterGuard = new RequestLimiterGuard($this->getStorage());
+        }
+
+        return $this->_limiterGuard;
+    }
 
     /**
      * Get the storage implementation, creating the default one if needed.
@@ -882,19 +895,10 @@ class Request extends Component
      */
     public function setLimiter(bool $enable = true, array $options = []): void
     {
-        $options_default = [
-            'interval' => 1,
-        ];
-
-        $options = ArrayHelper::merge($options_default, $options);
-
-        $interval = $options['interval'];
-        if (!is_numeric($interval) || $interval <= 0) {
-            throw new TelegramException('Interval must be a number and must be greater than zero!');
-        }
-
-        $this->limiter_interval = (float) $interval;
-        $this->limiter_enabled  = $enable;
+        $guard = $this->getLimiterGuard();
+        $guard->setLimiter($enable, $options);
+        $this->limiter_enabled = $guard->isEnabled();
+        $this->limiter_interval = $guard->getInterval();
     }
 
     /**
@@ -910,48 +914,9 @@ class Request extends Component
      */
     private function limitTelegramRequests(string $action, array $data = []): void
     {
-        if ($this->limiter_enabled) {
-            $chat_id = $data['chat_id'] ?? null;
-            $inline_message_id = $data['inline_message_id'] ?? null;
-
-            if (($chat_id || $inline_message_id) && ApiSpec::isLimitedMethod($action)) {
-                $timeout = 60;
-
-                while (true) {
-                    if ($timeout <= 0) {
-                        throw new TelegramException('Timed out while waiting for a request spot!');
-                    }
-
-                    if (!($requests = $this->getStorage()->getTelegramRequestCount($chat_id, $inline_message_id))) {
-                        break;
-                    }
-
-                    // Make sure we're handling integers here.
-                    $requests = array_map('intval', $requests);
-
-                    // No more than one message per second inside a particular chat
-                    $chat_per_second   = ($requests['LIMIT_PER_SEC'] === 0);
-
-                    // No more than 30 messages per second to different chats
-                    $global_per_second = ($requests['LIMIT_PER_SEC_ALL'] < 30);
-
-                    // No more than 20 messages per minute in groups and channels
-                    $groups_per_minute = (
-                        ((is_numeric($chat_id) && $chat_id > 0) || $inline_message_id !== null) ||
-                        ((!is_numeric($chat_id) || $chat_id < 0) && $requests['LIMIT_PER_MINUTE'] < 20)
-                    );
-
-                    if ($chat_per_second && $global_per_second && $groups_per_minute) {
-                        break;
-                    }
-
-                    $timeout--;
-                    usleep((int) ($this->limiter_interval * 1000000));
-                }
-
-                $this->getStorage()->insertTelegramRequest($action, $data);
-            }
-        }
+        $guard = $this->getLimiterGuard();
+        $guard->setLimiter($this->limiter_enabled, ['interval' => $this->limiter_interval]);
+        $guard->limit($action, $data);
     }
 
     /**

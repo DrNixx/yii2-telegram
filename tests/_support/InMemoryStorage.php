@@ -27,6 +27,12 @@ class InMemoryStorage implements StorageInterface
     /** @var ChatRepo[]|bool */
     public array|bool $chats = [];
 
+    /** @var array<int, array<string, int>> */
+    public array $requestCountResponses = [];
+
+    /** @var array<int, array{0: string, 1: array<string, mixed>}> */
+    public array $insertedRequests = [];
+
     public function conversationSelect(int $user_id, int $chat_id): ?ConversationRepo
     {
         return null;
@@ -71,11 +77,17 @@ class InMemoryStorage implements StorageInterface
 
     public function insertTelegramRequest(string $method, array $data): bool
     {
+        $this->insertedRequests[] = [$method, $data];
+
         return true;
     }
 
     public function getTelegramRequestCount(?int $chat_id = null, ?string $inline_message_id = null): array
     {
+        if ($this->requestCountResponses !== []) {
+            return array_shift($this->requestCountResponses);
+        }
+
         return ['LIMIT_PER_SEC_ALL' => 0, 'LIMIT_PER_SEC' => 0, 'LIMIT_PER_MINUTE' => 0];
     }
 
