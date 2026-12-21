@@ -11,6 +11,8 @@ use onix\telegram\entities\messageOrigin\Factory as MessageOriginFactory;
 use onix\telegram\entities\messageOrigin\MessageOrigin;
 use onix\telegram\entities\passport\PassportData;
 use onix\telegram\entities\payments\Invoice;
+use onix\telegram\entities\payments\Gift;
+use onix\telegram\entities\payments\PaidMediaInfo;
 use onix\telegram\entities\payments\SuccessfulPayment;
 use onix\telegram\entities\topics\ForumTopicClosed;
 use onix\telegram\entities\topics\ForumTopicCreated;
@@ -128,6 +130,8 @@ use onix\telegram\entities\topics\GeneralForumTopicUnhidden;
  * @property-read Invoice $invoice Optional. Message is an invoice for a payment, information about the invoice.
  * @property-read SuccessfulPayment $successfulPayment Optional. Message is a service message about a successful
  * payment, information about the payment.
+ * @property-read Gift $gift Optional. Service message: a gift was received
+ * @property-read PaidMediaInfo $paidMedia Optional. Message is a paid media message, information about the paid media
  *
  * @property-read UserShared $userShared Optional. Depricated. Service message: users were shared with the bot
  * @property-read UsersShared $usersShared Optional. Service message: users were shared with the bot
@@ -233,6 +237,8 @@ class Message extends Entity
             'pinnedMessage',
             'invoice',
             'successfulPayment',
+            'gift',
+            'paidMedia',
             'userShared',
             'usersShared',
             'chatShared',
@@ -297,6 +303,8 @@ class Message extends Entity
             'pinnedMessage' => Message::class,
             'invoice' => Invoice::class,
             'successfulPayment' => SuccessfulPayment::class,
+            'gift' => Gift::class,
+            'paidMedia' => PaidMediaInfo::class,
             'userShared' => UserShared::class,
             'usersShared' => UsersShared::class,
             'chatShared' => ChatShared::class,
@@ -444,6 +452,7 @@ class Message extends Entity
             'successful_payment',
             'passport_data',
             'reply_markup',
+            'gift',
         ];
 
         $is_command = (string) $this->getCommand() !== '';

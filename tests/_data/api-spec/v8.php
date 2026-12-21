@@ -16,7 +16,7 @@ $actions = array_merge($v7['actions'], [
 
 return [
     'version' => '8.0-8.3',
-    'completed' => false,
+    'completed' => true,
     'actions' => $actions,
     'entities' => [
         'onix\telegram\entities\payments\Gift',

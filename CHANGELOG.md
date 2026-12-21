@@ -50,6 +50,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - SQL logic in `CleanupCommand`.
 - `Storage::$_actions` and duplicated arrays (moved to `ApiSpec`).
 
+### Bot API 8.0–8.3
+
+- Added gift catalogue and star subscription types: `Gift`, `Gifts`, `StarAmount`, `StarTransaction`,
+  `StarTransactions`, `TransactionPartner` factory (`TransactionPartnerUser`, `TransactionPartnerFragment`,
+  `TransactionPartnerAffiliateProgram`, `TransactionPartnerChat`, `TransactionPartnerOther`),
+  `RevenueWithdrawalState` factory, `AffiliateInfo`, `PreparedInlineMessage`.
+- Added prerequisite Bot API 7.x types: `PaidMedia` factory (`PaidMediaPreview`, `PaidMediaPhoto`,
+  `PaidMediaVideo`), `PaidMediaInfo`, `InputPaidMedia` (`InputPaidMediaPhoto`, `InputPaidMediaVideo`).
+- Extended `SuccessfulPayment` with `subscriptionExpirationDate`, `isRecurring`, `isFirstRecurring`.
+- Extended `Message` with `gift` and `paidMedia`; extended `Video`, `InputMediaVideo` and `InputPaidMediaVideo`
+  with `cover` and `startTimestamp`.
+- Added methods: `getStarTransactions`, `sendPaidMedia`, `createInvoiceLink`, `editUserStarSubscription`,
+  `setUserEmojiStatus`, `savePreparedInlineMessage`, `getAvailableGifts`, `sendGift`, `verifyUser`, `verifyChat`,
+  `removeUserVerification`, `removeChatVerification`; updated `ApiSpec` metadata and `ServerResponse` mapping.
+- **BC break (Bot API 8.2):** removed `hide_url` (`hideUrl`) from `InlineQueryResultArticle`.
+
 ### Note
 
 Per-instance `Request` (plan 4.4) is not implemented — the shared `tgRequest` component is kept for BC.
