@@ -13,7 +13,8 @@ namespace onix\telegram\entities;
  * “italic” (italic text), “underline” (underlined text), “strikethrough” (strikethrough text),
  * “spoiler” (spoiler message), “code” (monowidth string), “pre” (monowidth block),
  * “text_link” (for clickable text URLs), “text_mention” (for users without usernames),
- * “custom_emoji” (for inline custom emoji stickers)
+ * “custom_emoji” (for inline custom emoji stickers), “ton_address” (for TON addresses),
+ * “bank_card_number” (for bank card numbers)
  *
  * @property-read int $offset Offset in UTF-16 code units to the start of the entity
  * @property-read int $length Length of the entity in UTF-16 code units

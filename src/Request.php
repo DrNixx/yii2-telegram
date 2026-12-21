@@ -40,6 +40,9 @@ use yii\httpclient\Client;
  * @method ServerResponse getMe() A simple method for testing your bot's auth token.
  * Requires no parameters. Returns basic information about the bot in form of a User object.
  *
+ * @method ServerResponse sendMessage(array<string, mixed> $data) Use this method to send text messages.
+ * On success, the sent Message is returned.
+ *
  * @method ServerResponse forwardMessage(array<string, mixed> $data) Use this method to forward messages of any kind.
  * On success, the sent Message is returned.
  *
@@ -61,6 +64,9 @@ use yii\httpclient\Client;
  * @method ServerResponse sendVideo(array<string, mixed> $data) Use this method to send video files, Telegram clients
  * support mp4 videos (other formats may be sent as Document). On success, the sent Message is returned.
  * Bots can currently send video files of up to 50 MB in size, this limit may be changed in the future.
+ *
+ * @method ServerResponse sendLivePhoto(array<string, mixed> $data) Use this method to send live photos.
+ * On success, the sent Message is returned.
  *
  * @method ServerResponse sendAnimation(array<string, mixed> $data) Use this method to send animation files
  * (GIF or H.264/MPEG-4 AVC video without sound). On success, the sent Message is returned. Bots can currently
@@ -97,6 +103,9 @@ use yii\httpclient\Client;
  *
  * @method ServerResponse sendPoll(array<string, mixed> $data) Use this method to send a native poll. A native poll
  * can't be sent to a private chat. On success, the sent Message is returned.
+ *
+ * Supports Bot API 10.0 parameters: members_only, country_codes, question_media,
+ * options[].media and correct_option_ids.
  *
  * @method ServerResponse sendDice(array<string, mixed> $data) Use this method to send a dice, which will have a random
  * value from 1 to 6. On success, the sent Message is returned.
@@ -227,7 +236,8 @@ use yii\httpclient\Client;
  *
  * @method ServerResponse answerCallbackQuery(array<string, mixed> $data) Use this method to send answers to callback queries
  * sent from inline keyboards. The answer will be displayed to the user as a notification at the top of the chat screen
- * or as an alert. On success, True is returned.
+ * or as an alert. On success, True is returned. The callback_query_mode parameter controls how the answer is
+ * displayed (notification or alert).
  *
  * @method ServerResponse answerInlineQuery(array<string, mixed> $data) Use this method to send answers to an inline query.
  * On success, True is returned.
@@ -244,7 +254,7 @@ use yii\httpclient\Client;
  *
  * @method ServerResponse editMessageText(array<string, mixed> $data) Use this method to edit text and game messages sent
  * by the bot or via the bot (for inline bots). On success, if edited message is sent by the bot, the edited Message
- * is returned, otherwise True is returned.
+ * is returned, otherwise True is returned. Supports the rich_message parameter.
  *
  * @method ServerResponse editMessageCaption(array<string, mixed> $data) Use this method to edit captions of messages
  * sent by the bot or via the bot (for inline bots). On success, if edited message is sent by the bot,
@@ -315,7 +325,226 @@ use yii\httpclient\Client;
  * Will return the score of the specified user and several of his neighbors in a game.
  * On success, returns an Array of GameHighScore objects.
  *
+ * @method ServerResponse getStarTransactions(array<string, mixed> $data) Use this method to get a list of
+ * transactions made by the bot. Returns a StarTransactions object.
  *
+ * @method ServerResponse sendPaidMedia(array<string, mixed> $data) Use this method to send paid media.
+ * On success, the sent Message is returned.
+ *
+ * @method ServerResponse createInvoiceLink(array<string, mixed> $data) Use this method to create a link for an invoice.
+ * Returns the created invoice link as String on success.
+ *
+ * @method ServerResponse editUserStarSubscription(array<string, mixed> $data) Use this method to edit a subscription
+ * to a channel or a chat using Telegram Stars. Returns True on success.
+ *
+ * @method ServerResponse setUserEmojiStatus(array<string, mixed> $data) Use this method to change the emoji status
+ * of a user. Returns True on success.
+ *
+ * @method ServerResponse savePreparedInlineMessage(array<string, mixed> $data) Stores a message that can be sent
+ * by a user of a Mini App. Returns a PreparedInlineMessage object.
+ *
+ * @method ServerResponse getAvailableGifts(array<string, mixed> $data) Returns the list of gifts that can be sent
+ * by the bot to users. Requires no parameters. Returns a Gifts object.
+ *
+ * @method ServerResponse getUserGifts(array<string, mixed> $data) Use this method to get a list of gifts received
+ * and owned by a user. Returns an OwnedGifts object.
+ *
+ * @method ServerResponse getChatGifts(array<string, mixed> $data) Use this method to get a list of gifts received
+ * and owned by a chat. Returns an OwnedGifts object.
+ *
+ * @method ServerResponse sendGift(array<string, mixed> $data) Sends a gift to the given user. The gift can't be
+ * converted to Telegram Stars by the user. Returns True on success.
+ *
+ * @method ServerResponse verifyUser(array<string, mixed> $data) Verifies a user on behalf of the organization
+ * which is represented by the bot. Returns True on success. Supports the custom_description_user and
+ * custom_description_chat parameters.
+ *
+ * @method ServerResponse verifyChat(array<string, mixed> $data) Verifies a chat on behalf of the organization
+ * which is represented by the bot. Returns True on success. Supports the custom_description_user and
+ * custom_description_chat parameters.
+ *
+ * @method ServerResponse removeUserVerification(array<string, mixed> $data) Removes verification from a user who
+ * is currently verified on behalf of the organization represented by the bot. Returns True on success.
+ *
+ * @method ServerResponse removeChatVerification(array<string, mixed> $data) Removes verification from a chat that
+ * is currently verified on behalf of the organization represented by the bot. Returns True on success.
+ *
+ * @method ServerResponse sendChecklist(array<string, mixed> $data) Use this method to send a checklist.
+ * On success, the sent Message is returned.
+ *
+ * @method ServerResponse editMessageChecklist(array<string, mixed> $data) Use this method to edit a checklist.
+ * On success, the edited Message is returned.
+ *
+ * @method ServerResponse getMyStarBalance(array<string, mixed> $data) A method to get the current Telegram Stars
+ * balance of the bot. Returns a StarAmount object.
+ *
+ * @method ServerResponse approveSuggestedPost(array<string, mixed> $data) Use this method to approve a suggested
+ * post in a direct messages chat. Returns True on success.
+ *
+ * @method ServerResponse declineSuggestedPost(array<string, mixed> $data) Use this method to decline a suggested
+ * post in a direct messages chat. Returns True on success.
+ *
+ * @method ServerResponse postStory(array<string, mixed> $data) Use this method to post a story.
+ * Returns a Story object on success.
+ *
+ * @method ServerResponse editStory(array<string, mixed> $data) Use this method to edit a story.
+ * Returns a Story object on success.
+ *
+ * @method ServerResponse deleteStory(array<string, mixed> $data) Use this method to delete a story.
+ * Returns True on success.
+ *
+ * @method ServerResponse repostStory(array<string, mixed> $data) Use this method to repost a story.
+ * Returns a Story object on success.
+ *
+ * @method ServerResponse sendMessageDraft(array<string, mixed> $data) Use this method to stream a partial message
+ * to be shown while the message is being generated. Returns True on success.
+ *
+ * @method ServerResponse setMyProfilePhoto(array<string, mixed> $data) Changes the profile photo of the bot.
+ * Returns True on success.
+ *
+ * @method ServerResponse removeMyProfilePhoto(array<string, mixed> $data) Removes the profile photo of the bot.
+ * Returns True on success.
+ *
+ * @method ServerResponse getUserProfileAudios(array<string, mixed> $data) Use this method to get a list of profile
+ * audios of a user. Returns a UserProfileAudios object.
+ *
+ * @method ServerResponse setChatMemberTag(array<string, mixed> $data) Use this method to set a tag for a regular
+ * member, administrator, or the creator of a chat. Returns True on success.
+ *
+ * @method ServerResponse getBusinessConnection(array<string, mixed> $data) Use this method to get information about
+ * the connection of the bot with a business account. Returns a BusinessConnection object on success.
+ *
+ * @method ServerResponse readBusinessMessage(array<string, mixed> $data) Marks incoming message as read on behalf
+ * of a business account. Returns True on success.
+ *
+ * @method ServerResponse deleteBusinessMessages(array<string, mixed> $data) Delete messages on behalf of a business
+ * account. Returns True on success.
+ *
+ * @method ServerResponse setBusinessAccountName(array<string, mixed> $data) Sets the name of a business account.
+ * Returns True on success.
+ *
+ * @method ServerResponse setBusinessAccountUsername(array<string, mixed> $data) Sets the username of a business
+ * account. Returns True on success.
+ *
+ * @method ServerResponse setBusinessAccountBio(array<string, mixed> $data) Sets the bio of a business account.
+ * Returns True on success.
+ *
+ * @method ServerResponse setBusinessAccountProfilePhoto(array<string, mixed> $data) Sets the profile photo of
+ * a business account. Returns True on success.
+ *
+ * @method ServerResponse removeBusinessAccountProfilePhoto(array<string, mixed> $data) Removes the current profile
+ * photo of a business account. Returns True on success.
+ *
+ * @method ServerResponse setBusinessAccountGiftSettings(array<string, mixed> $data) Sets the gift settings for
+ * a business account. Returns True on success.
+ *
+ * @method ServerResponse getBusinessAccountStarBalance(array<string, mixed> $data) Returns the amount of Telegram
+ * Stars owned by a business account. Returns a StarAmount object on success.
+ *
+ * @method ServerResponse transferBusinessAccountStars(array<string, mixed> $data) Transfers Telegram Stars from
+ * a business account to the bot. Returns True on success.
+ *
+ * @method ServerResponse getBusinessAccountGifts(array<string, mixed> $data) Returns the gifts received and owned
+ * by a business account. Returns an OwnedGifts object on success.
+ *
+ * @method ServerResponse convertGiftToStars(array<string, mixed> $data) Converts a given regular gift to Telegram
+ * Stars for a business account. Returns True on success.
+ *
+ * @method ServerResponse upgradeGift(array<string, mixed> $data) Upgrades a given regular gift to a unique gift.
+ * Returns True on success.
+ *
+ * @method ServerResponse transferGift(array<string, mixed> $data) Transfers an owned unique gift to another user.
+ * Returns True on success.
+ *
+ * @method ServerResponse giftPremiumSubscription(array<string, mixed> $data) Gifts a Telegram Premium subscription
+ * to the given user. Returns True on success.
+ *
+ * @method ServerResponse getUniqueGift(array<string, mixed> $data) Use this method to get information about
+ * a unique gift. Returns a UniqueGift object on success.
+ *
+ * @method ServerResponse deleteBusinessAccountGift(array<string, mixed> $data) Deletes a gift from a business
+ * account. Returns True on success.
+ *
+ * @method ServerResponse getManagedBotToken(array<string, mixed> $data) Returns the token of the managed bot.
+ * Returns a String on success.
+ *
+ * @method ServerResponse replaceManagedBotToken(array<string, mixed> $data) Replaces the token of the managed bot.
+ * Returns a String on success.
+ *
+ * @method ServerResponse savePreparedKeyboardButton(array<string, mixed> $data) Stores a keyboard button that can
+ * be used by a user within a Mini App. Returns a PreparedKeyboardButton object on success.
+ *
+ * @method ServerResponse answerGuestQuery(array<string, mixed> $data) Use this method to answer a guest query.
+ * Returns a SentGuestMessage object on success.
+ *
+ * @method ServerResponse deleteAllMessageReactions(array<string, mixed> $data) Use this method to remove all
+ * reactions from a message. Returns True on success.
+ *
+ * @method ServerResponse deleteMessageReaction(array<string, mixed> $data) Use this method to remove a reaction
+ * from a message. Returns True on success.
+ *
+ * @method ServerResponse getManagedBotAccessSettings(array<string, mixed> $data) Use this method to get the access
+ * settings of a managed bot. Returns a BotAccessSettings object on success.
+ *
+ * @method ServerResponse setManagedBotAccessSettings(array<string, mixed> $data) Use this method to set the access
+ * settings of a managed bot. Returns True on success.
+ *
+ * @method ServerResponse getUserPersonalChatMessages(array<string, mixed> $data) Use this method to get messages
+ * from a personal chat of a user. On success, an array of Message objects is returned.
+ *
+ * @method ServerResponse sendRichMessage(array<string, mixed> $data) Use this method to send a rich message.
+ * On success, the sent Message is returned.
+ *
+ * @method ServerResponse sendRichMessageDraft(array<string, mixed> $data) Use this method to stream a partial
+ * rich message while it is being generated. Accepts ephemeral_message_parameters and can_stop.
+ * Returns True on success.
+ *
+ * @method ServerResponse answerChatJoinRequestQuery(array<string, mixed> $data) Use this method to answer a chat
+ * join request query. Returns True on success.
+ *
+ * @method ServerResponse sendChatJoinRequestWebApp(array<string, mixed> $data) Use this method to send a Web App
+ * to a user who sent a join request. Returns True on success.
+ *
+ * @method ServerResponse editEphemeralMessageText(array<string, mixed> $data) Use this method to edit an ephemeral
+ * text message. Accepts ephemeral_message_parameters, keep_on_stop and replace_callback_query_message.
+ * On success, the edited Message is returned.
+ *
+ * @method ServerResponse editEphemeralMessageMedia(array<string, mixed> $data) Use this method to edit an ephemeral
+ * media message. Accepts ephemeral_message_parameters, keep_on_stop and replace_callback_query_message.
+ * On success, the edited Message is returned.
+ *
+ * @method ServerResponse editEphemeralMessageCaption(array<string, mixed> $data) Use this method to edit an ephemeral
+ * message caption. Accepts ephemeral_message_parameters, keep_on_stop and replace_callback_query_message.
+ * On success, the edited Message is returned.
+ *
+ * @method ServerResponse editEphemeralMessageReplyMarkup(array<string, mixed> $data) Use this method to edit an
+ * ephemeral message reply markup. Accepts ephemeral_message_parameters, keep_on_stop and
+ * replace_callback_query_message. On success, the edited Message is returned.
+ *
+ * @method ServerResponse deleteEphemeralMessage(array<string, mixed> $data) Use this method to delete an ephemeral
+ * message. Accepts ephemeral_message_parameters, keep_on_stop and replace_callback_query_message.
+ * Returns True on success.
+ *
+ * @method ServerResponse sendWidget(array<string, mixed> $data) Use this method to send a widget message.
+ * On success, the sent Message is returned.
+ *
+ * @method ServerResponse sendSharedWidget(array<string, mixed> $data) Use this method to send a shared widget
+ * message. On success, the sent Message is returned.
+ *
+ * @method ServerResponse answerWidgetQuery(array<string, mixed> $data) Use this method to answer a widget query.
+ * Returns True on success.
+ *
+ * @method ServerResponse editMessageWidgetData(array<string, mixed> $data) Use this method to edit the data of
+ * a widget message. On success, the edited Message is returned.
+ *
+ * @method ServerResponse editSharedWidgetData(array<string, mixed> $data) Use this method to edit the data of
+ * a shared widget message. On success, the edited Message is returned.
+ *
+ * @method ServerResponse getChatShareThemeBackdrops(array<string, mixed> $data) Use this method to get a list of
+ * available chat share theme backdrops. On success, an array of ChatShareThemeBackdrop objects is returned.
+ *
+ * @method ServerResponse setMySettings(array<string, mixed> $data) Use this method to change the bot's settings.
+ * Returns True on success.
  */
 class Request extends Component
 {

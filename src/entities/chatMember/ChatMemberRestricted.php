@@ -25,6 +25,9 @@ use yii\helpers\ArrayHelper;
  * @property-read bool $canSendOtherMessages True, if the user is allowed to send animations, games, stickers and use inline bots
  * @property-read bool $canAddWebPagePreviews True, if the user is allowed to add web page previews to their messages
  * @property-read int  $untilDate Date when restrictions will be lifted for this user; unix time
+ * @property-read string|null $tag Optional. Tag of the member
+ * @property-read bool $canEditTag Optional. True, if the user is allowed to edit their own tag
+ * @property-read bool $canManageTags Optional. True, if the user is allowed to manage tags
  */
 class ChatMemberRestricted extends ChatMember
 {
@@ -50,6 +53,9 @@ class ChatMemberRestricted extends ChatMember
             'canSendOtherMessages',
             'canAddWebPagePreviews',
             'untilDate',
+            'tag',
+            'canEditTag',
+            'canManageTags',
         ]);
     }
 

@@ -332,8 +332,33 @@ class UpdateRepository
             $repo->chatBoostId = $this->chatBoostUpdatedRequestInsert($chat_boost_updated);
         } elseif ($chat_boost_removed = $update->removedChatBoost) {
             $repo->removedChatBoostId = $this->chatBoostRemovedRequestInsert($chat_boost_removed);
+        } elseif (($business_connection = $update->businessConnection)) {
+            $repo->businessConnectionId = $business_connection->id;
+        } elseif (($business_message = $update->businessMessage) && $this->_messages->messageRequestInsert($business_message)) {
+            $repo->chatId = $business_message->chat->id;
+            $repo->messageId = $business_message->messageId;
+        } elseif (($edited_business_message = $update->editedBusinessMessage) && $this->_messages->editedMessageRequestInsert($edited_business_message)) {
+            $repo->chatId = $edited_business_message->chat->id;
+            $repo->editedMessageId = $edited_business_message->editedMessageId;
+        } elseif (($deleted_business_messages = $update->deletedBusinessMessages)) {
+            $repo->deletedBusinessMessagesId = $deleted_business_messages->businessConnectionId;
+        } elseif (($managed_bot = $update->managedBot)) {
+            $repo->managedBotId = $managed_bot->bot->id;
         } elseif ($data = $update->messageReaction) {
             $repo->messageReactionId = $this->messageReactionUpdatedRequestInsert($data);
+        } elseif ($guest_message = $update->guestMessage) {
+            $repo->guestMessageInlineMessageId = $guest_message->inlineMessageId;
+        } elseif ($subscription = $update->subscription) {
+            $repo->subscriptionUserId = $subscription->user->id;
+        } elseif ($stopped = $update->stoppedMessageGeneration) {
+            if ($stopped->chat) {
+                $repo->chatId = $stopped->chat->id;
+            }
+            $repo->messageId = $stopped->messageId;
+        } elseif ($widget_query = $update->widgetQuery) {
+            $repo->widgetQueryId = $widget_query->id;
+        } elseif ($shared_widget_query = $update->sharedWidgetQuery) {
+            $repo->sharedWidgetQueryId = $shared_widget_query->id;
         } elseif ($data = $update->messageReactionCount) {
             $repo->messageReactionCountId = $this->messageReactionCountUpdatedRequestInsert($data);
         } else {

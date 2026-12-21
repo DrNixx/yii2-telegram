@@ -1,0 +1,8 @@
+{
+  "update_id": 201,
+  "deleted_business_messages": {
+    "business_connection_id": "conn-1",
+    "chat": {"id": 42, "type": "private"},
+    "message_ids": [1, 2]
+  }
+}

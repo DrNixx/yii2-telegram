@@ -18,6 +18,7 @@ namespace onix\telegram\entities;
  * @property-read string $fileName Optional. Optional. Original filename as defined by sender
  * @property-read string $mimeType Optional. Mime type of file as defined by sender
  * @property-read int $fileSize Optional. File size
+ * @property-read VideoQuality[] $qualities Optional. Available qualities of the video
  */
 class Video extends Entity
 {
@@ -26,7 +27,7 @@ class Video extends Entity
      */
     public function attributes(): array
     {
-        return ['fileId', 'fileUniqueId', 'width', 'height', 'duration', 'thumb', 'fileName', 'mimeType', 'fileSize'];
+        return ['fileId', 'fileUniqueId', 'width', 'height', 'duration', 'thumb', 'fileName', 'mimeType', 'fileSize', 'qualities'];
     }
 
     /**
@@ -36,6 +37,7 @@ class Video extends Entity
     {
         return [
             'thumb' => PhotoSize::class,
+            'qualities' => [VideoQuality::class],
         ];
     }
 }

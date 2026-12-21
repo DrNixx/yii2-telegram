@@ -1,0 +1,7 @@
+{
+  "update_id": 301,
+  "subscription": {
+    "user": {"id": 1, "first_name": "Owner"},
+    "is_enabled": true
+  }
+}

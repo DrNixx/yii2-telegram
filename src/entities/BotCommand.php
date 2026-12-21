@@ -13,6 +13,8 @@ namespace onix\telegram\entities;
  * digits and underscores.
  *
  * @property-read string $description Description of the command, 3-256 characters.
+ *
+ * @property-read bool $isEphemeral Optional. True, if the command is ephemeral
  */
 class BotCommand extends Entity
 {
@@ -21,6 +23,6 @@ class BotCommand extends Entity
      */
     public function attributes(): array
     {
-        return ['command', 'description'];
+        return ['command', 'description', 'isEphemeral'];
     }
 }

@@ -2,12 +2,18 @@
 
 namespace onix\telegram\entities;
 
+use onix\telegram\entities\business\BusinessConnection;
+use onix\telegram\entities\business\BusinessMessagesDeleted;
 use onix\telegram\entities\chatBoost\ChatBoostRemoved;
 use onix\telegram\entities\chatBoost\ChatBoostUpdated;
+use onix\telegram\entities\guest\SentGuestMessage;
+use onix\telegram\entities\managedBot\ManagedBotUpdated;
 use onix\telegram\entities\payments\PreCheckoutQuery;
 use onix\telegram\entities\payments\ShippingQuery;
 use onix\telegram\entities\reaction\MessageReactionCountUpdated;
 use onix\telegram\entities\reaction\MessageReactionUpdated;
+use onix\telegram\entities\widget\SharedWidgetQuery;
+use onix\telegram\entities\widget\WidgetQuery;
 
 /**
  * Class Update
@@ -69,6 +75,23 @@ use onix\telegram\entities\reaction\MessageReactionUpdated;
  *
  * @property-read ChatBoostRemoved|null $removedChatBoost Optional. A boost was removed from a chat. The bot must be
  * an administrator in the chat to receive these updates.
+ *
+ * @property-read BusinessConnection|null $businessConnection Optional. The bot was connected to or disconnected from
+ * a business account
+ * @property-read Message|null $businessMessage Optional. New incoming message of any kind from a business account
+ * @property-read EditedMessage|null $editedBusinessMessage Optional. New version of a message from a business account
+ * @property-read BusinessMessagesDeleted|null $deletedBusinessMessages Optional. Messages were deleted from a
+ * business account
+ *
+ * @property-read ManagedBotUpdated|null $managedBot Optional. A new bot was created to be managed by the bot, or the
+ * token or owner of a managed bot was changed
+ *
+ * @property-read SentGuestMessage|null $guestMessage Optional. A guest message was sent by the bot
+ *
+ * @property-read BotSubscriptionUpdated|null $subscription Optional. The bot's subscription was updated
+ * @property-read MessageGenerationStopped|null $stoppedMessageGeneration Optional. Message generation was stopped
+ * @property-read WidgetQuery|null $widgetQuery Optional. New incoming widget query
+ * @property-read SharedWidgetQuery|null $sharedWidgetQuery Optional. New incoming shared widget query
  */
 class Update extends Entity
 {
@@ -97,6 +120,16 @@ class Update extends Entity
             'chatJoinRequest',
             'chatBoost',
             'removedChatBoost',
+            'businessConnection',
+            'businessMessage',
+            'editedBusinessMessage',
+            'deletedBusinessMessages',
+            'managedBot',
+            'guestMessage',
+            'subscription',
+            'stoppedMessageGeneration',
+            'widgetQuery',
+            'sharedWidgetQuery',
         ];
     }
 
@@ -124,6 +157,16 @@ class Update extends Entity
             'chatJoinRequest' => ChatJoinRequest::class,
             'chatBoost' => ChatBoostUpdated::class,
             'removedChatBoost' => ChatBoostRemoved::class,
+            'businessConnection' => BusinessConnection::class,
+            'businessMessage' => Message::class,
+            'editedBusinessMessage' => EditedMessage::class,
+            'deletedBusinessMessages' => BusinessMessagesDeleted::class,
+            'managedBot' => ManagedBotUpdated::class,
+            'guestMessage' => SentGuestMessage::class,
+            'subscription' => BotSubscriptionUpdated::class,
+            'stoppedMessageGeneration' => MessageGenerationStopped::class,
+            'widgetQuery' => WidgetQuery::class,
+            'sharedWidgetQuery' => SharedWidgetQuery::class,
         ];
     }
 
@@ -147,15 +190,14 @@ class Update extends Entity
     /**
      * Get update content
      *
-     * @return CallbackQuery|Message|InlineQuery|ChosenInlineResult|null
+     * @return Entity|null
      */
-    public function getUpdateContent(): CallbackQuery|Message|InlineQuery|ChosenInlineResult|null
+    public function getUpdateContent(): ?Entity
     {
         if ($update_type = $this->getUpdateType()) {
-            // Instead of just getting the property as an array,
-            // use the __call method to get the correct Entity object.
-            $method = 'get' . str_replace('_', '', ucwords($update_type, '_'));
-            return $this->$method();
+            $content = $this->__get($update_type);
+
+            return $content instanceof Entity ? $content : null;
         }
 
         return null;

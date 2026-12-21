@@ -2,7 +2,20 @@
 
 namespace onix\telegram\entities;
 
+use onix\telegram\entities\checklist\Checklist;
+use onix\telegram\entities\checklist\ChecklistTasksAdded;
+use onix\telegram\entities\checklist\ChecklistTasksDone;
+use onix\telegram\entities\directMessages\DirectMessagesTopic;
+use onix\telegram\entities\suggestedPost\SuggestedPostApprovalFailed;
+use onix\telegram\entities\suggestedPost\SuggestedPostApproved;
+use onix\telegram\entities\suggestedPost\SuggestedPostDeclined;
+use onix\telegram\entities\suggestedPost\SuggestedPostInfo;
+use onix\telegram\entities\suggestedPost\SuggestedPostPaid;
+use onix\telegram\entities\suggestedPost\SuggestedPostRefunded;
+use onix\telegram\entities\poll\PollOptionAdded;
+use onix\telegram\entities\poll\PollOptionDeleted;
 use onix\telegram\entities\games\Game;
+use onix\telegram\entities\payments\DirectMessagePriceChanged;
 use onix\telegram\entities\giveaway\Giveaway;
 use onix\telegram\entities\giveaway\GiveawayCompleted;
 use onix\telegram\entities\giveaway\GiveawayCreated;
@@ -11,6 +24,11 @@ use onix\telegram\entities\messageOrigin\Factory as MessageOriginFactory;
 use onix\telegram\entities\messageOrigin\MessageOrigin;
 use onix\telegram\entities\passport\PassportData;
 use onix\telegram\entities\payments\Invoice;
+use onix\telegram\entities\gifts\Gift;
+use onix\telegram\entities\gifts\GiftInfo;
+use onix\telegram\entities\gifts\UniqueGift;
+use onix\telegram\entities\payments\PaidMediaInfo;
+use onix\telegram\entities\payments\PaidMessagePriceChanged;
 use onix\telegram\entities\payments\SuccessfulPayment;
 use onix\telegram\entities\topics\ForumTopicClosed;
 use onix\telegram\entities\topics\ForumTopicCreated;
@@ -18,6 +36,12 @@ use onix\telegram\entities\topics\ForumTopicEdited;
 use onix\telegram\entities\topics\ForumTopicReopened;
 use onix\telegram\entities\topics\GeneralForumTopicHidden;
 use onix\telegram\entities\topics\GeneralForumTopicUnhidden;
+use onix\telegram\entities\community\CommunityChatAdded;
+use onix\telegram\entities\community\CommunityChatJoined;
+use onix\telegram\entities\community\CommunityChatRemoved;
+use onix\telegram\entities\managedBot\ManagedBotCreated;
+use onix\telegram\entities\rich\RichMessage;
+use onix\telegram\entities\ton\TonWalletTransfer;
 
 /**
  * Class Message
@@ -69,6 +93,8 @@ use onix\telegram\entities\topics\GeneralForumTopicUnhidden;
  * like usernames,
  * URLs, bot commands, etc. that appear in the caption
  *
+ * @property-read RichMessage $richMessage Optional. Message is a rich message, information about it
+ *
  * @property-read Audio $audio Optional. Message is an audio file, information about the file
  * @property-read Document $document Optional. Message is a general file, information about the file
  * @property-read LinkPreviewOptions $linkPreviewOptions Optional. Options used for link preview generation for
@@ -82,6 +108,7 @@ use onix\telegram\entities\topics\GeneralForumTopicUnhidden;
  * @property-read Sticker $sticker Optional. Message is a sticker, information about the sticker
  * @property-read Story $story Optional. Message is a forwarded story
  * @property-read Video $video Optional. Message is a video, information about the video
+ * @property-read LivePhoto $livePhoto Optional. Message is a live photo, information about the photo and video
  * @property-read Voice $voice Optional. Message is a voice message, information about the file
  * @property-read VideoNote $videoNote Optional. Message is a video note message, information about the video
  * @property-read string $caption Optional. Caption for the document, photo or video, 0-200 characters
@@ -128,6 +155,19 @@ use onix\telegram\entities\topics\GeneralForumTopicUnhidden;
  * @property-read Invoice $invoice Optional. Message is an invoice for a payment, information about the invoice.
  * @property-read SuccessfulPayment $successfulPayment Optional. Message is a service message about a successful
  * payment, information about the payment.
+ * @property-read Gift $gift Optional. Service message: a gift was received
+ * @property-read PaidMediaInfo $paidMedia Optional. Message is a paid media message, information about the paid media
+ * @property-read UniqueGift $uniqueGift Optional. Service message: a unique gift was received
+ * @property-read int $paidMessageStarCount Optional. The number of Telegram Stars that must be paid by the sender
+ * of the message to send it
+ * @property-read PaidMessagePriceChanged $paidMessagePriceChanged Optional. Service message: the price for paid
+ * messages within a chat was changed
+ * @property-read Checklist $checklist Optional. Message is a checklist
+ * @property-read ChecklistTasksDone $checklistTasksDone Optional. Service message: some tasks in a checklist were
+ * marked as done or not done
+ * @property-read ChecklistTasksAdded $checklistTasksAdded Optional. Service message: tasks were added to a checklist
+ * @property-read DirectMessagePriceChanged $directMessagePriceChanged Optional. Service message: the price for
+ * paid messages in the channel was changed
  *
  * @property-read UserShared $userShared Optional. Depricated. Service message: users were shared with the bot
  * @property-read UsersShared $usersShared Optional. Service message: users were shared with the bot
@@ -157,11 +197,47 @@ use onix\telegram\entities\topics\GeneralForumTopicUnhidden;
  * @property-read VideoChatParticipantsInvited $videoChatParticipantsInvited Optional. Service message: new participants invited to a voice chat
  *
  * @property-read WebAppData $webAppData Optional. Service message: data sent by a Web App
+ * @property-read ExternalReplyInfo $externalReply Optional. Information about the message that this message is
+ * a reply to
+ * @property-read DirectMessagesTopic $directMessagesTopic Optional. Information about the direct messages chat
+ * topic of the message
+ * @property-read int $replyToChecklistTaskId Optional. Identifier of the checklist task to which the message is a reply
+ * @property-read SuggestedPostInfo $suggestedPostInfo Optional. Information about the suggested post
+ * @property-read SuggestedPostApproved $suggestedPostApproved Optional. Service message: a suggested post was approved
+ * @property-read SuggestedPostApprovalFailed $suggestedPostApprovalFailed Optional. Service message: a suggested post
+ * approval has failed
+ * @property-read SuggestedPostDeclined $suggestedPostDeclined Optional. Service message: a suggested post was declined
+ * @property-read SuggestedPostPaid $suggestedPostPaid Optional. Service message: a suggested post was paid
+ * @property-read SuggestedPostRefunded $suggestedPostRefunded Optional. Service message: a payment for a suggested
+ * post was refunded
  *
+ * @property-read GiftInfo $giftUpgradeSent Optional. Service message: a gift was upgraded to a unique gift
+ * @property-read ChatOwnerLeft $chatOwnerLeft Optional. Service message: the chat owner left the chat
+ * @property-read ChatOwnerChanged $chatOwnerChanged Optional. Service message: the chat owner changed
+ * @property-read string $senderTag Optional. Tag of the sender in the chat
+ * @property-read PollOptionAdded $pollOptionAdded Optional. Service message: an option was added to a poll
+ * @property-read PollOptionDeleted $pollOptionDeleted Optional. Service message: an option was deleted from a poll
+ * @property-read int $replyToPollOptionId Optional. Identifier of the poll option to which the message is a reply
+ * @property-read ManagedBotCreated $managedBotCreated Optional. Service message: a bot was created by the user
+ * @property-read User $receiverUser Optional. The user who will receive the ephemeral message
+ * @property-read string $ephemeralMessageId Optional. Identifier of the ephemeral message
+ * @property-read CommunityChatAdded $communityChatAdded Optional. Service message: a chat was added to a community
+ * @property-read CommunityChatRemoved $communityChatRemoved Optional. Service message: a chat was removed from
+ * a community
+ * @property-read CommunityChatJoined $communityChatJoined Optional. Service message: a chat was joined from
+ * a community
+ * @property-read TonWalletTransfer $tonWalletTransfer Optional. Service message: a TON wallet transfer
+ * @property-read PaidMessagesWaived $paidMessagesWaived Optional. Service message: paid messages were waived
+ * @property-read WriteAccessAllowed $writeAccessAllowed Optional. Service message: the user allowed the bot to
+ * write messages after adding it to the attachment or side menu
+
  * @property-read InlineKeyboard $replyMarkup Optional. Inline keyboard attached to the message. login_url buttons are
  * represented as ordinary url buttons.
  *
  * @property object $editedMessageId
+ * @property-read User $guestBotCallerUser Optional. The user who invoked the bot in guest mode
+ * @property-read Chat $guestBotCallerChat Optional. The chat where the bot was invoked in guest mode
+ * @property-read string $guestQueryId Optional. Identifier of the guest query
  *
  * @property-read string|null $command
  * @property-read string|null $fullCommand
@@ -206,10 +282,12 @@ class Message extends Entity
             'sticker',
             'story',
             'video',
+            'livePhoto',
             'videoNote',
             'voice',
             'caption',
             'captionEntities',
+            'richMessage',
             'contact',
             'dice',
             'game',
@@ -233,6 +311,15 @@ class Message extends Entity
             'pinnedMessage',
             'invoice',
             'successfulPayment',
+            'gift',
+            'paidMedia',
+            'uniqueGift',
+            'paidMessageStarCount',
+            'paidMessagePriceChanged',
+            'checklist',
+            'checklistTasksDone',
+            'checklistTasksAdded',
+            'directMessagePriceChanged',
             'userShared',
             'usersShared',
             'chatShared',
@@ -254,8 +341,36 @@ class Message extends Entity
             'videoChatEnded',
             'videoChatParticipantsInvited',
             'webAppData',
+            'externalReply',
+            'directMessagesTopic',
+            'replyToChecklistTaskId',
+            'suggestedPostInfo',
+            'suggestedPostApproved',
+            'suggestedPostApprovalFailed',
+            'suggestedPostDeclined',
+            'suggestedPostPaid',
+            'suggestedPostRefunded',
+            'giftUpgradeSent',
+            'chatOwnerLeft',
+            'chatOwnerChanged',
+            'senderTag',
+            'pollOptionAdded',
+            'pollOptionDeleted',
+            'replyToPollOptionId',
             'replyMarkup',
-            'editedMessageId'
+            'managedBotCreated',
+            'editedMessageId',
+            'guestBotCallerUser',
+            'guestBotCallerChat',
+            'guestQueryId',
+            'receiverUser',
+            'ephemeralMessageId',
+            'communityChatAdded',
+            'communityChatRemoved',
+            'communityChatJoined',
+            'tonWalletTransfer',
+            'paidMessagesWaived',
+            'writeAccessAllowed',
         ];
     }
 
@@ -275,6 +390,7 @@ class Message extends Entity
             'viaBot' => User::class,
             'entities' => [MessageEntity::class],
             'captionEntities' => [MessageEntity::class],
+            'richMessage' => RichMessage::class,
             'audio' => Audio::class,
             'document' => Document::class,
             'linkPreviewOptions' => LinkPreviewOptions::class,
@@ -284,6 +400,7 @@ class Message extends Entity
             'sticker' => Sticker::class,
             'story' => Story::class,
             'video' => Video::class,
+            'livePhoto' => LivePhoto::class,
             'voice' => Voice::class,
             'videoNote' => VideoNote::class,
             'contact' => Contact::class,
@@ -297,6 +414,14 @@ class Message extends Entity
             'pinnedMessage' => Message::class,
             'invoice' => Invoice::class,
             'successfulPayment' => SuccessfulPayment::class,
+            'gift' => Gift::class,
+            'paidMedia' => PaidMediaInfo::class,
+            'uniqueGift' => UniqueGift::class,
+            'paidMessagePriceChanged' => PaidMessagePriceChanged::class,
+            'checklist' => Checklist::class,
+            'checklistTasksDone' => ChecklistTasksDone::class,
+            'checklistTasksAdded' => ChecklistTasksAdded::class,
+            'directMessagePriceChanged' => DirectMessagePriceChanged::class,
             'userShared' => UserShared::class,
             'usersShared' => UsersShared::class,
             'chatShared' => ChatShared::class,
@@ -317,8 +442,31 @@ class Message extends Entity
             'videoChatEnded' => VideoChatEnded::class,
             'videoChatParticipantsInvited' => VideoChatParticipantsInvited::class,
             'webAppData' => WebAppData::class,
+            'externalReply' => ExternalReplyInfo::class,
+            'directMessagesTopic' => DirectMessagesTopic::class,
+            'suggestedPostInfo' => SuggestedPostInfo::class,
+            'suggestedPostApproved' => SuggestedPostApproved::class,
+            'suggestedPostApprovalFailed' => SuggestedPostApprovalFailed::class,
+            'suggestedPostDeclined' => SuggestedPostDeclined::class,
+            'suggestedPostPaid' => SuggestedPostPaid::class,
+            'suggestedPostRefunded' => SuggestedPostRefunded::class,
             'messageAutoDeleteTimerChanged' => MessageAutoDeleteTimerChanged::class,
+            'giftUpgradeSent' => GiftInfo::class,
+            'chatOwnerLeft' => ChatOwnerLeft::class,
+            'chatOwnerChanged' => ChatOwnerChanged::class,
+            'pollOptionAdded' => PollOptionAdded::class,
+            'pollOptionDeleted' => PollOptionDeleted::class,
             'replyMarkup' => InlineKeyboard::class,
+            'managedBotCreated' => ManagedBotCreated::class,
+            'guestBotCallerUser' => User::class,
+            'guestBotCallerChat' => Chat::class,
+            'receiverUser' => User::class,
+            'communityChatAdded' => CommunityChatAdded::class,
+            'communityChatRemoved' => CommunityChatRemoved::class,
+            'communityChatJoined' => CommunityChatJoined::class,
+            'tonWalletTransfer' => TonWalletTransfer::class,
+            'paidMessagesWaived' => PaidMessagesWaived::class,
+            'writeAccessAllowed' => WriteAccessAllowed::class,
         ];
     }
 
@@ -444,11 +592,14 @@ class Message extends Entity
             'successful_payment',
             'passport_data',
             'reply_markup',
+            'gift',
+            'unique_gift',
+            'rich_message',
         ];
 
         $is_command = (string) $this->getCommand() !== '';
         foreach ($types as $type) {
-            if ($this->getAttribute($type) !== null) {
+            if ($this->getAttribute($this->toCamelCase($type)) !== null) {
                 if ($is_command && $type === 'text') {
                     return 'command';
                 }

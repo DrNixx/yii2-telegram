@@ -16,7 +16,6 @@ use yii\helpers\ArrayHelper;
  *   'input_message_content' => <InputMessageContent>,
  *   'reply_markup' => <InlineKeyboard>,
  *   'url' => '',
- *   'hide_url' => true,
  *   'description' => '',
  *   'thumb_url' => '',
  *   'thumb_width' => 30,
@@ -26,7 +25,6 @@ use yii\helpers\ArrayHelper;
  *
  * @property string $title Title of the result
  * @property string $url Optional. URL of the result
- * @property bool $hideUrl Optional. Pass True, if you don't want the URL to be shown in the message
  * @property string $description Optional. Short description of the result
  * @property string $thumbUrl Optional. Url of the thumbnail for the result
  * @property int $thumbWidth Optional. Thumbnail width
@@ -44,7 +42,6 @@ class InlineQueryResultArticle extends InlineEntity
             [
                 'title',
                 'url',
-                'hideUrl',
                 'description',
                 'thumbUrl',
                 'thumbWidth',

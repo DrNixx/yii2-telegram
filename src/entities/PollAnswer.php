@@ -13,6 +13,7 @@ namespace onix\telegram\entities;
  * @property-read User $user The user, who changed the answer to the poll
  * @property-read int[] $optionIds 0-based identifiers of answer options, chosen by the user.
  * May be empty if the user retracted their vote.
+ * @property-read string[]|null $optionPersistentIds Optional. Persistent identifiers of the chosen options
  */
 class PollAnswer extends Entity
 {
@@ -21,7 +22,7 @@ class PollAnswer extends Entity
      */
     public function attributes(): array
     {
-        return ['pollId', 'user', 'optionIds'];
+        return ['pollId', 'user', 'optionIds', 'optionPersistentIds'];
     }
 
     /**

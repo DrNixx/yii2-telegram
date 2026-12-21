@@ -27,6 +27,10 @@ use yii\helpers\ArrayHelper;
  * @property int $height Optional. Video height
  * @property int $duration Optional. Video duration
  * @property bool $supportsStreaming Optional. Pass True, if the uploaded video is suitable for streaming
+ * @property string|null $cover Optional. Cover for the video in the message. Pass a file_id to send a file that
+ * exists on the Telegram servers, pass an HTTP URL for Telegram to get a file from the Internet, or pass
+ * "attach://<file_attach_name>" to upload a new one
+ * @property int|null $startTimestamp Optional. Start timestamp for the video in the message
  */
 class InputMediaVideo extends InputEntity implements InputMedia
 {
@@ -37,7 +41,7 @@ class InputMediaVideo extends InputEntity implements InputMedia
     {
         return ArrayHelper::merge(
             parent::attributes(),
-            ['width', 'height', 'duration', 'supportsStreaming']
+            ['width', 'height', 'duration', 'supportsStreaming', 'cover', 'startTimestamp']
         );
     }
 

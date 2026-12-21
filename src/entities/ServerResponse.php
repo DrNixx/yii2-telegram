@@ -2,9 +2,19 @@
 
 namespace onix\telegram\entities;
 
+use onix\telegram\entities\business\BusinessConnection;
 use onix\telegram\entities\chatMember\ChatMember;
 use onix\telegram\entities\chatMember\Factory as ChatMemberFactory;
+use onix\telegram\entities\chatShareTheme\ChatShareThemeBackdrop;
 use onix\telegram\entities\games\GameHighScore;
+use onix\telegram\entities\guest\SentGuestMessage;
+use onix\telegram\entities\gifts\Gifts;
+use onix\telegram\entities\gifts\OwnedGifts;
+use onix\telegram\entities\gifts\UniqueGift;
+use onix\telegram\entities\managedBot\BotAccessSettings;
+use onix\telegram\entities\managedBot\PreparedKeyboardButton;
+use onix\telegram\entities\payments\StarAmount;
+use onix\telegram\entities\payments\StarTransactions;
 
 /**
  * Class ServerResponse
@@ -108,10 +118,10 @@ class ServerResponse extends Entity
 
         $result_object_types = [
             'getWebhookInfo'                  => WebhookInfo::class,
-            'getMe'                           => User::class,
+            'getMe'                           => BotFullInfo::class,
             'getUserProfilePhotos'            => UserProfilePhotos::class,
             'getFile'                         => File::class,
-            'getChat'                         => Chat::class,
+            'getChat'                         => ChatFullInfo::class,
             'getChatMember'                   => ChatMemberFactory::class,
             //'getMyName'                       => BotName::class,
             //'getMyDescription'                => BotDescription::class,
@@ -120,6 +130,23 @@ class ServerResponse extends Entity
             //'getMyDefaultAdministratorRights' => ChatAdministratorRights::class,
             'getStickerSet'                   => StickerSet::class,
             'stopPoll'                        => Poll::class,
+            'savePreparedInlineMessage'      => PreparedInlineMessage::class,
+            'getAvailableGifts'              => Gifts::class,
+            'getUserGifts'                   => OwnedGifts::class,
+            'getChatGifts'                   => OwnedGifts::class,
+            'getStarTransactions'            => StarTransactions::class,
+            'getMyStarBalance'               => StarAmount::class,
+            'postStory'                      => Story::class,
+            'editStory'                      => Story::class,
+            'repostStory'                    => Story::class,
+            'getUserProfileAudios'           => UserProfileAudios::class,
+            'getBusinessConnection'          => BusinessConnection::class,
+            'getBusinessAccountStarBalance'  => StarAmount::class,
+            'getBusinessAccountGifts'        => OwnedGifts::class,
+            'getUniqueGift'                  => UniqueGift::class,
+            'savePreparedKeyboardButton'     => PreparedKeyboardButton::class,
+            'answerGuestQuery'               => SentGuestMessage::class,
+            'getManagedBotAccessSettings'    => BotAccessSettings::class,
             //'answerWebAppQuery'               => SentWebAppMessage::class,
         ];
 
@@ -146,6 +173,8 @@ class ServerResponse extends Entity
             'getCustomEmojiStickers'    => Sticker::class,
             'getGameHighScores'         => GameHighScore::class,
             'sendMediaGroup'            => Message::class,
+            'getUserPersonalChatMessages'    => Message::class,
+            'getChatShareThemeBackdrops'     => ChatShareThemeBackdrop::class,
         ];
 
         $object_class = $result_object_types[$action] ?? Update::class;

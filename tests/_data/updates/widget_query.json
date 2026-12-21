@@ -1,0 +1,9 @@
+{
+  "update_id": 302,
+  "widget_query": {
+    "id": "wq-1",
+    "type": {"type": "wallet"},
+    "user": {"id": 1, "first_name": "Owner"},
+    "data": "payload"
+  }
+}

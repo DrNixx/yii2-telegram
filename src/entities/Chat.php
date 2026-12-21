@@ -45,6 +45,8 @@ namespace onix\telegram\entities;
  * Returned only in getChat.
  *
  * @property bool $allMembersAreAdministrators Optional. True if a group has 'All Members Are Admins' enabled.
+ * @property-read bool $isDirectMessages Optional. True, if the chat is a direct messages chat
+ * @property-read Chat $parentChat Optional. For supergroups, the chat to which the supergroup is connected
  */
 class Chat extends Entity
 {
@@ -71,7 +73,9 @@ class Chat extends Entity
             'hasProtectedContent',
             'stickerSetName',
             'canSetStickerSet',
-            'allMembersAreAdministrators'
+            'allMembersAreAdministrators',
+            'isDirectMessages',
+            'parentChat'
         ];
     }
 
@@ -84,6 +88,7 @@ class Chat extends Entity
             'photo' => ChatPhoto::class,
             'pinnedMessage' => Message::class,
             'permissions' => ChatPermissions::class,
+            'parentChat' => Chat::class,
         ];
     }
 

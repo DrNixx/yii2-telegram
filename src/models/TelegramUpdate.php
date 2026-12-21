@@ -53,6 +53,14 @@ use yii\helpers\ArrayHelper;
  * @property object|null $removedChatBoostId Optional. A boost was removed from a chat. The bot must be
  * an administrator in the chat to receive these updates.
  *
+ * @property string|null $businessConnectionId Unique identifier of the business connection
+ * @property string|null $deletedBusinessMessagesId Unique identifier of the business connection for deleted messages
+ * @property int|null $managedBotId Identifier of the managed bot
+ * @property string|null $guestMessageInlineMessageId Identifier of the sent inline message
+ * @property int|null $subscriptionUserId Identifier of the user whose subscription was updated
+ * @property string|null $widgetQueryId Unique identifier of the widget query
+ * @property string|null $sharedWidgetQueryId Unique identifier of the shared widget query
+ *
  * @property-read int $id Update's unique identifier
  */
 class TelegramUpdate extends TelegramActiveRecord
@@ -80,6 +88,13 @@ class TelegramUpdate extends TelegramActiveRecord
         'chatJoinRequest' => 'chatJoinRequestId',
         'chatBoost' => 'chatBoostId',
         'removedChatBoost' => 'removedChatBoostId',
+        'businessConnection' => 'businessConnectionId',
+        'deletedBusinessMessages' => 'deletedBusinessMessagesId',
+        'managedBot' => 'managedBotId',
+        'guestMessage' => 'guestMessageInlineMessageId',
+        'subscription' => 'subscriptionUserId',
+        'widgetQuery' => 'widgetQueryId',
+        'sharedWidgetQuery' => 'sharedWidgetQueryId',
     ];
 
     /**
@@ -111,6 +126,21 @@ class TelegramUpdate extends TelegramActiveRecord
                     'pollId',
                     'preCheckoutQueryId',
                     'shippingQueryId',
+                    'businessConnectionId',
+                    'deletedBusinessMessagesId',
+                ], 'string'
+            ],
+            [
+                [
+                    'managedBotId',
+                    'subscriptionUserId',
+                ], 'integer'
+            ],
+            [
+                [
+                    'guestMessageInlineMessageId',
+                    'widgetQueryId',
+                    'sharedWidgetQueryId',
                 ], 'string'
             ],
             [
