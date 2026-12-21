@@ -158,6 +158,7 @@ final class ApiSpec
         'editMessageWidgetData',
         'editSharedWidgetData',
         'getChatShareThemeBackdrops',
+        'setMySettings',
     ];
 
     /** @var string[] */

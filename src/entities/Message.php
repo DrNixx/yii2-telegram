@@ -228,6 +228,8 @@ use onix\telegram\entities\ton\TonWalletTransfer;
  * a community
  * @property-read TonWalletTransfer $tonWalletTransfer Optional. Service message: a TON wallet transfer
  * @property-read PaidMessagesWaived $paidMessagesWaived Optional. Service message: paid messages were waived
+ * @property-read WriteAccessAllowed $writeAccessAllowed Optional. Service message: the user allowed the bot to
+ * write messages after adding it to the attachment or side menu
 
  * @property-read InlineKeyboard $replyMarkup Optional. Inline keyboard attached to the message. login_url buttons are
  * represented as ordinary url buttons.
@@ -368,6 +370,7 @@ class Message extends Entity
             'communityChatJoined',
             'tonWalletTransfer',
             'paidMessagesWaived',
+            'writeAccessAllowed',
         ];
     }
 
@@ -463,6 +466,7 @@ class Message extends Entity
             'communityChatJoined' => CommunityChatJoined::class,
             'tonWalletTransfer' => TonWalletTransfer::class,
             'paidMessagesWaived' => PaidMessagesWaived::class,
+            'writeAccessAllowed' => WriteAccessAllowed::class,
         ];
     }
 

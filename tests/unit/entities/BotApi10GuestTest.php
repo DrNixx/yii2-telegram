@@ -5,6 +5,7 @@
 namespace onix\telegram\tests\unit\entities;
 
 use Codeception\Test\Unit;
+use onix\telegram\entities\BotFullInfo;
 use onix\telegram\entities\Message;
 use onix\telegram\entities\User;
 
@@ -29,7 +30,7 @@ class BotApi10GuestTest extends Unit
 
     public function testUserSupportsGuestQueries(): void
     {
-        $user = new User(['id' => 1, 'first_name' => 'Bot', 'supports_guest_queries' => true]);
+        $user = new BotFullInfo(['id' => 1, 'first_name' => 'Bot', 'supports_guest_queries' => true]);
         self::assertTrue($user->supportsGuestQueries);
     }
 }

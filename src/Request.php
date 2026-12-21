@@ -236,7 +236,8 @@ use yii\httpclient\Client;
  *
  * @method ServerResponse answerCallbackQuery(array<string, mixed> $data) Use this method to send answers to callback queries
  * sent from inline keyboards. The answer will be displayed to the user as a notification at the top of the chat screen
- * or as an alert. On success, True is returned.
+ * or as an alert. On success, True is returned. The callback_query_mode parameter controls how the answer is
+ * displayed (notification or alert).
  *
  * @method ServerResponse answerInlineQuery(array<string, mixed> $data) Use this method to send answers to an inline query.
  * On success, True is returned.
@@ -541,6 +542,9 @@ use yii\httpclient\Client;
  *
  * @method ServerResponse getChatShareThemeBackdrops(array<string, mixed> $data) Use this method to get a list of
  * available chat share theme backdrops. On success, an array of ChatShareThemeBackdrop objects is returned.
+ *
+ * @method ServerResponse setMySettings(array<string, mixed> $data) Use this method to change the bot's settings.
+ * Returns True on success.
  */
 class Request extends Component
 {

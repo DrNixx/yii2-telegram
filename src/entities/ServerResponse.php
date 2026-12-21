@@ -118,7 +118,7 @@ class ServerResponse extends Entity
 
         $result_object_types = [
             'getWebhookInfo'                  => WebhookInfo::class,
-            'getMe'                           => User::class,
+            'getMe'                           => BotFullInfo::class,
             'getUserProfilePhotos'            => UserProfilePhotos::class,
             'getFile'                         => File::class,
             'getChat'                         => ChatFullInfo::class,

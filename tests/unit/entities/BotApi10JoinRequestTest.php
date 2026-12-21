@@ -5,6 +5,7 @@
 namespace onix\telegram\tests\unit\entities;
 
 use Codeception\Test\Unit;
+use onix\telegram\entities\BotFullInfo;
 use onix\telegram\entities\ChatFullInfo;
 use onix\telegram\entities\ChatJoinRequest;
 use onix\telegram\entities\User;
@@ -23,7 +24,7 @@ class BotApi10JoinRequestTest extends Unit
 
         self::assertSame('jrq-1', $request->queryId);
 
-        $user = new User(['id' => 1, 'first_name' => 'Bot', 'supports_join_request_queries' => true]);
+        $user = new BotFullInfo(['id' => 1, 'first_name' => 'Bot', 'supports_join_request_queries' => true]);
         self::assertTrue($user->supportsJoinRequestQueries);
     }
 

@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Bot API 10.5
+
+- `BotFullInfo` for `getMe`, getMe-only fields moved out of `User` (**BC break**).
+- `WriteAccessAllowed.inviter` and `Message.writeAccessAllowed`.
+- `setMySettings` method.
+- `CallbackQuery` keeps `inline_message_id` when `message` is omitted (`callback_query_mode`); **BC break:** `CallbackQuery.message` becomes optional.
+- **BC break (10.5):** `text` replaced by `blocks` in `RichBlockExpandableBlockQuotation`/`InputRichBlockExpandableBlockQuotation`.
+
 ### Bot API 10.0-10.4
 
 - Guest mode (`SentGuestMessage`, `answerGuestQuery`, `Message` guest fields, `User.supportsGuestQueries`), chat management methods, managed access settings.
