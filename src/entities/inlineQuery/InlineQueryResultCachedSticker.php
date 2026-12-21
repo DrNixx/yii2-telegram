@@ -36,7 +36,7 @@ class InlineQueryResultCachedSticker extends InlineEntity
     /**
      * InlineQueryResultCachedSticker constructor
      *
-     * @param array $config
+     * @param array<string, mixed> $config
      */
     public function __construct(array $config = [])
     {

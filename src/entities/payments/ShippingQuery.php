@@ -43,7 +43,7 @@ class ShippingQuery extends Entity
      * Answer this shipping query.
      *
      * @param bool  $ok
-     * @param array $data
+     * @param array<string, mixed> $data
      *
      * @return ServerResponse
      */

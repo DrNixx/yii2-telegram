@@ -15,7 +15,7 @@ class PassportElementErrorTranslationFiles extends PassportElementErrorFiles
     /**
      * @inheritDoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 

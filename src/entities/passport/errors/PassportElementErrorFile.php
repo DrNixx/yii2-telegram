@@ -30,7 +30,7 @@ class PassportElementErrorFile extends ErrorEntity
     /**
      * @inheritDoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 

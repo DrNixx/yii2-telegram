@@ -4,7 +4,7 @@ namespace onix\telegram\entities\inputMedia;
 
 interface InputMedia
 {
-    public function getMedia();
+    public function getMedia(): mixed;
 
-    public function getThumb();
+    public function getThumb(): mixed;
 }

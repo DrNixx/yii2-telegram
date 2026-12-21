@@ -47,7 +47,7 @@ class InlineQueryResultMpeg4Gif extends InlineEntity
     /**
      * InlineQueryResultMpeg4Gif constructor
      *
-     * @param array $config
+     * @param array<string, mixed> $config
      */
     public function __construct(array $config = [])
     {

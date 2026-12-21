@@ -20,7 +20,7 @@ class InputMediaPhoto extends InputEntity
     /**
      * InputMediaPhoto constructor
      *
-     * @param array $config
+     * @param array<string, mixed> $config
      */
     public function __construct(array $config = [])
     {

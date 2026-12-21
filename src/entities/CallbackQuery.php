@@ -48,7 +48,7 @@ class CallbackQuery extends Entity
     /**
      * Answer this callback query.
      *
-     * @param array $data
+     * @param array<string, mixed> $data
      *
      * @return ServerResponse
      */

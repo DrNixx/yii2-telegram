@@ -62,7 +62,7 @@ class InlineQueryResultVideo extends InlineEntity
     /**
      * InlineQueryResultVideo constructor
      *
-     * @param array $config
+     * @param array<string, mixed> $config
      */
     public function __construct(array $config = [])
     {

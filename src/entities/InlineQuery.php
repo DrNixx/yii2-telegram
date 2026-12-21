@@ -44,7 +44,7 @@ class InlineQuery extends Entity
      * Answer this inline query with the passed results.
      *
      * @param InlineQueryResult[] $results
-     * @param array               $data
+     * @param array<string, mixed> $data
      *
      * @return ServerResponse
      */

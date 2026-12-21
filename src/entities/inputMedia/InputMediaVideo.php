@@ -44,7 +44,7 @@ class InputMediaVideo extends InputEntity implements InputMedia
     /**
      * InputMediaVideo constructor
      *
-     * @param array $config
+     * @param array<string, mixed> $config
      */
     public function __construct(array $config = [])
     {

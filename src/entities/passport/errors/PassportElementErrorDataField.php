@@ -31,7 +31,7 @@ class PassportElementErrorDataField extends ErrorEntity
     /**
      * PassportElementErrorDataField constructor
      *
-     * @param array $config
+     * @param array<string, mixed> $config
      */
     public function __construct(array $config = [])
     {

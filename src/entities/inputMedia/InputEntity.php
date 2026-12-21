@@ -32,12 +32,12 @@ abstract class InputEntity extends Entity implements InputMedia
         return ['type', 'media', 'thumb', 'caption', 'parseMode'];
     }
 
-    public function getMedia()
+    public function getMedia(): mixed
     {
         return parent::__get('media');
     }
 
-    public function getThumb()
+    public function getThumb(): mixed
     {
         return parent::__get('thumb');
     }

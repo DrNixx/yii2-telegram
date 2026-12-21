@@ -47,7 +47,7 @@ class KeyboardButton extends Entity
 
     /**
      * KeyboardButton constructor.
-     * @param array|string $config
+     * @param array<string, mixed>|string $config
      */
     public function __construct($config)
     {

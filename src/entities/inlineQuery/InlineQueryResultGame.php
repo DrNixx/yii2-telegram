@@ -35,7 +35,7 @@ class InlineQueryResultGame extends InlineEntity
     /**
      * InlineQueryResultGame constructor
      *
-     * @param array $config
+     * @param array<string, mixed> $config
      */
     public function __construct(array $config = [])
     {

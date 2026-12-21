@@ -46,7 +46,7 @@ class PreCheckoutQuery extends Entity
      * Answer this pre-checkout query.
      *
      * @param bool  $ok
-     * @param array $data
+     * @param array<string, mixed> $data
      *
      * @return ServerResponse
      */
