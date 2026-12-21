@@ -80,7 +80,7 @@ class InlineKeyboardButton extends KeyboardButton
     /**
      * Check if the passed data array could be an InlineKeyboardButton.
      *
-     * @param array $data
+     * @param mixed $data
      *
      * @return bool
      */
@@ -98,6 +98,7 @@ class InlineKeyboardButton extends KeyboardButton
                );
     }
 
+    /** @var array<string, bool> */
     private static $_uniqueParams = [
         'url' => false,
         'loginUrl' => false,
@@ -119,7 +120,7 @@ class InlineKeyboardButton extends KeyboardButton
     /**
      * @param string $attribute
      */
-    public function validateParams($attribute)
+    public function validateParams($attribute): void
     {
         $num_params = 0;
 

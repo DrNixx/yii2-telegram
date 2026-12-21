@@ -329,8 +329,8 @@ class Message extends Entity
      */
     public function getFullCommand(): ?string
     {
-        $text = $this->text;
-        if (!str_starts_with($text ?? '', '/')) {
+        $text = $this->getAttribute('text');
+        if (!is_string($text) || !str_starts_with($text, '/')) {
             return null;
         }
 
@@ -349,7 +349,7 @@ class Message extends Entity
     public function getCommand(): ?string
     {
         $full_command = $this->fullCommand;
-        if (!str_starts_with($full_command ?? '', '/')) {
+        if (!str_starts_with($full_command, '/')) {
             return null;
         }
         $full_command = substr($full_command, 1);
@@ -399,7 +399,7 @@ class Message extends Entity
     public function botAddedInChat(): bool
     {
         foreach ($this->newChatMembers as $member) {
-            if ($member instanceof User && $member->username === $this->telegram->botUsername) {
+            if ($member->username === $this->telegram->botUsername) {
                 return true;
             }
         }

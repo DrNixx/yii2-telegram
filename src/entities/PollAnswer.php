@@ -11,7 +11,7 @@ namespace onix\telegram\entities;
  *
  * @property-read string $pollId Unique poll identifier
  * @property-read User $user The user, who changed the answer to the poll
- * @property-read array $optionIds 0-based identifiers of answer options, chosen by the user.
+ * @property-read int[] $optionIds 0-based identifiers of answer options, chosen by the user.
  * May be empty if the user retracted their vote.
  */
 class PollAnswer extends Entity

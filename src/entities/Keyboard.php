@@ -25,7 +25,7 @@ use Yii;
  * 2) if the bot's message is a reply (has reply_to_message_id), sender of the original message.
  *
  * @property string $keyboardType The type of keyboard, either "inline_keyboard" or "keyboard".
- * @property array $keyboard Array of button rows, each represented by an Array of KeyboardButton objects
+ * @property KeyboardButton[][] $keyboard Array of button rows, each represented by an Array of KeyboardButton objects
  * of InlineKeyboardButton objects
  *
  * @property-read bool $removeKeyboard Requests clients to remove the custom keyboard (user will not be able to
@@ -135,7 +135,7 @@ class Keyboard extends Entity
     /**
      * Get the proper keyboard button class for this keyboard.
      *
-     * @return string
+     * @return class-string<KeyboardButton>
      */
     public function getKeyboardButtonClass(): string
     {
@@ -155,7 +155,7 @@ class Keyboard extends Entity
     /**
      * If no explicit keyboard is passed, try to create one from the parameters.
      *
-     * @return array
+     * @return array<string, mixed>
      */
     protected function createFromParams(): array
     {
@@ -234,9 +234,9 @@ class Keyboard extends Entity
     /**
      * Parse a given row to the correct array format.
      *
-     * @param $row
+     * @param mixed $row
      *
-     * @return array|null
+     * @return KeyboardButton[]|null
      */
     protected function parseRow($row): ?array
     {
@@ -257,7 +257,7 @@ class Keyboard extends Entity
     /**
      * Parse a given button to the correct KeyboardButton object type.
      *
-     * @param array|string|KeyboardButton $button
+     * @param mixed $button
      *
      * @return KeyboardButton|null
      */
@@ -281,7 +281,7 @@ class Keyboard extends Entity
      *
      * @link https://core.telegram.org/bots/api/#replykeyboardremove
      *
-     * @param array $data
+     * @param array<string, mixed> $data
      *
      * @return Keyboard
      */
@@ -295,7 +295,7 @@ class Keyboard extends Entity
      *
      * @link https://core.telegram.org/bots/api#forcereply
      *
-     * @param array $data
+     * @param array<string, mixed> $data
      *
      * @return Keyboard
      */

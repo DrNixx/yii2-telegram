@@ -7,7 +7,7 @@ namespace onix\telegram\entities;
  *
  * @link https://core.telegram.org/bots/api#inlinekeyboardmarkup
  *
- * @property-read array $inlineKeyboard Array of button rows, each represented by an Array
+ * @property-read InlineKeyboardButton[][] $inlineKeyboard Array of button rows, each represented by an Array
  */
 class InlineKeyboard extends Keyboard
 {

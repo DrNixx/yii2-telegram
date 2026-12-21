@@ -61,7 +61,7 @@ class KeyboardButton extends Entity
     /**
      * Check if the passed data array could be a KeyboardButton.
      *
-     * @param array $data
+     * @param mixed $data
      *
      * @return bool
      */
@@ -70,6 +70,7 @@ class KeyboardButton extends Entity
         return is_array($data) && array_key_exists('text', $data);
     }
 
+    /** @var string[] */
     private static $_uniqueParams = [
         'requestContact',
         'requestLocation',
@@ -87,7 +88,7 @@ class KeyboardButton extends Entity
     /**
      * @param string $attribute
      */
-    public function validateRequest($attribute)
+    public function validateRequest($attribute): void
     {
         // Make sure only 1 of the optional request fields is set.
         $field_count = array_filter([

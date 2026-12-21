@@ -52,7 +52,7 @@ class ServerResponse extends Entity
      *
      * @link https://stackoverflow.com/a/4254008
      *
-     * @param array $array
+     * @param array<int|string, mixed> $array
      *
      * @return bool
      */
@@ -96,7 +96,7 @@ class ServerResponse extends Entity
     /**
      * Create and return the object of the received result
      *
-     * @param array  $result
+     * @param array<string, mixed> $result
      *
      * BotDescription|BotName|BotShortDescription|Chat|ChatAdministratorRights|ChatMember|File|Message|MenuButton|Poll|SentWebAppMessage|StickerSet|User|UserProfilePhotos|WebhookInfo
      * @return Chat|ChatMember|File|Message|Poll|StickerSet|User|UserProfilePhotos|WebhookInfo|Entity
@@ -130,9 +130,8 @@ class ServerResponse extends Entity
     /**
      * Create and return the objects array of the received result
      *
-     * @param array  $results
-     * //BotCommand[]|ChatMember[]|GameHighScore[]|Message[]|Sticker[]|Update[]
-     * @return BotCommand[]|ChatMember[]|GameHighScore[]|Message[]|Sticker[]|Update[]
+     * @param array<int, array<string, mixed>> $results
+     * @return Entity[]
      */
     private function createResultObjects(array $results)
     {
