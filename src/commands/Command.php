@@ -3,6 +3,7 @@
 namespace onix\telegram\commands;
 
 use onix\telegram\entities\CallbackQuery;
+use onix\telegram\entities\Chat;
 use onix\telegram\entities\ChatMemberUpdated;
 use onix\telegram\entities\ChosenInlineResult;
 use onix\telegram\entities\InlineQuery;
@@ -11,6 +12,7 @@ use onix\telegram\entities\payments\PreCheckoutQuery;
 use onix\telegram\entities\payments\ShippingQuery;
 use onix\telegram\entities\Poll;
 use onix\telegram\entities\ServerResponse;
+use onix\telegram\entities\User;
 use onix\telegram\entities\Update;
 use onix\telegram\exceptions\TelegramException;
 use onix\telegram\Request;
@@ -56,7 +58,7 @@ use yii\helpers\ArrayHelper;
  * @property-read string $category Command category
  * @property-read string $description Command description
  * @property-read string $version Command version
- * @property-read array $config Command config
+ * @property-read array<string, mixed> $config Command config
  * @property-read Update $update
  */
 abstract class Command extends BaseObject
@@ -64,8 +66,7 @@ abstract class Command extends BaseObject
     /**
      * Telegram object
      *
-     * @var Telegram
-     */
+     * @var Telegram|null     */
     private $_telegram;
 
     /**
@@ -134,7 +135,7 @@ abstract class Command extends BaseObject
     /**
      * Command config
      *
-     * @var array
+     * @var array<string, mixed>
      */
     protected $config = [];
 
@@ -148,7 +149,7 @@ abstract class Command extends BaseObject
      *
      * @throws InvalidConfigException
      */
-    public function init()
+    public function init(): void
     {
         $this->config = $this->getTelegram()->getCommandConfig($this->name);
         $this->request = $this->getTelegram()->request;
@@ -159,10 +160,14 @@ abstract class Command extends BaseObject
      *
      * @throws InvalidConfigException
      */
-    public function getTelegram()
+    public function getTelegram(): Telegram
     {
-        if (empty($this->_telegram)) {
-            $this->_telegram = Yii::$app->get('telegram');
+        if ($this->_telegram === null) {
+            $telegram = Yii::$app->get('telegram');
+            if (!$telegram instanceof Telegram) {
+                throw new InvalidConfigException('The "telegram" component must be an instance of ' . Telegram::class . '.');
+            }
+            $this->_telegram = $telegram;
         }
 
         return $this->_telegram;
@@ -171,7 +176,7 @@ abstract class Command extends BaseObject
     /**
      * @param Telegram $value
      */
-    public function setTelegram(Telegram $value)
+    public function setTelegram(Telegram $value): void
     {
         $this->_telegram = $value;
     }
@@ -212,9 +217,13 @@ abstract class Command extends BaseObject
     public function preExecute()
     {
         if ($this->isPrivateOnly() && $this->removeNonPrivateMessage()) {
-            $message = $this->message;
+            $message = $this->__get('message');
+            if (!$message instanceof Message) {
+                return $this->request->emptyResponse();
+            }
 
-            if ($user = $message->from) {
+            $user = $message->getAttribute('from');
+            if ($user instanceof User) {
                 return $this->request->sendMessage([
                     'chat_id' => $user->id,
                     'parse_mode' => 'Markdown',
@@ -424,12 +433,14 @@ abstract class Command extends BaseObject
      */
     protected function removeNonPrivateMessage()
     {
-        $message = $this->message ?: $this->editedMessage;
+        $message = $this->__get('message');
+        if (!$message instanceof Message) {
+            $message = $this->__get('editedMessage');
+        }
 
-        if ($message) {
-            $chat = $message->chat;
-
-            if (!$chat->isPrivateChat()) {
+        if ($message instanceof Message) {
+            $chat = $message->getAttribute('chat');
+            if ($chat instanceof Chat && !$chat->isPrivateChat()) {
                 // Delete the falsely called command message.
                 $this->request->deleteMessage([
                     'chat_id' => $chat->id,
@@ -448,7 +459,7 @@ abstract class Command extends BaseObject
      *
      * @param Message|null $message
      */
-    protected function setReplyLanguage(?Message $message = null)
+    protected function setReplyLanguage(?Message $message = null): void
     {
     }
 
@@ -456,7 +467,7 @@ abstract class Command extends BaseObject
      * Helper to reply to a chat directly.
      *
      * @param string $text
-     * @param array $data
+     * @param array<string, mixed> $data
      *
      * @return ServerResponse
      *
@@ -464,18 +475,14 @@ abstract class Command extends BaseObject
      */
     public function replyToChat(string $text, array $data = []): ServerResponse
     {
-        if (
-            $message = $this->message ?:
-            $this->editedMessage ?:
-            $this->channelPost ?:
-            $this->editedChannelPost ?:
-            $this->myChatMember ?:
-            $this->chatMember
-        ) {
-            return $this->request->sendMessage(ArrayHelper::merge([
-                'chat_id' => $message->chat->id,
-                'text' => $text,
-            ], $data));
+        foreach (['message', 'editedMessage', 'channelPost', 'editedChannelPost', 'myChatMember', 'chatMember'] as $property) {
+            $message = $this->__get($property);
+            if ($message instanceof Message || $message instanceof ChatMemberUpdated) {
+                return $this->request->sendMessage(ArrayHelper::merge([
+                    'chat_id' => $message->chat->id,
+                    'text' => $text,
+                ], $data));
+            }
         }
 
         return $this->request->emptyResponse();
@@ -485,7 +492,7 @@ abstract class Command extends BaseObject
      * Helper to reply to a user directly.
      *
      * @param string $text
-     * @param array $data
+     * @param array<string, mixed> $data
      *
      * @return ServerResponse
      *
@@ -494,11 +501,19 @@ abstract class Command extends BaseObject
      */
     public function replyToUser(string $text, array $data = [])
     {
-        if ($message = $this->message ?: $this->editedMessage) {
-            return $this->request->sendMessage(ArrayHelper::merge([
-                'chat_id' => $message->from->id,
-                'text' => $text,
-            ], $data));
+        foreach (['message', 'editedMessage'] as $property) {
+            $message = $this->__get($property);
+            if (!$message instanceof Message) {
+                continue;
+            }
+
+            $from = $message->getAttribute('from');
+            if ($from instanceof User) {
+                return $this->request->sendMessage(ArrayHelper::merge([
+                    'chat_id' => $from->id,
+                    'text' => $text,
+                ], $data));
+            }
         }
 
         return $this->request->emptyResponse();
