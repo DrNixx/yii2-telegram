@@ -67,4 +67,41 @@ class RequestInitializationTest extends Unit
         $this->assertInstanceOf(Request::class, $tg->getRequest());
         $this->assertSame($tg, $tg->getRequest()->telegram);
     }
+
+    public function testPreRegisteredRequestIsLinkedToTelegram()
+    {
+        \Yii::$app->set('tgRequest', ['class' => Request::class]);
+
+        $tg = new Telegram([
+            'api_key' => '123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11',
+            'bot_username' => 'testbot',
+        ]);
+
+        $request = \Yii::$app->get('tgRequest');
+
+        $this->assertSame($request, $tg->getRequest());
+        $this->assertSame($tg, $tg->getRequest()->telegram);
+        $this->assertSame($tg, $request->telegram);
+    }
+
+    public function testSecondTelegramOverwritesSharedRequestReference()
+    {
+        \Yii::$app->clear('tgRequest');
+
+        $tg1 = new Telegram([
+            'api_key' => '123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11',
+            'bot_username' => 'testbot',
+        ]);
+        $request1 = $tg1->getRequest();
+
+        $tg2 = new Telegram([
+            'api_key' => '123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11',
+            'bot_username' => 'testbot',
+        ]);
+        $request2 = $tg2->getRequest();
+
+        $this->assertSame($request1, $request2);
+        $this->assertSame($tg2, $request2->telegram);
+        $this->assertSame($tg2, \Yii::$app->get('tgRequest')->telegram);
+    }
 }
