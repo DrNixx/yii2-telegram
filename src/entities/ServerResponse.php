@@ -5,6 +5,7 @@ namespace onix\telegram\entities;
 use onix\telegram\entities\business\BusinessConnection;
 use onix\telegram\entities\chatMember\ChatMember;
 use onix\telegram\entities\chatMember\Factory as ChatMemberFactory;
+use onix\telegram\entities\chatShareTheme\ChatShareThemeBackdrop;
 use onix\telegram\entities\games\GameHighScore;
 use onix\telegram\entities\guest\SentGuestMessage;
 use onix\telegram\entities\gifts\Gifts;
@@ -173,6 +174,7 @@ class ServerResponse extends Entity
             'getGameHighScores'         => GameHighScore::class,
             'sendMediaGroup'            => Message::class,
             'getUserPersonalChatMessages'    => Message::class,
+            'getChatShareThemeBackdrops'     => ChatShareThemeBackdrop::class,
         ];
 
         $object_class = $result_object_types[$action] ?? Update::class;

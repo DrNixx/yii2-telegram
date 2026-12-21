@@ -538,6 +538,9 @@ use yii\httpclient\Client;
  *
  * @method ServerResponse editSharedWidgetData(array<string, mixed> $data) Use this method to edit the data of
  * a shared widget message. On success, the edited Message is returned.
+ *
+ * @method ServerResponse getChatShareThemeBackdrops(array<string, mixed> $data) Use this method to get a list of
+ * available chat share theme backdrops. On success, an array of ChatShareThemeBackdrop objects is returned.
  */
 class Request extends Component
 {

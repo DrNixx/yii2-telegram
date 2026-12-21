@@ -157,6 +157,7 @@ final class ApiSpec
         'answerWidgetQuery',
         'editMessageWidgetData',
         'editSharedWidgetData',
+        'getChatShareThemeBackdrops',
     ];
 
     /** @var string[] */
