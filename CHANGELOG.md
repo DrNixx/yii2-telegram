@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Sequential upgrade to Bot API 10.5 completed (7.0 baseline → 8.x → 9.x → 10.0–10.4 → 10.5).
+
 ### Bot API 10.5
 
 - `BotFullInfo` for `getMe`, getMe-only fields moved out of `User` (**BC break**).

@@ -11,6 +11,13 @@ composer require drnixx/yii2-telegram
 
 Requirements: PHP >= 8.2, Yii2 ~2.0, yii2-mongodb ~3.0, yii2-httpclient ~2.0, ext-json, ext-curl, ext-mongodb.
 
+Bot API compatibility
+---------------------
+
+The extension implements the Telegram Bot API up to **10.5** (sequential upgrade from the 7.0 baseline through
+8.x, 9.x, 10.0-10.4 and 10.5). See [docs/bot-api-compatibility.md](docs/bot-api-compatibility.md) for the version matrix
+and breaking-change notes.
+
 Configuration
 -------------
 
