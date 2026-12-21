@@ -19,7 +19,7 @@ use yii\helpers\ArrayHelper;
  * @property bool $isAnonymous True, if the poll is anonymous
  * @property string|null $type Poll type, currently can be "regular" or "quiz"
  * @property bool $allowsMultipleAnswers True, if the poll allows multiple answers
- * @property int|null $correctOptionId 0-based identifier of the correct answer option. Available only for polls
+ * @property int[]|null $correctOptionIds 0-based identifiers of the correct answer options. Available only for polls
  * in the quiz mode, which are closed, or was sent (not forwarded) by the bot or to the private chat with the bot.
  *
  * @property string|null $explanation Text that is shown when a user chooses an incorrect answer or taps on
@@ -51,7 +51,8 @@ class Poll extends TelegramActiveRecord
         return [
             [['_id', 'question', 'options'], 'required'],
             [['_id'], 'string'],
-            [['totalVoterCount', 'correctOptionId', 'openPeriod'], 'integer'],
+            [['totalVoterCount', 'openPeriod'], 'integer'],
+            [['correctOptionIds'], 'each', 'rule' => ['integer']],
             [['isClosed', 'isAnonymous', 'allowsMultipleAnswers'], 'boolean'],
             [['closeDate', 'options', 'explanationEntities'], 'safe'],
             [['question', 'type', 'explanation'], 'string', 'max' => 255],

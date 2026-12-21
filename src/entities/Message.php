@@ -12,6 +12,8 @@ use onix\telegram\entities\suggestedPost\SuggestedPostDeclined;
 use onix\telegram\entities\suggestedPost\SuggestedPostInfo;
 use onix\telegram\entities\suggestedPost\SuggestedPostPaid;
 use onix\telegram\entities\suggestedPost\SuggestedPostRefunded;
+use onix\telegram\entities\poll\PollOptionAdded;
+use onix\telegram\entities\poll\PollOptionDeleted;
 use onix\telegram\entities\games\Game;
 use onix\telegram\entities\payments\DirectMessagePriceChanged;
 use onix\telegram\entities\giveaway\Giveaway;
@@ -204,6 +206,9 @@ use onix\telegram\entities\topics\GeneralForumTopicUnhidden;
  * @property-read ChatOwnerLeft $chatOwnerLeft Optional. Service message: the chat owner left the chat
  * @property-read ChatOwnerChanged $chatOwnerChanged Optional. Service message: the chat owner changed
  * @property-read string $senderTag Optional. Tag of the sender in the chat
+ * @property-read PollOptionAdded $pollOptionAdded Optional. Service message: an option was added to a poll
+ * @property-read PollOptionDeleted $pollOptionDeleted Optional. Service message: an option was deleted from a poll
+ * @property-read int $replyToPollOptionId Optional. Identifier of the poll option to which the message is a reply
 
  * @property-read InlineKeyboard $replyMarkup Optional. Inline keyboard attached to the message. login_url buttons are
  * represented as ordinary url buttons.
@@ -323,6 +328,9 @@ class Message extends Entity
             'chatOwnerLeft',
             'chatOwnerChanged',
             'senderTag',
+            'pollOptionAdded',
+            'pollOptionDeleted',
+            'replyToPollOptionId',
             'replyMarkup',
             'editedMessageId'
         ];
@@ -406,6 +414,8 @@ class Message extends Entity
             'giftUpgradeSent' => GiftInfo::class,
             'chatOwnerLeft' => ChatOwnerLeft::class,
             'chatOwnerChanged' => ChatOwnerChanged::class,
+            'pollOptionAdded' => PollOptionAdded::class,
+            'pollOptionDeleted' => PollOptionDeleted::class,
             'replyMarkup' => InlineKeyboard::class,
         ];
     }

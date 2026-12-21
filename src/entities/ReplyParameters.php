@@ -18,6 +18,7 @@ namespace onix\telegram\entities;
  * @property-read int|null $quotePosition Optional. Position of the quote in the original message in UTF-16 code
  * units
  * @property-read int|null $checklistTaskId Optional. Identifier of the specific checklist task to be replied to
+ * @property-read int|null $pollOptionId Optional. Identifier of the poll option to be replied to
  */
 class ReplyParameters extends Entity
 {
@@ -32,6 +33,7 @@ class ReplyParameters extends Entity
             'quoteEntities',
             'quotePosition',
             'checklistTaskId',
+            'pollOptionId',
         ];
     }
 

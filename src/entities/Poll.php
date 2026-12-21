@@ -17,9 +17,13 @@ namespace onix\telegram\entities;
  * @property-read bool $isAnonymous True, if the poll is anonymous
  * @property-read string $type Poll type, currently can be "regular" or "quiz"
  * @property-read bool $allowsMultipleAnswers True, if the poll allows multiple answers
- * @property-read int $correctOptionId Optional. 0-based identifier of the correct answer option.
- * Available only for polls in the quiz mode, which are closed, or was sent (not forwarded) by the bot or to the
- * private chat with the bot.
+ * @property-read int[] $correctOptionIds Optional. 0-based identifiers of the correct answer options
+ * @property-read bool $allowsRevoting Optional. True, if the poll allows revoting
+ * @property-read bool $shuffleOptions Optional. True, if the poll options are shuffled
+ * @property-read bool $allowAddingOptions Optional. True, if the poll allows adding options
+ * @property-read bool $hideResultsUntilCloses Optional. True, if the poll results are hidden until it closes
+ * @property-read string $description Optional. Description of the poll
+ * @property-read MessageEntity[] $descriptionEntities Optional. Special entities that appear in the description
  *
  * @property-read string $explanation Optional. Text that is shown when a user chooses an incorrect answer or taps on
  * the lamp icon in a quiz-style poll, 0-200 characters
@@ -46,7 +50,13 @@ class Poll extends Entity
             'isAnonymous',
             'type',
             'allowsMultipleAnswers',
-            'correctOptionId',
+            'correctOptionIds',
+            'allowsRevoting',
+            'shuffleOptions',
+            'allowAddingOptions',
+            'hideResultsUntilCloses',
+            'description',
+            'descriptionEntities',
             'explanation',
             'explanationEntities',
             'openPeriod',
@@ -62,6 +72,7 @@ class Poll extends Entity
         return [
             'options' => [PollOption::class],
             'explanationEntities' => [MessageEntity::class],
+            'descriptionEntities' => [MessageEntity::class],
         ];
     }
 }
