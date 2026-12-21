@@ -8,6 +8,13 @@ use Codeception\Test\Unit;
 use onix\telegram\entities\payments\Gift;
 use onix\telegram\entities\payments\Gifts;
 use onix\telegram\entities\payments\SuccessfulPayment;
+use onix\telegram\entities\payments\AffiliateInfo;
+use onix\telegram\entities\payments\RevenueWithdrawalStateSucceeded;
+use onix\telegram\entities\payments\StarTransaction;
+use onix\telegram\entities\payments\TransactionPartnerAffiliateProgram;
+use onix\telegram\entities\payments\TransactionPartnerFragment;
+use onix\telegram\entities\payments\TransactionPartnerUser;
+use onix\telegram\entities\PreparedInlineMessage;
 
 class BotApi8EntitiesTest extends Unit
 {
@@ -60,5 +67,54 @@ class BotApi8EntitiesTest extends Unit
         self::assertSame(1700000000, $payment->subscriptionExpirationDate);
         self::assertTrue($payment->isRecurring);
         self::assertTrue($payment->isFirstRecurring);
+    }
+
+    public function testTransactionPartnerFactoryAndStarTransaction(): void
+    {
+        $transaction = new StarTransaction([
+            'id' => 'tx-1',
+            'amount' => 100,
+            'nanostar_amount' => 500,
+            'date' => 1700000000,
+            'source' => [
+                'type' => 'user',
+                'user' => ['id' => 42, 'first_name' => 'John'],
+                'affiliate' => [
+                    'commission_per_mille' => 100,
+                    'amount' => 10,
+                ],
+                'subscription_period' => 30,
+            ],
+            'receiver' => [
+                'type' => 'affiliate_program',
+                'commission_per_mille' => 50,
+            ],
+        ]);
+
+        self::assertInstanceOf(TransactionPartnerUser::class, $transaction->source);
+        /** @var TransactionPartnerUser $source */
+        $source = $transaction->source;
+        self::assertSame(42, $source->user->id);
+        self::assertInstanceOf(AffiliateInfo::class, $source->affiliate);
+        self::assertSame(30, $source->subscriptionPeriod);
+        self::assertInstanceOf(TransactionPartnerAffiliateProgram::class, $transaction->receiver);
+
+        $fragment = new TransactionPartnerFragment([
+            'withdrawal_state' => [
+                'type' => 'succeeded',
+                'date' => 1700000001,
+                'url' => 'https://fragment.com/tx/1',
+            ],
+        ]);
+        self::assertInstanceOf(RevenueWithdrawalStateSucceeded::class, $fragment->withdrawalState);
+        self::assertSame('https://fragment.com/tx/1', $fragment->withdrawalState->url);
+    }
+
+    public function testPreparedInlineMessage(): void
+    {
+        $message = new PreparedInlineMessage(['id' => 'prepared-1', 'expiration_date' => 1700000000]);
+
+        self::assertSame('prepared-1', $message->id);
+        self::assertSame(1700000000, $message->expirationDate);
     }
 }
